@@ -780,7 +780,7 @@ mod tests {
         };
         let mut request = capture(&session);
         let id = request.id.clone();
-        request.image = format!("data:image/png;base64,{}", STANDARD.encode(png));
+        request.image = format!("data:image/png;base64,{}", STANDARD.encode(&png));
         queue.accept(request).unwrap();
         queue.accept(capture(&session)).unwrap();
         drop(queue);
@@ -795,7 +795,7 @@ mod tests {
             .image
             .starts_with(&[0xff, 0xd8, 0xff]));
         assert!(image_bytes("data:image/png;base64,aGVsbG8=", MAX_CAPTURE_BYTES).is_err());
-        assert!(image_bytes(&STANDARD.encode(png), png.len() - 1).is_err());
+        assert!(image_bytes(&STANDARD.encode(&png), png.len() - 1).is_err());
     }
 
     #[test]
