@@ -88,6 +88,13 @@ jobs:
       - name: TypeScript Typecheck
         run: npx tsc --noEmit
 
+      - name: Assistant Help Tests
+        run: node --experimental-strip-types --test tests/assistantHelp.test.mjs
+
+      - name: Assistant Help UI References (advisory)
+        continue-on-error: true
+        run: node --experimental-strip-types --test tests/assistantHelpReferences.test.mjs
+
       - name: Frontend Build
         run: npm run build
 
