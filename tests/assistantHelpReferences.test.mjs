@@ -13,13 +13,13 @@ const references = [
   ["src/components/Navbar.tsx", [["Duelli", "Duels"]]],
   ["src/pages/duels/xmage/CommanderScreens.tsx", [
     ["Avvia Commander", "Start Commander"],
-    ["Crea partita", "Create match"],
+    ["Crea stanza", "Create room"],
     ["Apri stanza privata", "Open private room"],
     ["Unisciti a partita", "Join match"],
     ["Entra nella stanza", "Join room"],
-    ["VPN privata già connessa", "Connected private VPN"],
+    ["Crea stanza locale", "Create local room"],
   ]],
-  ["src/pages/duels/xmage/nexus/entry.tsx.txt", [
+  ["src/pages/duels/xmage/nexus/runtime.js", [
     ["Mazzo e sleeve", "Deck and sleeve"],
     ["Cambia avatar", "Change avatar"],
     ["Cambia campo", "Change battlefield"],

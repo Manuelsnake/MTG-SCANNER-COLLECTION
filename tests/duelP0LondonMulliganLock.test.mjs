@@ -91,12 +91,13 @@ describe("Duelli P0 — London Mulligan Lock Investigation & Verification", () =
     );
   });
 
-  it("Verifies DuelsPage wires onRestart into CommanderTable2D", () => {
+  it("Verifies DuelsPage.legacy wires onRestart into CommanderTable2D", () => {
     const duelsPath = path.join(
       projectRoot,
       "src",
       "pages",
-      "DuelsPage.tsx"
+      "duels",
+      "DuelsPage.legacy.tsx"
     );
     const content = fs.readFileSync(duelsPath, "utf-8");
 

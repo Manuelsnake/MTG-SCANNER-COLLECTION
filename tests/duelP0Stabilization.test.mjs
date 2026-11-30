@@ -79,11 +79,11 @@ test('P0 Blocco 2 — Authoritative Card Resolution Service & Fallback (Vizier o
     'resolveDeckCards fetches missing cards from network and populates cache'
   );
 
-  // Verify DuelsPage.tsx integrates resolveDeckCards
-  const duelsPageFile = fs.readFileSync(path.join(projectRoot, 'src/pages/DuelsPage.tsx'), 'utf-8');
+  // Verify DuelsPage.legacy.tsx integrates resolveDeckCards
+  const duelsPageFile = fs.readFileSync(path.join(projectRoot, 'src/pages/duels/DuelsPage.legacy.tsx'), 'utf-8');
   assert.ok(
     duelsPageFile.includes('resolveDeckCards(entries, displayLanguage)'),
-    'DuelsPage::buildSetup uses resolveDeckCards for complete deck card data'
+    'DuelsPage.legacy::buildSetup uses resolveDeckCards for complete deck card data'
   );
 
   // Verify Battlefield.tsx dynamic preview resolution

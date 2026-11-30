@@ -8,20 +8,23 @@ const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 const projectRoot = path.resolve(__dirname, '..');
 
-test('Duelli 7.0 — Single Unified Interface: CommanderTable2D Replaces Classic Battlefield', () => {
+test('Duelli 7.0 — Single Unified Interface: CommanderTable2D Replaces Classic Battlefield (Legacy) & NexusExperimental (Current)', () => {
   const duelsPage = fs.readFileSync(path.join(projectRoot, 'src/pages/DuelsPage.tsx'), 'utf-8');
+  assert.ok(duelsPage.includes('NexusExperimental'), 'DuelsPage renders NexusExperimental');
 
-  // Must import and unconditionally render CommanderTable2D
-  assert.ok(duelsPage.includes('import { CommanderTable2D }'), 'DuelsPage imports CommanderTable2D');
-  assert.ok(duelsPage.includes('<CommanderTable2D'), 'DuelsPage renders CommanderTable2D');
+  const legacyDuelsPage = fs.readFileSync(path.join(projectRoot, 'src/pages/duels/DuelsPage.legacy.tsx'), 'utf-8');
+
+  // Legacy DuelsPage must import and unconditionally render CommanderTable2D
+  assert.ok(legacyDuelsPage.includes('import { CommanderTable2D }'), 'DuelsPage.legacy imports CommanderTable2D');
+  assert.ok(legacyDuelsPage.includes('<CommanderTable2D'), 'DuelsPage.legacy renders CommanderTable2D');
 
   // Must NOT import or render legacy Battlefield in active runtime
-  assert.ok(!duelsPage.includes('import { Battlefield }'), 'DuelsPage does not import legacy Battlefield');
-  assert.ok(!duelsPage.includes('<Battlefield'), 'DuelsPage does not render legacy Battlefield');
+  assert.ok(!legacyDuelsPage.includes('import { Battlefield }'), 'DuelsPage.legacy does not import legacy Battlefield');
+  assert.ok(!legacyDuelsPage.includes('<Battlefield'), 'DuelsPage.legacy does not render legacy Battlefield');
 
   // No viewMode toggles or dual interfaces
-  assert.ok(!duelsPage.includes('viewMode === "table2d"'), 'No conditional view mode check');
-  assert.ok(!duelsPage.includes('Passa al Tavolo Commander 2D'), 'No legacy view toggle button');
+  assert.ok(!legacyDuelsPage.includes('viewMode === "table2d"'), 'No conditional view mode check');
+  assert.ok(!legacyDuelsPage.includes('Passa al Tavolo Commander 2D'), 'No legacy view toggle button');
 });
 
 test('Duelli 7.0 — Coordinate-Invariant Drag-and-Drop Across Zoom Levels (CR 110.1 & CR 305)', () => {

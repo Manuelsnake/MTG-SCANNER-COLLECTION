@@ -26,9 +26,9 @@ test("Duelli 4.2 — Heuristic Solo Bot AI Opponent", async () => {
   assert.ok(soloRs.includes("Action::Cast"), "Bot spell casting heuristic must exist");
   assert.ok(soloRs.includes("Action::Attack"), "Bot combat attack heuristic must exist");
 
-  const duelsPage = fs.readFileSync(path.resolve("src/pages/DuelsPage.tsx"), "utf-8");
-  assert.ok(duelsPage.includes("Sfida contro Bot"), "Lobby Bot mode tab must be present");
-  assert.ok(duelsPage.includes("randomizeBotDecks"), "Random bot decks allocator must exist");
+  const legacyDuelsPage = fs.readFileSync(path.resolve("src/pages/duels/DuelsPage.legacy.tsx"), "utf-8");
+  assert.ok(legacyDuelsPage.includes("Sfida contro Bot"), "Legacy Lobby Bot mode tab must be present");
+  assert.ok(legacyDuelsPage.includes("randomizeBotDecks"), "Legacy random bot decks allocator must exist");
 });
 
 test("Duelli 4.2 — Scryfall Fallback e StylizedCardFallback per Carte Mancanti", async () => {

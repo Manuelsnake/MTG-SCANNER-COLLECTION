@@ -136,8 +136,8 @@ const guides: Guide[] = [
       "Per controllare un tuo mazzo, aprilo in Mazzi e scegli Verifica per Duelli, accanto a Salva mazzo. Il controllo usa il catalogo del motore di gioco e verifica la legalità Commander della lista.",
       "Sul tuo posto in lobby usa Cambia avatar per il ritratto, Mazzo e sleeve → Dorso del grimorio per il dorso delle carte e Cambia campo per il tappetino.",
       "In partita, apri Grimorio, Cimitero o Esilio per vedere le informazioni disponibili su ciascuna zona. La Pila mostra magie e abilità in attesa. Usa Cedi priorità (Spazio) per passare e segui l’indicatore delle fasi per il combattimento.",
-      "Per ospitare, vai a Multigiocatore Online / LAN → Crea partita. Scegli Stessa rete o VPN privata già connessa e da 2 a 4 posti con almeno due giocatori umani, poi premi Apri stanza privata. Usa Copia codice LAN sulla stessa rete oppure Copia invito privato per gli ospiti collegati tramite VPN.",
-      "Per entrare, scegli Unisciti a partita, incolla il Codice LAN o invito privato e premi Entra nella stanza. Tutti scelgono il mazzo e confermano Pronto, poi l’host preme Inizia partita. Tra reti diverse serve una VPN privata già connessa.",
+      "Per ospitare, vai a Multigiocatore → Crea stanza (oppure Gioco in rete locale → Crea stanza locale). Scegli da 2 a 4 posti totali e i bot desiderati, poi premi Apri stanza privata (o Apri stanza locale). Usa Copia codice LAN sulla stessa rete oppure Copia invito privato per gli ospiti collegati tramite VPN.",
+      "Per entrare, scegli Unisciti a partita, incolla il Codice d’invito e premi Entra nella stanza. Tutti scelgono il mazzo e confermano Pronto, poi l’host preme Inizia partita.",
     ] },
     en: { title: "Commander Duels", action: "Open Duels", steps: [
       "Open Duels, enter your Player name and choose 1 to 3 opponents under Play against bots. Select Start Commander to open the lobby.",
@@ -145,8 +145,8 @@ const guides: Guide[] = [
       "To check one of your decks, open it in Decks and choose Verify for Duels next to Save deck. The check uses the game engine’s catalog and checks the list’s Commander legality.",
       "On your lobby seat, use Change avatar for your portrait, Deck and sleeve → Library sleeve for your card backs, and Change battlefield for your playmat.",
       "During a game, open Library, Graveyard or Exile to see the information available for that zone. The Stack shows pending spells and abilities. Use Pass Priority (Space) to pass and follow the phase indicator during combat.",
-      "To host, open Online / LAN multiplayer → Create match. Choose Same network or Connected private VPN and 2 to 4 seats with at least two human players, then select Open private room. Use Copy LAN code on the same network or Copy private invitation for guests connecting through the VPN.",
-      "To join, select Join match, paste the LAN code or private invitation, and select Join room. Everyone chooses a deck and confirms Ready, then the host selects Start match. Players on different networks need a connected private VPN.",
+      "To host, open Multiplayer → Create room (or Local network play → Create local room). Choose 2 to 4 total seats and any bots, then select Open private room (or Open local room). Use Copy LAN code on the same network or Copy private invitation for guests connecting through the VPN.",
+      "To join, select Join match, paste the Invitation code, and select Join room. Everyone chooses a deck and confirms Ready, then the host selects Start match.",
     ] },
   },
 ];

@@ -238,11 +238,13 @@ test('Duelli 6.4 — Table 2D Components Integrity & DuelsPage Integration', () 
     assert.ok(content.length > 100, `File ${file} has substantial content`);
   }
 
-  // Verify DuelsPage.tsx integrates CommanderTable2D as the sole definitive interface
+  // Verify DuelsPage.tsx integrates NexusExperimental while legacy DuelsPage.legacy.tsx retains CommanderTable2D
   const duelsPage = fs.readFileSync(path.join(projectRoot, 'src/pages/DuelsPage.tsx'), 'utf-8');
-  assert.ok(duelsPage.includes('CommanderTable2D'), 'DuelsPage imports CommanderTable2D');
-  assert.ok(duelsPage.includes('./duels/table2d/CommanderTable2D'), 'DuelsPage references table2d module');
-  assert.ok(!duelsPage.includes('<Battlefield'), 'DuelsPage does not render legacy Battlefield (retired in 7.0)');
+  assert.ok(duelsPage.includes('NexusExperimental'), 'DuelsPage integrates NexusExperimental');
+  const legacyDuelsPage = fs.readFileSync(path.join(projectRoot, 'src/pages/duels/DuelsPage.legacy.tsx'), 'utf-8');
+  assert.ok(legacyDuelsPage.includes('CommanderTable2D'), 'DuelsPage.legacy.tsx imports CommanderTable2D');
+  assert.ok(legacyDuelsPage.includes('./table2d/CommanderTable2D'), 'DuelsPage.legacy.tsx references table2d module');
+  assert.ok(!legacyDuelsPage.includes('<Battlefield'), 'DuelsPage.legacy.tsx does not render legacy Battlefield (retired in 7.0)');
 });
 
 test('Duelli 6.4 — Visual Target Fixture Matches Specified Players & Board Zones', () => {
