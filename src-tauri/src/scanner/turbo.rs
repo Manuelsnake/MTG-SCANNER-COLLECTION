@@ -1375,6 +1375,8 @@ async fn blocking<T: Send + 'static>(
 }
 
 #[tauri::command]
+// Tauri IPC command parameters map 1:1 to frontend `invoke('turbo_probe', ...)` keys and Tauri managed states.
+#[allow(clippy::too_many_arguments)]
 pub async fn turbo_probe(
     image: String,
     empty_reference: Option<String>,

@@ -829,7 +829,7 @@ impl RecognitionEngine {
 
         // Resilient Fallback 1c: If best artwork match has visual similarity >= 0.65 (not low) and is not yet in resolved_results, include it as a candidate!
         if !scryfall_rate_limited {
-            if let Some(ref art) = best_art_match.as_ref().filter(|_| !verified_footer) {
+            if let Some(art) = best_art_match.as_ref().filter(|_| !verified_footer) {
                 if visual_sim >= 0.65 && art.confidence_category != "low" {
                     let already_has_art = resolved_results.iter().any(|c| {
                         c.oracle_id

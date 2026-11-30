@@ -298,6 +298,8 @@ pub(crate) fn xmage_stop(
 }
 
 #[tauri::command]
+// Tauri IPC command parameters map 1:1 to frontend `invoke('xmage_host_room', ...)` keys and Tauri managed states.
+#[allow(clippy::too_many_arguments)]
 pub(crate) async fn xmage_host_room(
     window: WebviewWindow,
     service: State<'_, Supervisor>,

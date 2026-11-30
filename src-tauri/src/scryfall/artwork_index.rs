@@ -12,6 +12,29 @@ use crate::error::{AppError, AppResult};
 const SCRYFALL_USER_AGENT: &str = "ManaTeca/0.1.0 (contact: github/manue)";
 const BULK_DATA_API_URL: &str = "https://api.scryfall.com/bulk-data";
 
+pub type DetailedArtworkStatus = (
+    i64,            // total_cache_cards
+    i64,            // unique_artworks_count
+    i64,            // downloaded_images_count
+    i64,            // generated_descriptors_count
+    i64,            // indexed_artworks_count
+    i64,            // oracle_identities_count
+    i64,            // has_embeddings_count
+    i64,            // active_index_version
+    Option<String>, // last_sync
+    Option<String>, // last_remote_updated
+);
+
+struct ArtworkScoreQuery<'a> {
+    target_phash: u64,
+    target_dhash_h: Option<u64>,
+    target_dhash_v: Option<u64>,
+    target_embedding: Option<&'a [f32]>,
+    name_hint: Option<&'a str>,
+    top_k: usize,
+    shortlist: Option<&'a [String]>,
+}
+
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct ArtworkBulkStatusDto {
     pub bulk_type: String,
@@ -205,20 +228,7 @@ impl ScryfallArtworkIndexService {
     }
 
     /// Reads detailed local artwork metrics from SQLite synchronously
-    pub fn read_detailed_status(
-        conn: &Connection,
-    ) -> (
-        i64,            // total_cache_cards
-        i64,            // unique_artworks_count
-        i64,            // downloaded_images_count
-        i64,            // generated_descriptors_count
-        i64,            // indexed_artworks_count
-        i64,            // oracle_identities_count
-        i64,            // has_embeddings_count
-        i64,            // active_index_version
-        Option<String>, // last_sync
-        Option<String>, // last_remote_updated
-    ) {
+    pub fn read_detailed_status(conn: &Connection) -> DetailedArtworkStatus {
         let mut total_cache = 0i64;
         let mut unique_art = 0i64;
         let mut downloaded_img = 0i64;
@@ -523,13 +533,15 @@ impl ScryfallArtworkIndexService {
     ) -> AppResult<Vec<ArtworkMatchCandidateDto>> {
         Self::score_artworks(
             conn,
-            target_phash,
-            target_dhash_h,
-            target_dhash_v,
-            target_embedding,
-            name_hint,
-            top_k,
-            None,
+            ArtworkScoreQuery {
+                target_phash,
+                target_dhash_h,
+                target_dhash_v,
+                target_embedding,
+                name_hint,
+                top_k,
+                shortlist: None,
+            },
         )
     }
 
@@ -571,13 +583,15 @@ impl ScryfallArtworkIndexService {
         }
         Self::score_artworks(
             conn,
-            phash,
-            dhash_h,
-            dhash_v,
-            embedding,
-            None,
-            ids.len(),
-            Some(&ids),
+            ArtworkScoreQuery {
+                target_phash: phash,
+                target_dhash_h: dhash_h,
+                target_dhash_v: dhash_v,
+                target_embedding: embedding,
+                name_hint: None,
+                top_k: ids.len(),
+                shortlist: Some(&ids),
+            },
         )
     }
 
@@ -596,14 +610,17 @@ impl ScryfallArtworkIndexService {
 
     fn score_artworks(
         conn: &Connection,
-        target_phash: u64,
-        target_dhash_h: Option<u64>,
-        target_dhash_v: Option<u64>,
-        target_embedding: Option<&[f32]>,
-        name_hint: Option<&str>,
-        top_k: usize,
-        shortlist: Option<&[String]>,
+        query: ArtworkScoreQuery<'_>,
     ) -> AppResult<Vec<ArtworkMatchCandidateDto>> {
+        let ArtworkScoreQuery {
+            target_phash,
+            target_dhash_h,
+            target_dhash_v,
+            target_embedding,
+            name_hint,
+            top_k,
+            shortlist,
+        } = query;
         let mut candidates = Vec::new();
 
         let mut sql = String::from(
@@ -687,8 +704,10 @@ impl ScryfallArtworkIndexService {
                 if let (Some(t_emb), Some(bytes)) = (target_embedding, emb_blob) {
                     if bytes.len() >= 4000 && t_emb.len() == 1000 {
                         let ref_emb: Vec<f32> = bytes
-                            .chunks_exact(4)
-                            .map(|chunk| f32::from_le_bytes(chunk.try_into().unwrap_or([0; 4])))
+                            .as_chunks::<4>()
+                            .0
+                            .iter()
+                            .map(|&chunk| f32::from_le_bytes(chunk))
                             .collect();
 
                         if ref_emb.len() == t_emb.len() {

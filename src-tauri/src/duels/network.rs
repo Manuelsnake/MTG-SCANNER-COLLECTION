@@ -262,7 +262,7 @@ fn serve(
     if stream.peek(&mut first)? == 0 {
         return Ok(());
     }
-    if first == [b'M'] {
+    if first == *b"M" {
         return discovery.answer_tcp(&mut stream);
     }
     let session = ServerConnection::new(config).map_err(io::Error::other)?;

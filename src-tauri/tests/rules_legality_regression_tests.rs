@@ -28,6 +28,8 @@ fn setup_in_memory_db() -> Connection {
     conn
 }
 
+// Test-only SQLite fixture seeder; positional fields keep test cases concise.
+#[allow(clippy::too_many_arguments)]
 fn insert_local_card(
     conn: &Connection,
     name: &str,

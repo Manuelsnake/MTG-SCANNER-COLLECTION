@@ -1000,7 +1000,7 @@ impl CardCatalogRepository {
                         // Pass B: Strategy-specific keywords if supplied
                         let clean_kws: Vec<String> = strategy_keywords
                             .iter()
-                            .map(|k| k.trim().to_lowercase().replace('\'', "").replace('%', ""))
+                            .map(|k| k.trim().to_lowercase().replace(['\'', '%'], ""))
                             .filter(|k| k.len() >= 3 && k.len() <= 40)
                             .take(8)
                             .collect();

@@ -1221,7 +1221,7 @@ fn solo_bot_mode_handles_opening_and_plays_turns() {
     // If active player is Human, pass priority
     solo.act(Action::PassTurn).unwrap();
     let snap_after_turn = solo.view().unwrap().snapshot.unwrap();
-    assert!(snap_after_turn["events"].as_array().unwrap().len() > 0);
+    assert!(!snap_after_turn["events"].as_array().unwrap().is_empty());
 }
 
 fn custom_deck(seat: u8, custom_cards: Vec<(&'static str, &'static str, &'static str)>) -> Setup {
@@ -2022,7 +2022,7 @@ fn rules_automation_planeswalker_ajani_plus_one_gains_life_and_timing_restrictio
     // Verify Ajani enters with starting loyalty 5 (CR 306.5b)
     let snap_bf = solo.view().unwrap().snapshot.unwrap();
     let ajani_card = array(&snap_bf["battlefield"])
-        .into_iter()
+        .iter()
         .find(|c| c["id"] == ajani_hand_id.to_string())
         .unwrap();
     assert_eq!(
@@ -2044,7 +2044,7 @@ fn rules_automation_planeswalker_ajani_plus_one_gains_life_and_timing_restrictio
     // Cost paid immediately: loyalty becomes 6
     let snap_cost = solo.view().unwrap().snapshot.unwrap();
     let ajani_cost = array(&snap_cost["battlefield"])
-        .into_iter()
+        .iter()
         .find(|c| c["id"] == ajani_hand_id.to_string())
         .unwrap();
     assert_eq!(
@@ -2138,7 +2138,7 @@ fn rules_automation_planeswalker_ajani_minus_two_buffs_creatures_and_other_plane
 
     let snap_cost = solo.view().unwrap().snapshot.unwrap();
     let ajani_cost = array(&snap_cost["battlefield"])
-        .into_iter()
+        .iter()
         .find(|c| c["id"] == ajani_id.to_string())
         .unwrap();
     assert_eq!(
@@ -2161,7 +2161,7 @@ fn rules_automation_planeswalker_ajani_minus_two_buffs_creatures_and_other_plane
     // Verify Llanowar Elves received a +1/+1 counter!
     let snap_res = solo.view().unwrap().snapshot.unwrap();
     let elves_card = array(&snap_res["battlefield"])
-        .into_iter()
+        .iter()
         .find(|c| c["id"] == elves_id.to_string())
         .unwrap();
     assert_eq!(
@@ -2241,12 +2241,11 @@ fn rules_automation_planeswalker_vigilance_and_zero_loyalty_sba_cr704_5i() {
     // CR 702.20 / Ajani static: Creatures you control have vigilance -> attacking does NOT tap the creature!
     let snap_combat = solo.view().unwrap().snapshot.unwrap();
     let attacking_elves = array(&snap_combat["battlefield"])
-        .into_iter()
+        .iter()
         .find(|c| c["id"] == elves_id.to_string())
         .unwrap();
-    assert_eq!(
-        attacking_elves["tapped"].as_bool().unwrap(),
-        false,
+    assert!(
+        !attacking_elves["tapped"].as_bool().unwrap(),
         "Creatures attack without tapping due to Ajani's vigilance static ability (CR 702.20)"
     );
 
@@ -2261,14 +2260,14 @@ fn rules_automation_planeswalker_vigilance_and_zero_loyalty_sba_cr704_5i() {
 
     let snap_sba = solo.view().unwrap().snapshot.unwrap();
     let ajani_on_bf = array(&snap_sba["battlefield"])
-        .into_iter()
+        .iter()
         .any(|c| c["id"] == ajani_id.to_string());
     assert!(
         !ajani_on_bf,
         "CR 704.5i: Planeswalker with 0 loyalty must leave the battlefield"
     );
     let ajani_in_gy = array(&snap_sba["public_zones"])
-        .into_iter()
+        .iter()
         .any(|c| c["id"] == ajani_id.to_string() && c["zone"] == "graveyard");
     assert!(
         ajani_in_gy,
@@ -2356,7 +2355,7 @@ fn rules_automation_identity_ajani_greathearted_vs_ajani_unrelenting_differentia
         2,
         "Ajani, the Greathearted has exactly 2 loyalty abilities (+1 and -2)"
     );
-    assert_eq!(c_gh["info"]["rules_supported"].as_bool().unwrap(), true);
+    assert!(c_gh["info"]["rules_supported"].as_bool().unwrap());
 
     // 2. Verify Ajani Unrelenting (Reality Fracture)
     let c_un = bf
@@ -2373,7 +2372,7 @@ fn rules_automation_identity_ajani_greathearted_vs_ajani_unrelenting_differentia
         3,
         "Ajani Unrelenting has exactly 3 loyalty abilities (+1, -2, -3)"
     );
-    assert_eq!(c_un["info"]["rules_supported"].as_bool().unwrap(), true);
+    assert!(c_un["info"]["rules_supported"].as_bool().unwrap());
     let abilities_un = c_un["info"]["loyalty_abilities"].as_array().unwrap();
     assert_eq!(abilities_un[0]["cost"].as_i64().unwrap(), 1);
     assert_eq!(abilities_un[1]["cost"].as_i64().unwrap(), -2);
@@ -2384,9 +2383,8 @@ fn rules_automation_identity_ajani_greathearted_vs_ajani_unrelenting_differentia
         .iter()
         .find(|c| c["id"] == ajani_gm_id.to_string())
         .unwrap();
-    assert_eq!(
-        c_gm["info"]["rules_supported"].as_bool().unwrap(),
-        false,
+    assert!(
+        !c_gm["info"]["rules_supported"].as_bool().unwrap(),
         "Uncataloged planeswalkers must not receive guessed abilities"
     );
     assert!(
@@ -2526,12 +2524,11 @@ fn combat_persistent_blocked_state_sacrificed_blocker_cr509_1h() {
     // Check attacker is marked blocked (CR 509.1h)
     let snap_block = solo.view().unwrap().snapshot.unwrap();
     let att_card = array(&snap_block["battlefield"])
-        .into_iter()
+        .iter()
         .find(|c| c["id"] == attacker_id.to_string())
         .unwrap();
-    assert_eq!(
+    assert!(
         att_card["blocked"].as_bool().unwrap(),
-        true,
         "Attacker must be marked blocked (CR 509.1h)"
     );
 
@@ -2546,7 +2543,7 @@ fn combat_persistent_blocked_state_sacrificed_blocker_cr509_1h() {
     // Verify blocker is now in graveyard
     let snap_sac = solo.view().unwrap().snapshot.unwrap();
     let blocker_on_bf = array(&snap_sac["battlefield"])
-        .into_iter()
+        .iter()
         .any(|c| c["id"] == blocker_id.to_string());
     assert!(
         !blocker_on_bf,
@@ -2555,12 +2552,11 @@ fn combat_persistent_blocked_state_sacrificed_blocker_cr509_1h() {
 
     // Attacker remains blocked (CR 509.1h)
     let att_still_blocked = array(&snap_sac["battlefield"])
-        .into_iter()
+        .iter()
         .find(|c| c["id"] == attacker_id.to_string())
         .unwrap();
-    assert_eq!(
+    assert!(
         att_still_blocked["blocked"].as_bool().unwrap(),
-        true,
         "CR 509.1h: Attacker remains blocked even after blocker leaves battlefield"
     );
 
@@ -2584,7 +2580,7 @@ fn combat_persistent_blocked_state_sacrificed_blocker_cr509_1h() {
     // 5. CR 510.1c: Attacker was blocked, but no creatures remain blocking it -> assigns 0 damage to player!
     let snap_damage = solo.view().unwrap().snapshot.unwrap();
     let p1_life = array(&snap_damage["players"])
-        .into_iter()
+        .iter()
         .find(|s| s["id"] == p1.to_string())
         .unwrap()["life"]
         .as_i64()
@@ -2697,7 +2693,7 @@ fn combat_trample_with_removed_blocker_cr702_19c() {
     // CR 702.19c: With trample, all 2 (base power in custom_deck is 2) damage carries over to defending player!
     let snap_dmg = solo.view().unwrap().snapshot.unwrap();
     let p1_life = array(&snap_dmg["players"])
-        .into_iter()
+        .iter()
         .find(|s| s["id"] == p1.to_string())
         .unwrap()["life"]
         .as_i64()
@@ -2787,7 +2783,7 @@ fn rules_automation_sba_counter_annihilation_cr704_5q() {
     let snap_after = solo.view().unwrap().snapshot.unwrap();
     let bfield = array(&snap_after["battlefield"]);
     let c = bfield
-        .into_iter()
+        .iter()
         .find(|card| id(&card["id"]) == card_id)
         .unwrap();
     let plus_count = c["counters"]["+1/+1"].as_i64().unwrap_or(0);
@@ -2820,7 +2816,7 @@ fn rules_automation_sba_token_cessation_cr704_5d() {
     .unwrap();
     let snap = solo.view().unwrap().snapshot.unwrap();
     let token = array(&snap["battlefield"])
-        .into_iter()
+        .iter()
         .find(|c| c["token"].as_bool().unwrap_or(false))
         .unwrap();
     let token_id = id(&token["id"]);
@@ -2839,10 +2835,10 @@ fn rules_automation_sba_token_cessation_cr704_5d() {
     // CR 704.5d: Token in non-battlefield zone ceases to exist!
     let snap_after = solo.view().unwrap().snapshot.unwrap();
     let in_gy = array(&snap_after["public_zones"])
-        .into_iter()
+        .iter()
         .any(|c| id(&c["id"]) == token_id);
     let on_bf = array(&snap_after["battlefield"])
-        .into_iter()
+        .iter()
         .any(|c| id(&c["id"]) == token_id);
 
     assert!(
@@ -2966,10 +2962,7 @@ fn rules_automation_combat_first_strike_kills_blocker_before_regular_damage_cr70
     // The blocker was destroyed before it could deal regular combat damage back to the attacker!
     let snap_after = solo.view().unwrap().snapshot.unwrap();
     let bfield = array(&snap_after["battlefield"]);
-    let att_card = bfield
-        .into_iter()
-        .find(|c| id(&c["id"]) == attacker_id)
-        .unwrap();
+    let att_card = bfield.iter().find(|c| id(&c["id"]) == attacker_id).unwrap();
     let att_damage = att_card["damage_marked"].as_i64().unwrap_or(0);
 
     assert_eq!(att_damage, 0, "CR 702.4: First strike creature kills blocker in first strike step; takes 0 damage in return");
@@ -3035,7 +3028,7 @@ fn rules_automation_torbran_damage_modification_cr614_16_adds_two_damage() {
     // Player 1 life should be 40 - 5 = 35! (Not 40 - 6 = 34, confirming it adds 2, not doubles).
     let snap = solo.view().unwrap().snapshot.unwrap();
     let p1_life = array(&snap["players"])
-        .into_iter()
+        .iter()
         .find(|p| id(&p["id"]) == p1)
         .unwrap()["life"]
         .as_i64()
@@ -3123,7 +3116,7 @@ fn rules_automation_concurrent_replacements_cr616_prevention_vs_torbran() {
     // P1 takes 0 damage and remains at 40 life!
     let snap = solo.view().unwrap().snapshot.unwrap();
     let p1_life = array(&snap["players"])
-        .into_iter()
+        .iter()
         .find(|p| id(&p["id"]) == p1)
         .unwrap()["life"]
         .as_i64()
@@ -3210,7 +3203,7 @@ fn rules_automation_draw_triggers_teferis_tutelage_cr603() {
 
     let snap_after = solo.view().unwrap().snapshot.unwrap();
     let p1_grave_count = array(&snap_after["public_zones"])
-        .into_iter()
+        .iter()
         .filter(|c| id(&c["owner"]) == p1 && c["zone"] == "graveyard")
         .count();
 
@@ -3295,7 +3288,7 @@ fn rules_automation_nested_cascading_triggers_dragon_fodder_soul_warden_cr603_2(
 
     let snap_after = solo.view().unwrap().snapshot.unwrap();
     let p0_life = array(&snap_after["players"])
-        .into_iter()
+        .iter()
         .find(|p| id(&p["id"]) == p0)
         .unwrap()["life"]
         .as_i64()
@@ -3372,7 +3365,7 @@ fn rules_automation_delayed_triggers_at_end_step_cr603_7() {
 
     let snap_after = solo.view().unwrap().snapshot.unwrap();
     let p0_life = array(&snap_after["players"])
-        .into_iter()
+        .iter()
         .find(|p| id(&p["id"]) == p0)
         .unwrap()["life"]
         .as_i64()
@@ -3492,9 +3485,8 @@ fn rules_p0_illegal_attack_with_land_rejected_and_state_unchanged() {
         Value::Null,
         "Rejected attacker must NOT be marked attacking"
     );
-    assert_eq!(
-        forest_after["tapped"].as_bool().unwrap(),
-        false,
+    assert!(
+        !forest_after["tapped"].as_bool().unwrap(),
         "Rejected attacker must NOT be tapped"
     );
 }
@@ -3640,9 +3632,8 @@ fn rules_p0_legal_attack_with_animated_land_accepted() {
         p1,
         "Animated land is marked attacking P1"
     );
-    assert_eq!(
+    assert!(
         land_after["tapped"].as_bool().unwrap(),
-        true,
         "Animated land tapped upon attacking"
     );
 }
@@ -4991,7 +4982,7 @@ fn test_chandra_torch_of_defiance_loyalty_abilities_and_effects() {
         4,
         "Chandra starts with 4 loyalty"
     );
-    assert_eq!(chandra["info"]["rules_supported"].as_bool().unwrap(), true);
+    assert!(chandra["info"]["rules_supported"].as_bool().unwrap());
     let abilities = chandra["info"]["loyalty_abilities"].as_array().unwrap();
     assert_eq!(abilities.len(), 4, "Chandra has 4 loyalty abilities");
     assert_eq!(abilities[0]["cost"].as_i64().unwrap(), 1);
@@ -5091,7 +5082,7 @@ fn test_duels_71_e2e_full_game_play_flow() {
 
     let snap_land = solo.view().unwrap().snapshot.unwrap();
     let on_bf = array(&snap_land["battlefield"])
-        .into_iter()
+        .iter()
         .any(|c| c["id"] == forest_id.to_string());
     assert!(on_bf, "Forest is successfully placed on battlefield");
 
@@ -5099,12 +5090,11 @@ fn test_duels_71_e2e_full_game_play_flow() {
     solo.act(Action::ActivateMana { card: forest_id }).unwrap();
     let snap_tap = solo.view().unwrap().snapshot.unwrap();
     let forest_card = array(&snap_tap["battlefield"])
-        .into_iter()
+        .iter()
         .find(|c| c["id"] == forest_id.to_string())
         .unwrap();
-    assert_eq!(
+    assert!(
         forest_card["tapped"].as_bool().unwrap(),
-        true,
         "Forest is tapped for mana"
     );
 
@@ -5149,7 +5139,7 @@ fn test_duels_71_e2e_full_game_play_flow() {
         "Stack is empty after resolution"
     );
     let elves_on_bf = array(&snap_resolved["battlefield"])
-        .into_iter()
+        .iter()
         .any(|c| c["id"] == elves_id.to_string());
     assert!(elves_on_bf, "Llanowar Elves has entered the battlefield");
 

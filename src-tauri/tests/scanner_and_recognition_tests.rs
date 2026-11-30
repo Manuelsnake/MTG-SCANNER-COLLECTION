@@ -1308,9 +1308,11 @@ async fn test_retry_crop_worker_integration() {
 
     let engine =
         mtg_collection_manager_lib::recognition::RecognitionEngine::with_database(card_service, db);
-    let mut settings = mtg_collection_manager_lib::recognition::ScanSettingsDto::default();
-    settings.acquisition_source = Some("flatbed".to_string());
-    settings.scan_mode = Some("normal".to_string());
+    let settings = mtg_collection_manager_lib::recognition::ScanSettingsDto {
+        acquisition_source: Some("flatbed".to_string()),
+        scan_mode: Some("normal".to_string()),
+        ..Default::default()
+    };
 
     let result = engine
         .retry_crop(
@@ -1364,10 +1366,12 @@ async fn test_webcam_zhao_frame_fd723d17_end_to_end() {
     let engine =
         mtg_collection_manager_lib::recognition::RecognitionEngine::with_database(card_service, db);
 
-    let mut settings = mtg_collection_manager_lib::recognition::ScanSettingsDto::default();
-    settings.acquisition_source = Some("webcam".to_string());
-    settings.scan_mode = Some("normal".to_string());
-    settings.workspace_mode = Some("single_card".to_string());
+    let settings = mtg_collection_manager_lib::recognition::ScanSettingsDto {
+        acquisition_source: Some("webcam".to_string()),
+        scan_mode: Some("normal".to_string()),
+        workspace_mode: Some("single_card".to_string()),
+        ..Default::default()
+    };
 
     let out_dir = tempfile::tempdir().unwrap();
     let crops = engine

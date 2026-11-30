@@ -294,7 +294,7 @@ pub fn compute_grid_metrics(
     let total_pages = if total_cards == 0 {
         1
     } else {
-        (total_cards + cards_per_page - 1) / cards_per_page
+        total_cards.div_ceil(cards_per_page)
     };
 
     Ok(DeckPrintGridMetrics {

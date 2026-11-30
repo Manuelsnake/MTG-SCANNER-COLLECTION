@@ -334,7 +334,7 @@ pub async fn open_external_url(url: String) -> AppResult<()> {
                 url_wide.as_ptr(),
                 std::ptr::null(),
                 std::ptr::null(),
-                windows_sys::Win32::UI::WindowsAndMessaging::SW_SHOWNORMAL as i32,
+                windows_sys::Win32::UI::WindowsAndMessaging::SW_SHOWNORMAL,
             )
         };
         let code = res as usize;

@@ -362,7 +362,7 @@ impl SearchPlan {
     }
 
     fn query(&self) -> String {
-        let quote = |s: &str| s.replace('"', "").replace('\\', "");
+        let quote = |s: &str| s.replace(['"', '\\'], "");
         let mut filters = vec!["game:paper".to_string()];
         if !self.name.is_empty() {
             filters.push(format!("name:\"{}\"", quote(&self.name)));

@@ -62,6 +62,8 @@ pub fn evaluate_etb_replacements(
 }
 
 /// Extended ETB replacement evaluation supporting land filters
+// Public rules-engine helper; keeping explicit parameters preserves public signature stability.
+#[allow(clippy::too_many_arguments)]
 pub fn evaluate_etb_replacements_with_land(
     card_id: Uuid,
     card_controller: Uuid,
@@ -73,46 +75,31 @@ pub fn evaluate_etb_replacements_with_land(
     replacements: &[ReplacementEffect],
 ) -> EntersBattlefieldModifiers {
     let mut modifiers = EntersBattlefieldModifiers::default();
+    let target = EtbTargetContext {
+        target_id: card_id,
+        target_controller: card_controller,
+        is_creature,
+        is_planeswalker,
+        is_token,
+        is_land,
+        is_basic_land,
+    };
 
     for r in replacements {
         match &r.kind {
-            ReplacementKind::EntersBattlefieldTapped { filter } => {
-                if matches_target(
-                    filter,
-                    card_id,
-                    card_controller,
-                    r.controller,
-                    r.source_id,
-                    is_creature,
-                    is_planeswalker,
-                    is_token,
-                    is_land,
-                    is_basic_land,
-                ) {
-                    modifiers.tapped = true;
-                }
+            ReplacementKind::EntersBattlefieldTapped { filter }
+                if matches_target(filter, &target, r.controller, r.source_id) =>
+            {
+                modifiers.tapped = true;
             }
             ReplacementKind::EntersBattlefieldWithCounters {
                 counter_name,
                 count,
                 filter,
-            } => {
-                if matches_target(
-                    filter,
-                    card_id,
-                    card_controller,
-                    r.controller,
-                    r.source_id,
-                    is_creature,
-                    is_planeswalker,
-                    is_token,
-                    is_land,
-                    is_basic_land,
-                ) {
-                    modifiers
-                        .starting_counters
-                        .push((counter_name.clone(), *count));
-                }
+            } if matches_target(filter, &target, r.controller, r.source_id) => {
+                modifiers
+                    .starting_counters
+                    .push((counter_name.clone(), *count));
             }
             _ => {}
         }
@@ -121,18 +108,31 @@ pub fn evaluate_etb_replacements_with_land(
     modifiers
 }
 
-fn matches_target(
-    filter: &TargetFilter,
+struct EtbTargetContext {
     target_id: Uuid,
     target_controller: Uuid,
-    effect_controller: Uuid,
-    source_id: Option<Uuid>,
     is_creature: bool,
     is_planeswalker: bool,
     is_token: bool,
     is_land: bool,
     is_basic_land: bool,
+}
+
+fn matches_target(
+    filter: &TargetFilter,
+    target: &EtbTargetContext,
+    effect_controller: Uuid,
+    source_id: Option<Uuid>,
 ) -> bool {
+    let EtbTargetContext {
+        target_id,
+        target_controller,
+        is_creature,
+        is_planeswalker,
+        is_token,
+        is_land,
+        is_basic_land,
+    } = *target;
     match filter {
         TargetFilter::AllCreatures => is_creature,
         TargetFilter::CreaturesYouControl => is_creature && target_controller == effect_controller,

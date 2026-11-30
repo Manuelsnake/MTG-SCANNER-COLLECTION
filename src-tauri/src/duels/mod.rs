@@ -26,7 +26,7 @@ pub struct Duels(Mutex<Option<Session>>);
 
 enum Session {
     Network { client: Client, host: Option<Host> },
-    Solo(Solo),
+    Solo(Box<Solo>),
 }
 
 #[derive(Serialize)]
@@ -226,7 +226,7 @@ pub async fn duel_solo_start(
         if state.is_some() {
             return Err("Chiudi prima il tavolo corrente.".into());
         }
-        let session = Session::Solo(Solo::start(setups, bot_indices)?);
+        let session = Session::Solo(Box::new(Solo::start(setups, bot_indices)?));
         let joined = session.status()?;
         *state = Some(session);
         Ok(joined)

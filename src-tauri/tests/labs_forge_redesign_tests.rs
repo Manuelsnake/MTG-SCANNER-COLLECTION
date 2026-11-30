@@ -17,6 +17,8 @@ use rusqlite::{params, Connection};
 use tempfile::NamedTempFile;
 use uuid::Uuid;
 
+// Test-only SQLite fixture seeder; positional fields keep test cases concise.
+#[allow(clippy::too_many_arguments)]
 fn seed_card_with_price(
     conn: &Connection,
     name: &str,

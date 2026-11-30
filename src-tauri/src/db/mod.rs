@@ -3508,6 +3508,19 @@ impl Database {
         conn: &rusqlite::Connection,
         inventory_item_id: &str,
     ) -> AppResult<CardAvailabilityDetail> {
+        type AvailabilityDetailRow = (
+            String,
+            Option<String>,
+            String,
+            Option<String>,
+            String,
+            String,
+            String,
+            String,
+            String,
+            Option<String>,
+            i64,
+        );
         let (
             printing_id,
             scryfall_id,
@@ -3520,19 +3533,7 @@ impl Database {
             condition,
             location_name,
             total_quantity,
-        ): (
-            String,
-            Option<String>,
-            String,
-            Option<String>,
-            String,
-            String,
-            String,
-            String,
-            String,
-            Option<String>,
-            i64,
-        ) = conn
+        ): AvailabilityDetailRow = conn
             .query_row(
                 r#"
             SELECT 

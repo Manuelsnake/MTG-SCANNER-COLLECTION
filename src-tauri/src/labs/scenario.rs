@@ -1405,15 +1405,15 @@ fn effective_oracle_text(obj: &ScenarioObject) -> String {
     String::new()
 }
 
-fn analyze_oracle_clauses(
-    text: &str,
-) -> (
+type OracleClauseAnalysis = (
     Vec<String>,
     Vec<String>,
     Vec<String>,
     Vec<String>,
     Vec<String>,
-) {
+);
+
+fn analyze_oracle_clauses(text: &str) -> OracleClauseAnalysis {
     let mut keywords = Vec::new();
     let known_kw = [
         "Flying",
@@ -2186,6 +2186,8 @@ fn obj_card(
     }
 }
 
+// Internal builder for 10 static built-in scenario presets; explicit positional fields avoid churning all preset definitions.
+#[allow(clippy::too_many_arguments)]
 fn base_preset(
     id: &str,
     name: &str,

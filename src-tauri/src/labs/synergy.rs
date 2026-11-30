@@ -694,6 +694,7 @@ struct LoadedSeedDeck {
 /// 1) Verifiable documented combos from Commander Spellbook (DB cached + cooldown safe)
 /// 2) Deterministic Oracle-text rule pairs (explicitly labeled as deterministic synergy)
 /// 3) Heuristic archetype/tag affinities (explicitly labeled as unverified heuristic)
+///
 /// Strictly joined with physical availability (`CollectionAvailabilityService`) and legality.
 pub async fn analyze_grimorio(
     conn: &Arc<std::sync::Mutex<Connection>>,
@@ -863,7 +864,7 @@ pub async fn analyze_grimorio(
             spellbook_status = status.clone();
             spellbook_cache_hit = hit;
             let from_offline = status == "cache_hit" || status == "cache_stale";
-            for v in included.into_iter().chain(almost.into_iter()) {
+            for v in included.into_iter().chain(almost) {
                 doc_variants.push((v, from_offline));
             }
         }
@@ -1206,19 +1207,32 @@ fn is_basic_land_name(name: &str) -> bool {
     )
 }
 
-fn build_piece_status(
-    name: &str,
-    required_quantity: u32,
-    snapshot: &AvailabilitySnapshot,
-    catalog_by_norm: &HashMap<String, CatalogCard>,
-    target_set: &HashSet<String>,
+#[derive(Default)]
+struct PieceZoneSpec {
     zones: Vec<String>,
     battlefield_state: String,
     exile_state: String,
     library_state: String,
     graveyard_state: String,
     must_be_commander: bool,
+}
+
+fn build_piece_status(
+    name: &str,
+    required_quantity: u32,
+    snapshot: &AvailabilitySnapshot,
+    catalog_by_norm: &HashMap<String, CatalogCard>,
+    target_set: &HashSet<String>,
+    zone_spec: PieceZoneSpec,
 ) -> SynergyPieceStatus {
+    let PieceZoneSpec {
+        zones,
+        battlefield_state,
+        exile_state,
+        library_state,
+        graveyard_state,
+        must_be_commander,
+    } = zone_spec;
     let norm = normalize_card_name(name);
     let catalog = catalog_by_norm.get(&norm);
     let oracle_id = catalog.and_then(|c| c.oracle_id.as_deref());
@@ -1332,15 +1346,7 @@ pub fn parse_spellbook_mana_cost(mana_str: &str) -> f64 {
     total
 }
 
-fn finalize_synergy_metadata(
-    pieces: &[SynergyPieceStatus],
-    catalog_by_norm: &HashMap<String, CatalogCard>,
-    game_changers_norm: &HashSet<String>,
-    effects: &[String],
-    tier: VerificationTier,
-    kind: InteractionKind,
-    mana_needed: Option<&str>,
-) -> (
+type SynergyMetadataTuple = (
     bool,
     bool,
     Vec<String>,
@@ -1350,7 +1356,17 @@ fn finalize_synergy_metadata(
     Vec<String>,
     Vec<String>,
     Vec<BracketWarning>,
-) {
+);
+
+fn finalize_synergy_metadata(
+    pieces: &[SynergyPieceStatus],
+    catalog_by_norm: &HashMap<String, CatalogCard>,
+    game_changers_norm: &HashSet<String>,
+    effects: &[String],
+    tier: VerificationTier,
+    kind: InteractionKind,
+    mana_needed: Option<&str>,
+) -> SynergyMetadataTuple {
     let all_owned = pieces
         .iter()
         .all(|p| p.owned_physical >= i64::from(p.required_quantity.max(1)));
@@ -1480,11 +1496,7 @@ pub(crate) fn load_all_cached_spellbook_variants(conn: &Connection) -> Vec<Spell
     };
     for json in rows.flatten() {
         if let Ok(res) = serde_json::from_str::<SpellbookResults>(&json) {
-            for v in res
-                .included
-                .into_iter()
-                .chain(res.almost_included.into_iter())
-            {
+            for v in res.included.into_iter().chain(res.almost_included) {
                 if seen_ids.insert(v.id.clone()) {
                     out.push(v);
                 }
@@ -1671,12 +1683,14 @@ pub(crate) fn build_documented_result(
                 snapshot,
                 catalog_by_norm,
                 target_set,
-                u.zone_locations.clone(),
-                u.battlefield_card_state.clone(),
-                u.exile_card_state.clone(),
-                u.library_card_state.clone(),
-                u.graveyard_card_state.clone(),
-                u.must_be_commander,
+                PieceZoneSpec {
+                    zones: u.zone_locations.clone(),
+                    battlefield_state: u.battlefield_card_state.clone(),
+                    exile_state: u.exile_card_state.clone(),
+                    library_state: u.library_card_state.clone(),
+                    graveyard_state: u.graveyard_card_state.clone(),
+                    must_be_commander: u.must_be_commander,
+                },
             )
         })
         .collect();
@@ -1846,68 +1860,60 @@ struct CardMechanicProfile {
 fn extract_mechanic_profile(card: &CatalogCard) -> CardMechanicProfile {
     let text = card.oracle_text.to_lowercase();
     let ty = card.type_line.to_lowercase();
-    let mut p = CardMechanicProfile::default();
 
-    p.etb_value = (text.contains("enters the battlefield")
-        || text.contains("enters,")
-        || text.contains("whenever another creature enters"))
-        && (text.contains("draw")
-            || text.contains("create ")
-            || text.contains("destroy")
-            || text.contains("return ")
-            || text.contains("search your library"));
-    p.blink_flicker = (text.contains("exile target") || text.contains("exile another"))
-        && text.contains("return")
-        && (text.contains("to the battlefield") || text.contains("under its owner's control"));
-
-    p.dies_payoff = (text.contains("whenever ") && text.contains("dies"))
-        || text.contains("when another creature dies")
-        || text.contains("death trigger");
-    p.sac_outlet = text.contains("sacrifice a creature:")
-        || text.contains("sacrifice another creature:")
-        || text.contains("sacrifice an artifact:")
-        || text.contains("sacrifice a permanent:");
-
-    p.token_maker = text.contains("create ") && text.contains("token");
-    p.token_payoff = text.contains("twice that many") && text.contains("token")
-        || text.contains("tokens you control get")
-        || text.contains("for each creature you control");
-
-    p.plus_counter_source = text.contains("put a +1/+1 counter")
-        || text.contains("+1/+1 counters on each")
-        || text.contains("proliferate");
-    p.plus_counter_payoff = (text.contains("if one or more +1/+1 counters")
-        || text.contains("proliferate")
-        || text.contains("creatures you control with +1/+1 counters"))
-        && !text.is_empty();
-
-    p.landfall_trigger =
-        text.contains("landfall") || (text.contains("whenever a land") && text.contains("enters"));
-    p.land_ramp_or_bounce = (text.contains("search your library for a")
-        && text.contains("land card"))
-        || text.contains("you may play an additional land")
-        || (text.contains("return") && text.contains("land") && text.contains("owner's hand"));
-
-    p.spellslinger_payoff = text.contains("whenever you cast an instant or sorcery")
-        || text.contains("whenever you cast a noncreature spell");
-    p.cheap_instant_sorcery =
-        (ty.contains("instant") || ty.contains("sorcery")) && card.cmc.unwrap_or(5.0) <= 2.0;
-
-    p.tap_payoff = text.contains("{t}:")
-        && (text.contains("draw")
-            || text.contains("damage")
-            || text.contains("create ")
-            || text.contains("add {"));
-    p.untapper = text.contains("untap target")
-        || text.contains("untap all creatures")
-        || text.contains("untap each");
-
-    p.graveyard_reanimate_or_payoff = text.contains("from your graveyard to the battlefield")
-        || text.contains("delve")
-        || text.contains("escape");
-    p.mill_or_discard = text.contains("mill ") || text.contains("discard a card");
-
-    p
+    CardMechanicProfile {
+        etb_value: (text.contains("enters the battlefield")
+            || text.contains("enters,")
+            || text.contains("whenever another creature enters"))
+            && (text.contains("draw")
+                || text.contains("create ")
+                || text.contains("destroy")
+                || text.contains("return ")
+                || text.contains("search your library")),
+        blink_flicker: (text.contains("exile target") || text.contains("exile another"))
+            && text.contains("return")
+            && (text.contains("to the battlefield") || text.contains("under its owner's control")),
+        dies_payoff: (text.contains("whenever ") && text.contains("dies"))
+            || text.contains("when another creature dies")
+            || text.contains("death trigger"),
+        sac_outlet: text.contains("sacrifice a creature:")
+            || text.contains("sacrifice another creature:")
+            || text.contains("sacrifice an artifact:")
+            || text.contains("sacrifice a permanent:"),
+        token_maker: text.contains("create ") && text.contains("token"),
+        token_payoff: text.contains("twice that many") && text.contains("token")
+            || text.contains("tokens you control get")
+            || text.contains("for each creature you control"),
+        plus_counter_source: text.contains("put a +1/+1 counter")
+            || text.contains("+1/+1 counters on each")
+            || text.contains("proliferate"),
+        plus_counter_payoff: (text.contains("if one or more +1/+1 counters")
+            || text.contains("proliferate")
+            || text.contains("creatures you control with +1/+1 counters"))
+            && !text.is_empty(),
+        landfall_trigger: text.contains("landfall")
+            || (text.contains("whenever a land") && text.contains("enters")),
+        land_ramp_or_bounce: (text.contains("search your library for a")
+            && text.contains("land card"))
+            || text.contains("you may play an additional land")
+            || (text.contains("return") && text.contains("land") && text.contains("owner's hand")),
+        spellslinger_payoff: text.contains("whenever you cast an instant or sorcery")
+            || text.contains("whenever you cast a noncreature spell"),
+        cheap_instant_sorcery: (ty.contains("instant") || ty.contains("sorcery"))
+            && card.cmc.unwrap_or(5.0) <= 2.0,
+        tap_payoff: text.contains("{t}:")
+            && (text.contains("draw")
+                || text.contains("damage")
+                || text.contains("create ")
+                || text.contains("add {")),
+        untapper: text.contains("untap target")
+            || text.contains("untap all creatures")
+            || text.contains("untap each"),
+        graveyard_reanimate_or_payoff: text.contains("from your graveyard to the battlefield")
+            || text.contains("delve")
+            || text.contains("escape"),
+        mill_or_discard: text.contains("mill ") || text.contains("discard a card"),
+    }
 }
 
 struct DeterministicRule {
@@ -2027,12 +2033,10 @@ pub(crate) fn detect_deterministic_synergies(
                 snapshot,
                 catalog_by_norm,
                 target_set,
-                vec!["B".to_string()],
-                String::new(),
-                String::new(),
-                String::new(),
-                String::new(),
-                false,
+                PieceZoneSpec {
+                    zones: vec!["B".to_string()],
+                    ..Default::default()
+                },
             );
             let piece_b = build_piece_status(
                 &card_b.name,
@@ -2040,12 +2044,10 @@ pub(crate) fn detect_deterministic_synergies(
                 snapshot,
                 catalog_by_norm,
                 target_set,
-                vec!["B".to_string()],
-                String::new(),
-                String::new(),
-                String::new(),
-                String::new(),
-                false,
+                PieceZoneSpec {
+                    zones: vec!["B".to_string()],
+                    ..Default::default()
+                },
             );
             let pieces = vec![piece_a, piece_b];
             let effects = vec![rule.effect_label.to_string()];
@@ -2138,7 +2140,8 @@ pub(crate) fn detect_heuristic_synergies(
     target_set: &HashSet<String>,
     game_changers_norm: &HashSet<String>,
 ) -> Vec<SynergyResult> {
-    let theme_matchers: &[(&str, fn(&str) -> bool)] = &[
+    type ThemeMatcher<'a> = (&'a str, fn(&str) -> bool);
+    let theme_matchers: &[ThemeMatcher<'_>] = &[
         ("lifegain", |t| {
             (t.contains("gain") && t.contains("life")) || t.contains("lifelink")
         }),
@@ -2210,12 +2213,10 @@ pub(crate) fn detect_heuristic_synergies(
                         snapshot,
                         catalog_by_norm,
                         target_set,
-                        vec!["B".to_string()],
-                        String::new(),
-                        String::new(),
-                        String::new(),
-                        String::new(),
-                        false,
+                        PieceZoneSpec {
+                            zones: vec!["B".to_string()],
+                            ..Default::default()
+                        },
                     ),
                     build_piece_status(
                         &b.name,
@@ -2223,12 +2224,10 @@ pub(crate) fn detect_heuristic_synergies(
                         snapshot,
                         catalog_by_norm,
                         target_set,
-                        vec!["B".to_string()],
-                        String::new(),
-                        String::new(),
-                        String::new(),
-                        String::new(),
-                        false,
+                        PieceZoneSpec {
+                            zones: vec!["B".to_string()],
+                            ..Default::default()
+                        },
                     ),
                 ];
 

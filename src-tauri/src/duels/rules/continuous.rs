@@ -90,16 +90,17 @@ pub struct CardLayerSnapshot<'a> {
 
 fn matches_filter(
     filter: &TargetFilter,
-    target_id: Uuid,
+    target: &CardLayerSnapshot<'_>,
     target_controller: Uuid,
-    effect_controller: Uuid,
-    source_id: Option<Uuid>,
-    is_creature: bool,
-    is_planeswalker: bool,
-    is_token: bool,
-    type_line: Option<&str>,
+    eff: &ContinuousEffect,
 ) -> bool {
-    let tl_lower = type_line.unwrap_or("").to_lowercase();
+    let target_id = target.id;
+    let effect_controller = eff.controller;
+    let source_id = eff.source_id;
+    let is_creature = target.is_creature;
+    let is_planeswalker = target.is_planeswalker;
+    let is_token = target.is_token;
+    let tl_lower = target.type_line.unwrap_or("").to_lowercase();
     let is_land = tl_lower.contains("land") || tl_lower.contains("terra");
     let is_basic = tl_lower.contains("basic") || tl_lower.contains("base");
 
@@ -259,20 +260,11 @@ pub fn evaluate_continuous_effects(
                 filter,
             } => {
                 for c in cards {
-                    if matches_filter(
-                        filter,
-                        c.id,
-                        state
-                            .get(&c.id)
-                            .map(|s| s.controller)
-                            .unwrap_or(c.controller),
-                        eff.controller,
-                        eff.source_id,
-                        c.is_creature,
-                        c.is_planeswalker,
-                        c.is_token,
-                        c.type_line,
-                    ) {
+                    let current_controller = state
+                        .get(&c.id)
+                        .map(|s| s.controller)
+                        .unwrap_or(c.controller);
+                    if matches_filter(filter, c, current_controller, eff) {
                         if let Some(s) = state.get_mut(&c.id) {
                             s.controller = *new_controller;
                         }
@@ -281,20 +273,11 @@ pub fn evaluate_continuous_effects(
             }
             ContinuousModifier::ChangeType { kinds, filter } => {
                 for c in cards {
-                    if matches_filter(
-                        filter,
-                        c.id,
-                        state
-                            .get(&c.id)
-                            .map(|s| s.controller)
-                            .unwrap_or(c.controller),
-                        eff.controller,
-                        eff.source_id,
-                        c.is_creature,
-                        c.is_planeswalker,
-                        c.is_token,
-                        c.type_line,
-                    ) {
+                    let current_controller = state
+                        .get(&c.id)
+                        .map(|s| s.controller)
+                        .unwrap_or(c.controller);
+                    if matches_filter(filter, c, current_controller, eff) {
                         if let Some(s) = state.get_mut(&c.id) {
                             s.kinds = kinds.clone();
                         }
@@ -303,20 +286,11 @@ pub fn evaluate_continuous_effects(
             }
             ContinuousModifier::GrantKeyword { keyword, filter } => {
                 for c in cards {
-                    if matches_filter(
-                        filter,
-                        c.id,
-                        state
-                            .get(&c.id)
-                            .map(|s| s.controller)
-                            .unwrap_or(c.controller),
-                        eff.controller,
-                        eff.source_id,
-                        c.is_creature,
-                        c.is_planeswalker,
-                        c.is_token,
-                        c.type_line,
-                    ) {
+                    let current_controller = state
+                        .get(&c.id)
+                        .map(|s| s.controller)
+                        .unwrap_or(c.controller);
+                    if matches_filter(filter, c, current_controller, eff) {
                         if let Some(s) = state.get_mut(&c.id) {
                             if !s.abilities_removed {
                                 s.keywords.insert(*keyword);
@@ -327,20 +301,11 @@ pub fn evaluate_continuous_effects(
             }
             ContinuousModifier::RemoveKeyword { keyword, filter } => {
                 for c in cards {
-                    if matches_filter(
-                        filter,
-                        c.id,
-                        state
-                            .get(&c.id)
-                            .map(|s| s.controller)
-                            .unwrap_or(c.controller),
-                        eff.controller,
-                        eff.source_id,
-                        c.is_creature,
-                        c.is_planeswalker,
-                        c.is_token,
-                        c.type_line,
-                    ) {
+                    let current_controller = state
+                        .get(&c.id)
+                        .map(|s| s.controller)
+                        .unwrap_or(c.controller);
+                    if matches_filter(filter, c, current_controller, eff) {
                         if let Some(s) = state.get_mut(&c.id) {
                             s.keywords.remove(keyword);
                         }
@@ -349,20 +314,11 @@ pub fn evaluate_continuous_effects(
             }
             ContinuousModifier::RemoveAllAbilities { filter } => {
                 for c in cards {
-                    if matches_filter(
-                        filter,
-                        c.id,
-                        state
-                            .get(&c.id)
-                            .map(|s| s.controller)
-                            .unwrap_or(c.controller),
-                        eff.controller,
-                        eff.source_id,
-                        c.is_creature,
-                        c.is_planeswalker,
-                        c.is_token,
-                        c.type_line,
-                    ) {
+                    let current_controller = state
+                        .get(&c.id)
+                        .map(|s| s.controller)
+                        .unwrap_or(c.controller);
+                    if matches_filter(filter, c, current_controller, eff) {
                         if let Some(s) = state.get_mut(&c.id) {
                             s.abilities_removed = true;
                             s.keywords.clear();
@@ -376,20 +332,11 @@ pub fn evaluate_continuous_effects(
                 filter,
             } => {
                 for c in cards {
-                    if matches_filter(
-                        filter,
-                        c.id,
-                        state
-                            .get(&c.id)
-                            .map(|s| s.controller)
-                            .unwrap_or(c.controller),
-                        eff.controller,
-                        eff.source_id,
-                        c.is_creature,
-                        c.is_planeswalker,
-                        c.is_token,
-                        c.type_line,
-                    ) {
+                    let current_controller = state
+                        .get(&c.id)
+                        .map(|s| s.controller)
+                        .unwrap_or(c.controller);
+                    if matches_filter(filter, c, current_controller, eff) {
                         if let Some(s) = state.get_mut(&c.id) {
                             s.power = *power;
                             s.toughness = *toughness;
@@ -403,20 +350,11 @@ pub fn evaluate_continuous_effects(
                 filter,
             } => {
                 for c in cards {
-                    if matches_filter(
-                        filter,
-                        c.id,
-                        state
-                            .get(&c.id)
-                            .map(|s| s.controller)
-                            .unwrap_or(c.controller),
-                        eff.controller,
-                        eff.source_id,
-                        c.is_creature,
-                        c.is_planeswalker,
-                        c.is_token,
-                        c.type_line,
-                    ) {
+                    let current_controller = state
+                        .get(&c.id)
+                        .map(|s| s.controller)
+                        .unwrap_or(c.controller);
+                    if matches_filter(filter, c, current_controller, eff) {
                         if let Some(s) = state.get_mut(&c.id) {
                             s.power += power;
                             s.toughness += toughness;

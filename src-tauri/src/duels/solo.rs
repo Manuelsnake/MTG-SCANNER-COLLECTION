@@ -196,11 +196,11 @@ impl Solo {
             if self.game.resolving {
                 if let Some(item) = self.game.stack.last().cloned() {
                     // Check if top stack item is a passage/fetchland
-                    let is_fetch = item.card.map_or(false, |cid| {
+                    let is_fetch = item.card.is_some_and(|cid| {
                         self.game
                             .cards
                             .get(&cid)
-                            .map_or(false, |c| is_passage_or_fetch(&c.info))
+                            .is_some_and(|c| is_passage_or_fetch(&c.info))
                     });
 
                     if is_fetch {
@@ -376,7 +376,7 @@ impl Solo {
                                 self.game
                                     .cards
                                     .get(&id)
-                                    .map_or(false, |c| c.attacking.is_none())
+                                    .is_some_and(|c| c.attacking.is_none())
                             })
                             .collect();
                         if !valid_attackers.is_empty() {

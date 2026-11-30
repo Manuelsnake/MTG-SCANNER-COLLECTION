@@ -412,7 +412,7 @@ impl CollectionAvailabilityService {
             });
         }
 
-        cards.sort_by(|a, b| a.card_name.to_lowercase().cmp(&b.card_name.to_lowercase()));
+        cards.sort_by_key(|a| a.card_name.to_lowercase());
 
         Ok(AvailabilitySnapshot {
             cards,

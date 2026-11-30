@@ -431,7 +431,7 @@ fn classify_card(card: &CatalogCard) -> CardClassification {
     }
 
     // Ramp & Mana Acceleration
-    if !is_land
+    if (!is_land
         && ((txt.contains("search your library for")
             && txt.contains("land")
             && txt.contains("battlefield"))
@@ -441,10 +441,9 @@ fn classify_card(card: &CatalogCard) -> CardClassification {
             || name_low == "sol ring"
             || name_low == "arcane signet"
             || txt.contains("create a treasure token")
-            || txt.contains("treasure token"))
+            || txt.contains("treasure token")))
+        || txt.contains("you may play an additional land")
     {
-        certain.push("ramp".to_string());
-    } else if txt.contains("you may play an additional land") {
         certain.push("ramp".to_string());
     }
 
@@ -492,13 +491,12 @@ fn classify_card(card: &CatalogCard) -> CardClassification {
     }
 
     // Fixing
-    if is_land
+    if (is_land
         && (txt.contains("add one mana of any color")
             || txt.matches("add {").count() >= 2
-            || txt.contains("search your library for a basic land"))
+            || txt.contains("search your library for a basic land")))
+        || (!is_land && txt.contains("mana of any color"))
     {
-        certain.push("mana_fixing".to_string());
-    } else if !is_land && txt.contains("mana of any color") {
         certain.push("mana_fixing".to_string());
     }
 
@@ -545,14 +543,13 @@ fn classify_card(card: &CatalogCard) -> CardClassification {
             strategies.push("spellslinger".to_string());
         }
     }
-    if primary_type == "Artifact"
+    if (primary_type == "Artifact"
         || txt.contains("artifact you control")
-        || txt.contains("artifacts you control")
+        || txt.contains("artifacts you control"))
+        && txt.contains("artifact")
     {
-        if txt.contains("artifact") {
-            certain.push("artifacts".to_string());
-            strategies.push("artifacts".to_string());
-        }
+        certain.push("artifacts".to_string());
+        strategies.push("artifacts".to_string());
     }
     if primary_type == "Enchantment"
         || txt.contains("enchantment you control")
@@ -947,12 +944,12 @@ pub fn suggest_forge_commanders(
                 .iter()
                 .map(|c| c.to_uppercase())
                 .collect();
-            if !cmd_ci.iter().all(|c| filter.contains(c))
-                || (filter.len() == 1 && cmd_ci != *filter)
+            if (!cmd_ci.iter().all(|c| filter.contains(c))
+                || (filter.len() == 1 && cmd_ci != *filter))
+                && !filter.iter().all(|c| cmd_ci.contains(c))
+                && !cmd_ci.is_empty()
             {
-                if !filter.iter().all(|c| cmd_ci.contains(c)) && !cmd_ci.is_empty() {
-                    continue;
-                }
+                continue;
             }
         }
         let norm_cmd = normalize_card_name(&item.card.name);
@@ -1080,7 +1077,7 @@ pub fn suggest_forge_commanders(
             .collect();
         if ranked_strats.is_empty() {
             let mut fallback: Vec<_> = strat_counts.into_iter().collect();
-            fallback.sort_by(|a, b| b.1.cmp(&a.1));
+            fallback.sort_by_key(|b| std::cmp::Reverse(b.1));
             ranked_strats.extend(fallback.into_iter().take(2));
         }
         ranked_strats.sort_by(|a, b| b.1.cmp(&a.1).then_with(|| a.0.cmp(&b.0)));
@@ -1564,7 +1561,7 @@ pub fn generate_forge_proposals(
     let max_gc_allowed = profile.as_ref().and_then(|p| p.rules.max_game_changers);
     let allow_inf = profile
         .as_ref()
-        .map_or(true, |p| p.rules.allow_infinite_combos);
+        .is_none_or(|p| p.rules.allow_infinite_combos);
 
     for v in &cached_combos {
         let all_in_pool = !v.uses.is_empty()
@@ -2269,11 +2266,13 @@ fn compose_single_proposal(
             cmd,
             &cls,
             1,
-            true,
             "Comandante selezionato".to_string(),
             sum,
-            game_changers_norm.contains(&norm),
-            false,
+            ForgeEntryFlags {
+                is_commander: true,
+                is_game_changer: game_changers_norm.contains(&norm),
+                is_standard_basic_addition: false,
+            },
         ));
         check_inputs.push(DeckCheckInputCard {
             name: cmd.name.clone(),
@@ -2294,11 +2293,13 @@ fn compose_single_proposal(
             &item.card,
             &item.cls,
             qty,
-            false,
             reason,
             item.summary.as_ref(),
-            item.is_game_changer,
-            false,
+            ForgeEntryFlags {
+                is_commander: false,
+                is_game_changer: item.is_game_changer,
+                is_standard_basic_addition: false,
+            },
         ));
         check_inputs.push(DeckCheckInputCard {
             name: item.card.name.clone(),
@@ -2341,11 +2342,13 @@ fn compose_single_proposal(
             &item.card,
             &item.cls,
             qty,
-            false,
             reason,
             item.summary.as_ref(),
-            item.is_game_changer,
-            is_std_addition,
+            ForgeEntryFlags {
+                is_commander: false,
+                is_game_changer: item.is_game_changer,
+                is_standard_basic_addition: is_std_addition,
+            },
         ));
         check_inputs.push(DeckCheckInputCard {
             name: item.card.name.clone(),
@@ -2431,11 +2434,13 @@ pub fn evaluate_forge_deck(
             &card,
             &cls,
             input.quantity,
-            input.commander,
             "Lista personalizzata".to_string(),
             sum,
-            game_changers_norm.contains(&norm),
-            false,
+            ForgeEntryFlags {
+                is_commander: input.commander,
+                is_game_changer: game_changers_norm.contains(&norm),
+                is_standard_basic_addition: false,
+            },
         ));
     }
 
@@ -2671,16 +2676,25 @@ fn finalize_proposal_object(
     })
 }
 
+struct ForgeEntryFlags {
+    is_commander: bool,
+    is_game_changer: bool,
+    is_standard_basic_addition: bool,
+}
+
 fn build_forge_entry(
     card: &CatalogCard,
     cls: &CardClassification,
     quantity: u32,
-    is_commander: bool,
     selection_reason: String,
     summary: Option<&CardAvailabilitySummary>,
-    is_game_changer: bool,
-    is_standard_basic_addition: bool,
+    flags: ForgeEntryFlags,
 ) -> ForgeCardEntry {
+    let ForgeEntryFlags {
+        is_commander,
+        is_game_changer,
+        is_standard_basic_addition,
+    } = flags;
     let owned = summary.map_or(0, |s| s.owned_physical);
     let assigned = summary.map_or(0, |s| s.assigned_or_loaned);
     let phys = summary.map_or(0, |s| s.physically_available);

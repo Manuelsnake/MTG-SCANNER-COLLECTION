@@ -709,9 +709,9 @@ fn card_image(value: &Option<String>) -> bool {
         url.len() <= 700
             && reqwest::Url::parse(url).is_ok_and(|url| {
                 url.scheme() == "https"
-                    && url.host_str().map_or(false, |h| {
-                        h.ends_with("scryfall.io") || h.ends_with("scryfall.com")
-                    })
+                    && url
+                        .host_str()
+                        .is_some_and(|h| h.ends_with("scryfall.io") || h.ends_with("scryfall.com"))
                     && url.username().is_empty()
                     && url.password().is_none()
             })
@@ -1671,12 +1671,12 @@ impl Game {
         let has_first_strike_combatant = attacking_ids.iter().any(|&aid| {
             self.cards
                 .get(&aid)
-                .map_or(false, |c| c.has_first_strike() || c.has_double_strike())
-                || self.cards.get(&aid).map_or(false, |c| {
+                .is_some_and(|c| c.has_first_strike() || c.has_double_strike())
+                || self.cards.get(&aid).is_some_and(|c| {
                     c.blockers.iter().any(|bid| {
                         self.cards
                             .get(bid)
-                            .map_or(false, |b| b.has_first_strike() || b.has_double_strike())
+                            .is_some_and(|b| b.has_first_strike() || b.has_double_strike())
                     })
                 })
         });
@@ -2146,16 +2146,10 @@ impl Game {
                     .get(&id)
                     .map(|ec| ec.toughness)
                     .unwrap_or_else(|| c.effective_toughness());
-                let ind = eval_chars.get(&id).map_or(false, |ec| {
+                let ind = eval_chars.get(&id).is_some_and(|ec| {
                     ec.has_keyword(crate::duels::rules::KeywordAbility::Indestructible)
                 });
-                if t <= 0 {
-                    true
-                } else if !ind && c.damage_marked > 0 && c.damage_marked >= t {
-                    true
-                } else {
-                    false
-                }
+                t <= 0 || (!ind && c.damage_marked > 0 && c.damage_marked >= t)
             })
             .map(|(id, c)| (*id, c.info.name.clone()))
             .collect();
@@ -2271,7 +2265,7 @@ impl Game {
                 } else if self
                     .pending_decision
                     .as_ref()
-                    .map_or(false, |d| d.kind != DecisionKind::LegendRuleChoice)
+                    .is_some_and(|d| d.kind != DecisionKind::LegendRuleChoice)
                 {
                     for extra_id in ids.into_iter().skip(1) {
                         self.log(format!("👑 CR 704.5j: Regola delle Leggende applicata su '{name}' (copia al cimitero)."));
@@ -2413,7 +2407,7 @@ impl Game {
         let chars = self.evaluate_characteristics();
         let att_flying = attacker_id
             .and_then(|aid| self.cards.get(&aid))
-            .map_or(false, |att| att.has_flying(chars.get(&att.id)));
+            .is_some_and(|att| att.has_flying(chars.get(&att.id)));
 
         self.cards
             .values()
@@ -2433,6 +2427,8 @@ impl Game {
             .collect()
     }
 
+    // Public rules-engine helper with 11 call sites; keeping explicit parameters preserves signature stability.
+    #[allow(clippy::too_many_arguments)]
     pub fn calculate_effective_damage(
         &self,
         raw_damage: i16,
@@ -2445,7 +2441,7 @@ impl Game {
     ) -> i16 {
         let is_red = source_id
             .and_then(|sid| self.cards.get(&sid))
-            .map_or(false, |c| {
+            .is_some_and(|c| {
                 let cost = c.info.mana_cost.as_deref().unwrap_or("");
                 cost.contains("{R}") || cost.contains("R")
             });
@@ -2852,7 +2848,8 @@ impl Game {
                 self.flush_pending_triggers();
             }
             GameEvent::SpellCast { controller, .. } => {
-                let opp_triggers: Vec<(Id, String, Id, Vec<Effect>, String, Option<String>)> = self
+                type OpponentSpellTrigger = (Id, String, Id, Vec<Effect>, String, Option<String>);
+                let opp_triggers: Vec<OpponentSpellTrigger> = self
                     .cards
                     .values()
                     .filter(|c| c.zone == Zone::Battlefield && c.controller != *controller)
@@ -3314,7 +3311,7 @@ impl Game {
                     id: Id::new_v4(),
                     player: opponent_id,
                     title: "Studio Ristico (Rhystic Study)".into(),
-                    description: format!("Hai lanciato una magia mentre un avversario controlla Studio Ristico. Vuoi pagare {{1}} per impedire che peschi una carta?"),
+                    description: "Hai lanciato una magia mentre un avversario controlla Studio Ristico. Vuoi pagare {1} per impedire che peschi una carta?".to_string(),
                     kind: DecisionKind::OptionalPayment,
                     options: vec![
                         DecisionOption {
@@ -4308,7 +4305,7 @@ impl Game {
                     let eval_chars = self.evaluate_characteristics();
                     let att_flying = attacker
                         .and_then(|aid| self.cards.get(&aid))
-                        .map_or(false, |att| att.has_flying(eval_chars.get(&att.id)));
+                        .is_some_and(|att| att.has_flying(eval_chars.get(&att.id)));
 
                     for id in &cards {
                         let card = &self.cards[id];
@@ -4739,8 +4736,7 @@ impl Game {
                     }
                     self.log(format!("{item_name} è stato neutralizzato."));
                 } else {
-                    if !item.is_trigger && item.card.is_some() {
-                        let card_id = item.card.unwrap();
+                    if let Some(card_id) = item.card.filter(|_| !item.is_trigger) {
                         let card_info = self
                             .cards
                             .get(&card_id)
@@ -5009,7 +5005,7 @@ impl Game {
                     .as_ref()
                     .map(|c| c.info.name.as_str())
                     .unwrap_or("Abilità");
-                let is_fabled = source_card.as_ref().map_or(true, |c| {
+                let is_fabled = source_card.as_ref().is_none_or(|c| {
                     let n = c.info.name.to_lowercase();
                     n.contains("fabled passage")
                         || n.contains("passaggio leggendario")
