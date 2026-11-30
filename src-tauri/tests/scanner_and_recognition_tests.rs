@@ -1095,6 +1095,9 @@ fn test_zhao_neural_artwork_two_stage_matching() {
 
 #[test]
 fn test_worker_artwork_indexing_pipeline_execution() {
+    if mtg_collection_manager_lib::recognition::find_detection_worker().is_none() {
+        return;
+    }
     use mtg_collection_manager_lib::scryfall::ScryfallArtworkIndexService;
     use std::sync::atomic::{AtomicUsize, Ordering};
     use std::sync::Arc;

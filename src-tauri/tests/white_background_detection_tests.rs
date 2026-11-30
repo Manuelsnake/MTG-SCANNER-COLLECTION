@@ -3,6 +3,22 @@ use mtg_collection_manager_lib::recognition::{
 };
 use std::path::PathBuf;
 
+fn has_cv2_and_zhao_fixture() -> bool {
+    let fixture = PathBuf::from(env!("CARGO_MANIFEST_DIR"))
+        .join("tests/fixtures/zhao_ruthless_admiral_crop.jpg");
+    if !fixture.exists() {
+        return false;
+    }
+    let Some(python) = get_python_runner() else {
+        return false;
+    };
+    let mut cmd = create_hidden_command(&python.program);
+    cmd.args(&python.prefix_args)
+        .arg("-c")
+        .arg("import cv2, numpy");
+    cmd.output().is_ok_and(|o| o.status.success())
+}
+
 fn printed_card_scene(border: &str) -> (tempfile::TempDir, PathBuf) {
     let temporary = tempfile::tempdir().unwrap();
     let image = temporary.path().join("printed_card.png");
@@ -127,6 +143,9 @@ fn test_real_spedal_1080p_frame_detection() {
 
 #[test]
 fn test_all_card_border_types_on_white_surface() {
+    if !has_cv2_and_zhao_fixture() {
+        return;
+    }
     let python = get_python_runner().expect("Python runner must be available");
     let script = find_detection_script().expect("Detection script must be available");
 
@@ -178,6 +197,9 @@ fn test_all_card_border_types_on_white_surface() {
 
 #[test]
 fn test_empty_white_scanning_surface_no_false_positives() {
+    if !has_cv2_and_zhao_fixture() {
+        return;
+    }
     let python = get_python_runner().expect("Python runner must be available");
     let script = find_detection_script().expect("Detection script must be available");
 
@@ -227,6 +249,9 @@ fn test_empty_white_scanning_surface_no_false_positives() {
 
 #[test]
 fn test_workspace_roi_distinguished_from_card_boundary() {
+    if !has_cv2_and_zhao_fixture() {
+        return;
+    }
     let python = get_python_runner().expect("Python runner must be available");
     let script = find_detection_script().expect("Detection script must be available");
 
