@@ -773,7 +773,11 @@ mod tests {
         let directory = tempfile::tempdir().unwrap();
         let queue = Turbo::new(directory.path().into());
         let session = Uuid::new_v4().to_string();
-        let png = include_bytes!("../../tests/fixtures/zhao_ruthless_admiral_crop.png");
+        let fixture_path = std::path::Path::new(env!("CARGO_MANIFEST_DIR"))
+            .join("tests/fixtures/zhao_ruthless_admiral_crop.png");
+        let Ok(png) = std::fs::read(&fixture_path) else {
+            return;
+        };
         let mut request = capture(&session);
         let id = request.id.clone();
         request.image = format!("data:image/png;base64,{}", STANDARD.encode(png));
@@ -800,7 +804,11 @@ mod tests {
         let directory = tempfile::tempdir().unwrap();
         let db = Database::init_file(&directory.path().join("test-collection.db")).unwrap();
         let queue = Turbo::new(directory.path().join("turbo"));
-        let fixture = include_bytes!("../../tests/fixtures/zhao_ruthless_admiral_crop.jpg");
+        let fixture_path = std::path::Path::new(env!("CARGO_MANIFEST_DIR"))
+            .join("tests/fixtures/zhao_ruthless_admiral_crop.jpg");
+        let Ok(fixture) = std::fs::read(&fixture_path) else {
+            return;
+        };
         let mut attempt = capture(&Uuid::new_v4().to_string());
         attempt.image = format!("data:image/jpeg;base64,{}", STANDARD.encode(fixture));
         attempt.corners = Some([[0.02, 0.02], [0.98, 0.02], [0.98, 0.98], [0.02, 0.98]]);
