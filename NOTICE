@@ -5,20 +5,46 @@ The original application code is licensed under the Apache License,
 Version 2.0. See LICENSE. This notice retains the historical contributor
 name. Third-party code and assets retain their respective terms.
 
-The embedded XMage Nexus client and Mage.Proxy are based on XMage Nexus
-0.7.1, commit c1c445e543b56165ead8017d08315fadebb8df70.
-The project preserves the Nexus, Lucide and idb-keyval notices under
-src/pages/duels/xmage/nexus/. XMage 1.4.63-V1 provides the rules engine
-and card catalog. See docs/CREDITS.md for attribution, dependencies,
-music sources and asset redistribution status.
+Third-Party Components & Redistribution Notices:
 
-The optional Windows assistant uses llama.cpp (MIT) and LLVM OpenMP.
-Its packaged runtime includes their notices. Optional model downloads
-carry separate terms. Packaged JRE and recognition dependencies require
-the notices corresponding to the exact binaries distributed.
+1. XMage & XMage Nexus (MIT)
+   The embedded XMage Nexus client and Mage.Proxy are based on XMage Nexus
+   0.7.1, commit c1c445e543b56165ead8017d08315fadebb8df70 (MIT License).
+   The project preserves the Nexus, Lucide (ISC), and idb-keyval (Apache 2.0)
+   notices under src/pages/duels/xmage/nexus/. XMage 1.4.63-V1 provides the
+   rules engine and card catalog (MIT License).
 
-ManaTeca is unofficial Fan Content permitted under the Fan Content Policy.
-Not approved or endorsed by Wizards. Portions of the materials used are
-property of Wizards of the Coast. © Wizards of the Coast LLC.
-Magic: The Gathering, Wizards of the Coast and their logos are trademarks
-of Wizards of the Coast LLC. See https://company.wizards.com/en/legal/fancontentpolicy.
+2. OpenJDK 17 (17.0.20.1 — GPLv2 with Classpath Exception)
+   The packaged Duels runtime includes an OpenJDK 17.0.20.1 JRE licensed
+   under the GNU General Public License, version 2, with the Classpath
+   Exception (https://openjdk.org/legal/gplv2+ce.html). All upstream legal
+   notices are preserved inside the packaged runtime under jre/legal/.
+   Corresponding OpenJDK 17 source code is available upstream at
+   https://github.com/openjdk/jdk17u (and https://jdk.java.net/17/), and
+   written source-code requests for distributed JRE binaries are honored
+   per GPLv2 Section 3.
+
+3. Local AI Assistant (llama.cpp — MIT, LLVM OpenMP — Apache 2.0 w/ LLVM Exception)
+   The optional Windows assistant uses llama.cpp (MIT) and LLVM OpenMP.
+   Its packaged runtime includes LICENSE-llama.cpp.txt and LICENSE-LLVM-OpenMP.
+   Optional Qwen2.5 GGUF model downloads carry their respective model terms.
+
+4. Recognition Worker (OpenCV, Tesseract OCR, ONNX Runtime, MobileNetV4, YuNet)
+   The recognition worker uses OpenCV (Apache 2.0), Tesseract OCR (Apache 2.0),
+   ONNX Runtime (MIT), MobileNetV4 (Apache 2.0), and YuNet (MIT,
+   YUNET-LICENSE.txt). Packaged worker distributions must retain the
+   corresponding third-party notices and OCR language data attributions.
+
+5. Desktop Shell, UI, Data & APIs
+   Built with Tauri (MIT / Apache 2.0), Rust & rusqlite (MIT / Apache 2.0),
+   SQLite (Public Domain), React (MIT), and NSIS (zlib/libpng).
+   Runtime integrations: Scryfall API, Commander Spellbook (MIT / Open Data),
+   and CardTrader API v2 (user-supplied credentials). See docs/CREDITS.md for
+   full attribution, dependencies, music sources, and asset status.
+
+6. Wizards of the Coast Fan Content Policy
+   ManaTeca is unofficial Fan Content permitted under the Fan Content Policy.
+   Not approved or endorsed by Wizards. Portions of the materials used are
+   property of Wizards of the Coast. © Wizards of the Coast LLC.
+   Magic: The Gathering, Wizards of the Coast and their logos are trademarks
+   of Wizards of the Coast LLC. See https://company.wizards.com/en/legal/fancontentpolicy.

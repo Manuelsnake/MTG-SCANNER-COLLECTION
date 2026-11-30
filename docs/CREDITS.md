@@ -11,12 +11,16 @@ La licenza Apache 2.0 copre il codice originale. Codice e materiali di terzi con
 | [React and React DOM](https://github.com/facebook/react) | UI / Interfaccia, **19.3.1** in the npm lockfile, MIT. |
 | [Tauri](https://github.com/tauri-apps/tauri) | Desktop shell and IPC / Integrazione desktop e IPC, Rust **2.12.5**, JS API **2.12.4**, MIT or Apache 2.0. |
 | [Lucide](https://lucide.dev/license) and [idb-keyval](https://github.com/jakearchibald/idb-keyval) | Icons and browser cache / Icone e cache. The embedded bundle retains the [Lucide ISC notice](../src/pages/duels/xmage/nexus/LICENSE.lucide.txt) and [idb-keyval Apache 2.0 notice](../src/pages/duels/xmage/nexus/LICENSE.idb-keyval.txt). |
-| [OpenJDK](https://openjdk.org/legal/gplv2+ce.html) | Java **17** for the local server/proxy / Java 17 per server e proxy. GPLv2 with Classpath Exception for OpenJDK. Check the exact JRE distribution’s notices, components and source terms before redistributing the package. |
+| [OpenJDK](https://openjdk.org/legal/gplv2+ce.html) | Java **17.0.20.1** for the local server/proxy / Java 17 per server e proxy. GPLv2 with Classpath Exception (`GPLv2+CE`). Packaged runtime preserves `jre/legal/*` notices; upstream source at [openjdk/jdk17u](https://github.com/openjdk/jdk17u). |
 | [Scryfall](https://scryfall.com/docs/api) | Card search, printing metadata and image links / Ricerca, metadati e link alle immagini. Card images and Magic symbols are not covered by the application’s license. |
+| [Commander Spellbook](https://commanderspellbook.com/) | Combo & synergy lookup API / API di ricerca combo e sinergie. MIT / Open Data ([GitHub](https://github.com/Commander-Spellbook)). |
+| [CardTrader](https://www.cardtrader.com/) | Marketplace quotes & cart integration via user-supplied API v2 token / Quotazioni e carrello tramite token API v2 utente. Subject to CardTrader API terms. |
 | [Wizards of the Coast](https://company.wizards.com/en/legal/fancontentpolicy) | Magic: The Gathering, card art and symbols / Marchio, illustrazioni e simboli. ManaTeca is unofficial fan content and is neither approved nor endorsed by Wizards. Portions of the materials are property of Wizards of the Coast LLC. |
-| [SQLite](https://sqlite.org/copyright.html) and [rusqlite](https://github.com/rusqlite/rusqlite) | Local database / Database locale. SQLite is public domain; rusqlite carries its own upstream license. |
-| [llama.cpp](https://github.com/ggml-org/llama.cpp/releases/tag/b12138) and [Qwen](https://huggingface.co/Qwen) | Optional local assistant / Assistente locale facoltativo. llama.cpp MIT; optional Qwen2.5 GGUF downloads have model-specific notices. |
-| [OpenCV](https://opencv.org/license/) and [Tesseract](https://github.com/tesseract-ocr/tesseract) | Recognition worker dependencies / Dipendenze di riconoscimento. Preserve notices from the exact worker binaries and OCR language data before distribution. |
+| [SQLite](https://sqlite.org/copyright.html) and [rusqlite](https://github.com/rusqlite/rusqlite) | Local database / Database locale. SQLite is public domain; rusqlite is MIT. |
+| [NSIS](https://nsis.sourceforge.io/License) | Windows installer framework / Framework installer Windows. zlib/libpng license. |
+| [llama.cpp](https://github.com/ggml-org/llama.cpp/releases/tag/b12138) and [Qwen](https://huggingface.co/Qwen) | Optional local assistant / Assistente locale facoltativo. `llama.cpp` MIT, LLVM OpenMP Apache 2.0 w/ LLVM Exception; optional Qwen2.5 GGUF downloads carry model-specific notices. |
+| [ONNX Runtime](https://onnxruntime.ai/) and [MobileNetV4](https://huggingface.co/onnx-community) | Visual embedding inference / Inferenza embedding visuali. ONNX Runtime MIT; MobileNetV4 ONNX models Apache 2.0; YuNet detector MIT (`YUNET-LICENSE.txt`). |
+| [OpenCV](https://opencv.org/license/) and [Tesseract](https://github.com/tesseract-ocr/tesseract) | Recognition worker dependencies / Dipendenze di riconoscimento. Both Apache 2.0; preserve notices from the exact worker binaries and OCR language data before distribution. |
 
 ## Publication inventory / Inventario per la pubblicazione
 
