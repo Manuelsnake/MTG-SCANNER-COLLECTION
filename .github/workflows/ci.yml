@@ -65,6 +65,9 @@ jobs:
             --no-progress
             --exclude "https://company.wizards.com/.*"
             --exclude "https://img.shields.io/.*"
+            --exclude "https://www.patreon.com/.*"
+            --exclude "https://x.com/.*"
+            --exclude "https://www.instagram.com/.*"
             README.md README.it.md
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}

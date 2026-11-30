@@ -108,8 +108,8 @@ PROJECT_STATE.md
 mana-teca-project-analysis/
 references/
 skills/
-COLLECTION/
-SCANNER/
+/COLLECTION/
+/SCANNER/
 
 # Python bytecode & local relay build artifacts
 __pycache__/
@@ -127,7 +127,8 @@ public/manateca-icon.png
 public/arenas/
 src/pages/duels/xmage/nexus/playmats/
 src/pages/duels/xmage/nexus/portraits.webp
-src/pages/duels/xmage/nexus/runtime.*
+src/pages/duels/xmage/nexus/runtime.js
+src/pages/duels/xmage/nexus/runtime.css
 src-tauri/tests/fixtures/*.png
 src-tauri/tests/fixtures/*.jpg
 
