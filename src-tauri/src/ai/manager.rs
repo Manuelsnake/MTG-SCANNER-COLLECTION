@@ -52,10 +52,12 @@ impl AiModelManager {
     }
 
     pub fn ensure_directories(&self) -> AppResult<()> {
-        fs::create_dir_all(self.get_active_dir())
-            .map_err(|e| AppError::Internal(format!("Failed to create AI active models dir: {e}")))?;
-        fs::create_dir_all(self.get_downloads_dir())
-            .map_err(|e| AppError::Internal(format!("Failed to create AI downloads staging dir: {e}")))?;
+        fs::create_dir_all(self.get_active_dir()).map_err(|e| {
+            AppError::Internal(format!("Failed to create AI active models dir: {e}"))
+        })?;
+        fs::create_dir_all(self.get_downloads_dir()).map_err(|e| {
+            AppError::Internal(format!("Failed to create AI downloads staging dir: {e}"))
+        })?;
         Ok(())
     }
 
@@ -119,7 +121,9 @@ impl AiModelManager {
     pub fn set_active_model(&self, model_id: &str) -> AppResult<()> {
         let target_file = self.get_active_dir().join(format!("{model_id}.onnx"));
         if !target_file.exists() {
-            return Err(AppError::NotFound(format!("Model {model_id} is not installed")));
+            return Err(AppError::NotFound(format!(
+                "Model {model_id} is not installed"
+            )));
         }
 
         {
@@ -156,7 +160,10 @@ impl AiModelManager {
                         ModelInstallState::Verifying
                     } else {
                         let downloaded = dl.bytes_downloaded.load(Ordering::Relaxed);
-                        let total = dl.total_bytes.load(Ordering::Relaxed).max(entry.file_size_bytes);
+                        let total = dl
+                            .total_bytes
+                            .load(Ordering::Relaxed)
+                            .max(entry.file_size_bytes);
                         let elapsed = dl.start_time.elapsed().as_secs_f64().max(0.01);
                         let speed = (downloaded as f64 / elapsed) as u64;
                         let progress_pct = if total > 0 {
@@ -194,14 +201,13 @@ impl AiModelManager {
             .collect()
     }
 
-    pub async fn start_download(
-        self: Arc<Self>,
-        model_id: String,
-    ) -> AppResult<()> {
+    pub async fn start_download(self: Arc<Self>, model_id: String) -> AppResult<()> {
         let manifest_entry = get_official_manifest()
             .into_iter()
             .find(|m| m.id == model_id)
-            .ok_or_else(|| AppError::NotFound(format!("Model '{model_id}' not found in manifest")))?;
+            .ok_or_else(|| {
+                AppError::NotFound(format!("Model '{model_id}' not found in manifest"))
+            })?;
 
         // Prevent simultaneous downloads of same model
         {
@@ -274,9 +280,7 @@ impl AiModelManager {
         is_cancelled: Arc<AtomicBool>,
         is_verifying: Arc<AtomicBool>,
     ) -> AppResult<()> {
-        let staging_file = self
-            .get_downloads_dir()
-            .join(format!("{}.tmp", entry.id));
+        let staging_file = self.get_downloads_dir().join(format!("{}.tmp", entry.id));
 
         let client = reqwest::Client::builder()
             .timeout(std::time::Duration::from_secs(300))
@@ -346,7 +350,11 @@ impl AiModelManager {
             ))
         })?;
 
-        log::info!("AI Model {} installed successfully at {:?}", entry.id, final_path);
+        log::info!(
+            "AI Model {} installed successfully at {:?}",
+            entry.id,
+            final_path
+        );
         Ok(())
     }
 
@@ -370,14 +378,17 @@ impl AiModelManager {
             || model_id.contains('/')
             || model_id.contains('\\')
             || model_id.contains("..")
-            || !model_id.chars().all(|c| c.is_ascii_alphanumeric() || c == '.' || c == '_' || c == '-')
+            || !model_id
+                .chars()
+                .all(|c| c.is_ascii_alphanumeric() || c == '.' || c == '_' || c == '-')
         {
             return Err(AppError::Validation("ID modello non valido".into()));
         }
         let target = self.get_active_dir().join(format!("{model_id}.onnx"));
         if target.exists() {
-            fs::remove_file(&target)
-                .map_err(|e| AppError::Internal(format!("Failed to delete model {model_id}: {e}")))?;
+            fs::remove_file(&target).map_err(|e| {
+                AppError::Internal(format!("Failed to delete model {model_id}: {e}"))
+            })?;
         }
 
         let mut active = self.active_model_id.lock().unwrap();

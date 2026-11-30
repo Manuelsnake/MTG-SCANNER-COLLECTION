@@ -118,7 +118,9 @@ fn test_m1_migration_v13_to_v14_preserves_data_and_rolls_back_on_error() {
         "Expected B1..B5 + 2 house rule presets, got {}",
         profiles.len()
     );
-    assert!(profiles.iter().any(|p| p.id == "house-group-b2-cu" && p.is_house_rule));
+    assert!(profiles
+        .iter()
+        .any(|p| p.id == "house-group-b2-cu" && p.is_house_rule));
 
     // Reopen must be idempotent
     drop(db);
@@ -218,13 +220,22 @@ fn test_m1_availability_separates_owned_loaned_physical_and_digital_decks() {
         let rhystic = CollectionAvailabilityService::lookup_card(&snap, None, "Rhystic Study")
             .expect("Rhystic Study summary present");
 
-        assert_eq!(rhystic.owned_physical, 3, "Must sum 2+1 printings without double count");
-        assert_eq!(rhystic.assigned_or_loaned, 1, "Only the active loan counts as assigned");
+        assert_eq!(
+            rhystic.owned_physical, 3,
+            "Must sum 2+1 printings without double count"
+        );
+        assert_eq!(
+            rhystic.assigned_or_loaned, 1,
+            "Only the active loan counts as assigned"
+        );
         assert_eq!(
             rhystic.physically_available, 2,
             "Digital decks MUST NOT subtract from physically_available"
         );
-        assert_eq!(rhystic.requested_by_decks, 2, "Requested in Deck A + Deck B");
+        assert_eq!(
+            rhystic.requested_by_decks, 2,
+            "Requested in Deck A + Deck B"
+        );
         assert_eq!(
             rhystic.requested_in_other_decks, 1,
             "Excluding Deck A leaves 1 request in Deck B"
@@ -233,7 +244,9 @@ fn test_m1_availability_separates_owned_loaned_physical_and_digital_decks() {
 
         // Verify inventory_items untouched
         let sum_inv: i64 = conn
-            .query_row("SELECT SUM(quantity) FROM inventory_items", [], |r| r.get(0))
+            .query_row("SELECT SUM(quantity) FROM inventory_items", [], |r| {
+                r.get(0)
+            })
             .unwrap();
         assert_eq!(sum_inv, 3);
     }
@@ -345,14 +358,10 @@ fn test_m1_catalog_offline_dfc_and_reminder_text_color_identity() {
     assert_eq!(dfc.source, "oracle_bulk");
 
     // Lookup Crypt Ghast & test color identity stripping reminder text even when Scryfall field absent
-    let crypt = CardCatalogRepository::resolve_local(
-        &conn,
-        Some(oracle_file.path()),
-        None,
-        "Crypt Ghast",
-    )
-    .unwrap()
-    .expect("Resolve Crypt Ghast");
+    let crypt =
+        CardCatalogRepository::resolve_local(&conn, Some(oracle_file.path()), None, "Crypt Ghast")
+            .unwrap()
+            .expect("Resolve Crypt Ghast");
     assert_eq!(crypt.color_identity, vec!["B".to_string()]);
 
     let ci_computed = mtg_collection_manager_lib::labs::catalog::extract_color_identity(
@@ -373,7 +382,13 @@ fn test_m1_legality_commander_rules_feb2026_lutri_partners_and_house_rules() {
     let conn_arc = db.get_conn();
     let conn = conn_arc.lock().unwrap();
 
-    let insert_cached = |id: &str, oid: &str, name: &str, type_line: &str, oracle_text: &str, ci: Vec<&str>, rarity: &str| {
+    let insert_cached = |id: &str,
+                         oid: &str,
+                         name: &str,
+                         type_line: &str,
+                         oracle_text: &str,
+                         ci: Vec<&str>,
+                         rarity: &str| {
         let raw = serde_json::json!({
             "id": id,
             "oracle_id": oid,
@@ -529,9 +544,14 @@ fn test_m1_legality_commander_rules_feb2026_lutri_partners_and_house_rules() {
     ];
 
     let profiles = list_forge_profiles(&conn).unwrap();
-    let house_b2 = profiles.iter().find(|p| p.id == "house-group-b2-cu").unwrap();
+    let house_b2 = profiles
+        .iter()
+        .find(|p| p.id == "house-group-b2-cu")
+        .unwrap();
 
-    let report = DeckValidationService::validate_commander_deck(&conn, None, &entries, Some(house_b2)).unwrap();
+    let report =
+        DeckValidationService::validate_commander_deck(&conn, None, &entries, Some(house_b2))
+            .unwrap();
     assert!(
         report.is_commander_legal,
         "Thrasios+Tymna+Biorhythm+Rhystic Study+Island must be officially Commander-legal, errors: {:?}",
@@ -565,7 +585,8 @@ fn test_m1_legality_commander_rules_feb2026_lutri_partners_and_house_rules() {
         companion: false,
         sideboard: false,
     });
-    let report_err = DeckValidationService::validate_commander_deck(&conn, None, &entries, None).unwrap();
+    let report_err =
+        DeckValidationService::validate_commander_deck(&conn, None, &entries, None).unwrap();
     assert!(!report_err.is_commander_legal);
     assert!(report_err
         .official_errors
@@ -607,7 +628,8 @@ async fn test_m1_spellbook_client_cache_cooldown_and_grimorio_filters_without_re
             let mut buf = [0u8; 4096];
             let _ = stream.read(&mut buf).await;
             let resp = if r429_srv.load(Ordering::SeqCst) {
-                "HTTP/1.1 429 Too Many Requests\r\nRetry-After: 120\r\nContent-Length: 0\r\n\r\n".to_string()
+                "HTTP/1.1 429 Too Many Requests\r\nRetry-After: 120\r\nContent-Length: 0\r\n\r\n"
+                    .to_string()
             } else {
                 format!(
                     "HTTP/1.1 200 OK\r\nContent-Type: application/json\r\nContent-Length: {}\r\n\r\n{}",
@@ -731,7 +753,9 @@ async fn test_m1_spellbook_client_cache_cooldown_and_grimorio_filters_without_re
     };
 
     // 1. First call hits mock Spellbook & finds documented combo + deterministic synergy
-    let resp1 = analyze_grimorio(&conn_arc, None, &client, &req).await.unwrap();
+    let resp1 = analyze_grimorio(&conn_arc, None, &client, &req)
+        .await
+        .unwrap();
     assert_eq!(resp1.telemetry.spellbook_status, "online_fresh");
     assert_eq!(hits.load(Ordering::SeqCst), 1);
 

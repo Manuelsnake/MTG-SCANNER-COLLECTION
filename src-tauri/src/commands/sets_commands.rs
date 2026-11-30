@@ -22,7 +22,9 @@ pub async fn get_set_cards(
     language: Option<String>,
     service: State<'_, Arc<CardIdentificationService>>,
 ) -> AppResult<ScryfallList<ScryfallSearchResult>> {
-    service.get_set_cards(&set_code, page.unwrap_or(1), language.as_deref()).await
+    service
+        .get_set_cards(&set_code, page.unwrap_or(1), language.as_deref())
+        .await
 }
 
 #[tauri::command]

@@ -65,4 +65,3 @@ un host precedente e uno aggiornato. Per tornare indietro usare
 gli host aggiornati possono usare LAN e bot, mentre il nuovo hosting online
 richiede il ripristino del Worker aggiornato. La tabella aggiuntiva è interna
 al relay e la versione precedente la ignora.
-

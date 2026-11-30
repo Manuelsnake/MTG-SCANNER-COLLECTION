@@ -7,8 +7,14 @@ fn main() {
     let args: Vec<String> = std::env::args().collect();
 
     #[cfg(windows)]
-    if args.get(1).is_some_and(|arg| arg == mtg_collection_manager_lib::duels::firewall::FLAG) {
-        let allowed = args.len() == 3 && args[2].parse().is_ok_and(mtg_collection_manager_lib::duels::firewall::apply);
+    if args
+        .get(1)
+        .is_some_and(|arg| arg == mtg_collection_manager_lib::duels::firewall::FLAG)
+    {
+        let allowed = args.len() == 3
+            && args[2]
+                .parse()
+                .is_ok_and(mtg_collection_manager_lib::duels::firewall::apply);
         std::process::exit(i32::from(!allowed));
     }
 
@@ -16,13 +22,20 @@ fn main() {
     if args.iter().any(|a| a == "--init-db" || a == "--db-check") {
         let db_path = {
             let is_isolated = std::env::var("MANATECA_ISOLATED_TEST_MODE").as_deref() == Ok("1");
-            let custom_override = std::env::var("MANATECA_TEST_DATABASE_PATH").ok().and_then(|v| {
-                let s = v.trim().to_string();
-                if s.is_empty() { None } else { Some(PathBuf::from(s)) }
-            });
+            let custom_override = std::env::var("MANATECA_TEST_DATABASE_PATH")
+                .ok()
+                .and_then(|v| {
+                    let s = v.trim().to_string();
+                    if s.is_empty() {
+                        None
+                    } else {
+                        Some(PathBuf::from(s))
+                    }
+                });
 
             if is_isolated {
-                custom_override.unwrap_or_else(|| std::env::temp_dir().join("manateca_isolated_test.db"))
+                custom_override
+                    .unwrap_or_else(|| std::env::temp_dir().join("manateca_isolated_test.db"))
             } else if let Some(custom) = custom_override {
                 custom
             } else {

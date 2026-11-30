@@ -25,7 +25,10 @@ fn image_data_url(path: &Path) -> Option<String> {
     } else {
         "image/jpeg"
     };
-    Some(format!("data:{mime};base64,{}", BASE64_STANDARD.encode(bytes)))
+    Some(format!(
+        "data:{mime};base64,{}",
+        BASE64_STANDARD.encode(bytes)
+    ))
 }
 
 fn scryfall_image_url(remote: &str, size: &str) -> Option<String> {
@@ -255,7 +258,8 @@ impl ImageCacheManager {
         remote_url: Option<&str>,
         size: &str,
     ) -> AppResult<Option<String>> {
-        self.get_image_with_access(scryfall_id, remote_url, size, true).await
+        self.get_image_with_access(scryfall_id, remote_url, size, true)
+            .await
     }
 
     pub async fn get_image_with_access(
@@ -266,7 +270,11 @@ impl ImageCacheManager {
         allow_download: bool,
     ) -> AppResult<Option<String>> {
         let clean_id = scryfall_id.trim();
-        if clean_id.is_empty() || !clean_id.bytes().all(|byte| byte.is_ascii_alphanumeric() || matches!(byte, b'-' | b'_')) {
+        if clean_id.is_empty()
+            || !clean_id
+                .bytes()
+                .all(|byte| byte.is_ascii_alphanumeric() || matches!(byte, b'-' | b'_'))
+        {
             return Ok(None);
         }
         let size = match size {
@@ -276,17 +284,27 @@ impl ImageCacheManager {
             _ => "normal",
         };
         let remote = remote_url.map(str::trim).filter(|url| !url.is_empty());
-        let back = remote.and_then(|url| reqwest::Url::parse(url).ok()).is_some_and(|url| {
-            url.host_str() == Some("cards.scryfall.io") && url.path_segments().and_then(|mut segments| segments.nth(1)) == Some("back")
-        });
-        let cache_id = if back { format!("{clean_id}-back") } else { clean_id.to_owned() };
+        let back = remote
+            .and_then(|url| reqwest::Url::parse(url).ok())
+            .is_some_and(|url| {
+                url.host_str() == Some("cards.scryfall.io")
+                    && url.path_segments().and_then(|mut segments| segments.nth(1)) == Some("back")
+            });
+        let cache_id = if back {
+            format!("{clean_id}-back")
+        } else {
+            clean_id.to_owned()
+        };
         let preferred: &[&str] = match size {
             "small" => &["small", "normal", "large", "png"],
             "normal" => &["normal", "large", "png"],
             "large" => &["large", "png"],
             _ => &["art_crop"],
         };
-        if let Some(image) = preferred.iter().find_map(|candidate| image_data_url(&self.get_file_path(&cache_id, candidate))) {
+        if let Some(image) = preferred
+            .iter()
+            .find_map(|candidate| image_data_url(&self.get_file_path(&cache_id, candidate)))
+        {
             return Ok(Some(image));
         }
         if !allow_download {
@@ -301,7 +319,11 @@ impl ImageCacheManager {
         }
         if uuid::Uuid::parse_str(clean_id).is_ok() {
             let face = if back { "back" } else { "front" };
-            let canonical = format!("https://cards.scryfall.io/{size}/{face}/{}/{}/{clean_id}.jpg", &clean_id[..1], &clean_id[1..2]);
+            let canonical = format!(
+                "https://cards.scryfall.io/{size}/{face}/{}/{}/{clean_id}.jpg",
+                &clean_id[..1],
+                &clean_id[1..2]
+            );
             if !urls.contains(&canonical) {
                 urls.push(canonical);
             }

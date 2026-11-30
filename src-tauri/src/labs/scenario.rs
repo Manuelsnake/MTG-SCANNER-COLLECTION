@@ -10,8 +10,8 @@ use super::availability::{normalize_card_name, CollectionAvailabilityService};
 use super::catalog::{CardCatalogRepository, CatalogCard};
 use super::legality::load_cached_game_changers;
 use super::synergy::{
-    detect_deterministic_synergies, detect_heuristic_synergies,
-    load_all_cached_spellbook_variants, SpellbookClient, SynergyResult,
+    detect_deterministic_synergies, detect_heuristic_synergies, load_all_cached_spellbook_variants,
+    SpellbookClient, SynergyResult,
 };
 use crate::error::{AppError, AppResult};
 
@@ -800,7 +800,10 @@ pub fn validate_scenario(scenario: &ScenarioV1) -> ScenarioValidationReport {
                 level: "structural_error".to_string(),
                 code: "DUPLICATE_OBJECT_ID".to_string(),
                 title: "ID oggetto duplicato".to_string(),
-                detail: format!("instance_id '{}' compare più di una volta.", obj.instance_id),
+                detail: format!(
+                    "instance_id '{}' compare più di una volta.",
+                    obj.instance_id
+                ),
                 rule_ref: None,
                 related_object_ids: vec![obj.instance_id.clone()],
                 related_player_ids: Vec::new(),
@@ -812,10 +815,9 @@ pub fn validate_scenario(scenario: &ScenarioV1) -> ScenarioValidationReport {
                 .oracle_id
                 .as_deref()
                 .is_some_and(|oid| !oid.is_empty() && oid.eq_ignore_ascii_case(&obj.instance_id))
-                || cref
-                    .scryfall_id
-                    .as_deref()
-                    .is_some_and(|sid| !sid.is_empty() && sid.eq_ignore_ascii_case(&obj.instance_id))
+                || cref.scryfall_id.as_deref().is_some_and(|sid| {
+                    !sid.is_empty() && sid.eq_ignore_ascii_case(&obj.instance_id)
+                })
             {
                 structural_errors.push(ValidationIssue {
                     level: "structural_error".to_string(),
@@ -882,7 +884,8 @@ pub fn validate_scenario(scenario: &ScenarioV1) -> ScenarioValidationReport {
     let mut stack_item_ids = HashSet::new();
     let mut linked_stack_object_ids = HashSet::new();
     for item in &scenario.stack {
-        if item.stack_item_id.trim().is_empty() || !stack_item_ids.insert(item.stack_item_id.clone())
+        if item.stack_item_id.trim().is_empty()
+            || !stack_item_ids.insert(item.stack_item_id.clone())
         {
             structural_errors.push(ValidationIssue {
                 level: "structural_error".to_string(),
@@ -1024,7 +1027,10 @@ pub fn validate_scenario(scenario: &ScenarioV1) -> ScenarioValidationReport {
                     level: "structural_error".to_string(),
                     code: "SELF_ATTACHMENT".to_string(),
                     title: "Allegato autoreferenziale".to_string(),
-                    detail: format!("'{}' non può essere allegato a se stesso.", obj.display_name),
+                    detail: format!(
+                        "'{}' non può essere allegato a se stesso.",
+                        obj.display_name
+                    ),
                     rule_ref: Some("CR 303.4d / CR 301.5c".to_string()),
                     related_object_ids: vec![obj.instance_id.clone()],
                     related_player_ids: Vec::new(),
@@ -1187,13 +1193,12 @@ pub fn validate_scenario(scenario: &ScenarioV1) -> ScenarioValidationReport {
             }
 
             if type_line_lower.contains("planeswalker") {
-                let loyalty = counter_amount(obj, "loyalty")
-                    .max(
-                        obj.loyalty_annotation
-                            .as_deref()
-                            .and_then(|s| s.trim().parse::<i32>().ok())
-                            .unwrap_or(1),
-                    );
+                let loyalty = counter_amount(obj, "loyalty").max(
+                    obj.loyalty_annotation
+                        .as_deref()
+                        .and_then(|s| s.trim().parse::<i32>().ok())
+                        .unwrap_or(1),
+                );
                 if loyalty <= 0 {
                     regulatory_warnings.push(ValidationIssue {
                         level: "regulatory_warning".to_string(),
@@ -1365,7 +1370,11 @@ fn effective_base_power(obj: &ScenarioObject) -> Option<String> {
 
 fn effective_base_toughness(obj: &ScenarioObject) -> Option<String> {
     if let Some(tc) = obj.token_characteristics.as_ref().filter(|_| obj.is_token) {
-        if tc.toughness.as_deref().is_some_and(|s| !s.trim().is_empty()) {
+        if tc
+            .toughness
+            .as_deref()
+            .is_some_and(|s| !s.trim().is_empty())
+        {
             return tc.toughness.clone();
         }
     }
@@ -1396,7 +1405,15 @@ fn effective_oracle_text(obj: &ScenarioObject) -> String {
     String::new()
 }
 
-fn analyze_oracle_clauses(text: &str) -> (Vec<String>, Vec<String>, Vec<String>, Vec<String>, Vec<String>) {
+fn analyze_oracle_clauses(
+    text: &str,
+) -> (
+    Vec<String>,
+    Vec<String>,
+    Vec<String>,
+    Vec<String>,
+    Vec<String>,
+) {
     let mut keywords = Vec::new();
     let known_kw = [
         "Flying",
@@ -1438,7 +1455,9 @@ fn analyze_oracle_clauses(text: &str) -> (Vec<String>, Vec<String>, Vec<String>,
         if l.contains("target ") {
             targeting.push(line.to_string());
         }
-        if l.starts_with("when ") || l.starts_with("whenever ") || l.starts_with("at the beginning")
+        if l.starts_with("when ")
+            || l.starts_with("whenever ")
+            || l.starts_with("at the beginning")
             || l.contains(", when ")
             || l.contains(", whenever ")
         {
@@ -1581,18 +1600,23 @@ pub fn analyze_scenario_interactions(
                 .unwrap_or_default()
         };
 
-        let (kw, targeting, triggers, activated, replacements) =
-            if obj.is_face_down {
-                (Vec::new(), Vec::new(), Vec::new(), Vec::new(), Vec::new())
-            } else {
-                analyze_oracle_clauses(&oracle_text)
-            };
+        let (kw, targeting, triggers, activated, replacements) = if obj.is_face_down {
+            (Vec::new(), Vec::new(), Vec::new(), Vec::new(), Vec::new())
+        } else {
+            analyze_oracle_clauses(&oracle_text)
+        };
 
         let obj_sbas: Vec<String> = validation
             .regulatory_warnings
             .iter()
             .filter(|w| w.related_object_ids.contains(&obj.instance_id))
-            .map(|w| format!("{} ({})", w.title, w.rule_ref.as_deref().unwrap_or("Regole")))
+            .map(|w| {
+                format!(
+                    "{} ({})",
+                    w.title,
+                    w.rule_ref.as_deref().unwrap_or("Regole")
+                )
+            })
             .collect();
 
         let eff_p = obj
@@ -1664,8 +1688,14 @@ pub fn analyze_scenario_interactions(
             display_name: obj.display_name.clone(),
             card_name,
             zone: obj.zone,
-            owner_name: (*player_map.get(obj.owner_id.as_str()).unwrap_or(&obj.owner_id.as_str())).to_string(),
-            controller_name: (*player_map.get(obj.controller_id.as_str()).unwrap_or(&obj.controller_id.as_str())).to_string(),
+            owner_name: (*player_map
+                .get(obj.owner_id.as_str())
+                .unwrap_or(&obj.owner_id.as_str()))
+            .to_string(),
+            controller_name: (*player_map
+                .get(obj.controller_id.as_str())
+                .unwrap_or(&obj.controller_id.as_str()))
+            .to_string(),
             mana_cost,
             type_line,
             oracle_text,
@@ -1778,9 +1808,7 @@ pub fn analyze_scenario_interactions(
                 .iter()
                 .map(|u| normalize_card_name(&u.card.name))
                 .collect();
-            if uses_names.len() >= 2
-                && uses_names.iter().all(|n| scenario_names.contains(n))
-            {
+            if uses_names.len() >= 2 && uses_names.iter().all(|n| scenario_names.contains(n)) {
                 let res = super::synergy::build_documented_result(
                     variant,
                     true,
@@ -2775,7 +2803,14 @@ pub fn builtin_scenario_presets() -> Vec<ScenarioV1> {
     {
         let mut sol = obj_card(
             "preset-obj-8a",
-            card_ref_simple("Sol Ring", Some("{1}"), "Artifact", "{T}: Add {C}{C}.", None, None),
+            card_ref_simple(
+                "Sol Ring",
+                Some("{1}"),
+                "Artifact",
+                "{T}: Add {C}{C}.",
+                None,
+                None,
+            ),
             "p1",
             "p1",
             ScenarioZone::Battlefield,
@@ -2846,7 +2881,9 @@ pub fn builtin_scenario_presets() -> Vec<ScenarioV1> {
             ScenarioZone::Exile,
             0,
         );
-        exiled_creature.notes = "Esiliata da Oblivion Ring; al rientro torna sotto controllo del proprietario (P2).".to_string();
+        exiled_creature.notes =
+            "Esiliata da Oblivion Ring; al rientro torna sotto controllo del proprietario (P2)."
+                .to_string();
 
         list.push(base_preset(
             "preset-exile-return",
@@ -2921,7 +2958,8 @@ pub fn builtin_scenario_presets() -> Vec<ScenarioV1> {
             0,
         );
         delver.active_face_index = 1;
-        delver.notes = "Attualmente sulla faccia retro (Insectile Aberration 3/2 Flying).".to_string();
+        delver.notes =
+            "Attualmente sulla faccia retro (Insectile Aberration 3/2 Flying).".to_string();
 
         list.push(base_preset(
             "preset-dfc-double-faced",

@@ -89,11 +89,7 @@ fn make_catalog_card(name: &str, type_line: &str, oracle_text: &str) -> CatalogC
 
 #[test]
 fn legendary_vehicle_and_spacecraft_with_pt_are_eligible_commanders() {
-    let mut vehicle = make_catalog_card(
-        "The Regalia",
-        "Legendary Artifact — Vehicle",
-        "Crew 2",
-    );
+    let mut vehicle = make_catalog_card("The Regalia", "Legendary Artifact — Vehicle", "Crew 2");
     assert!(!is_card_eligible_as_commander(&vehicle));
     vehicle.power = Some("4".to_string());
     vehicle.toughness = Some("4".to_string());
@@ -227,7 +223,8 @@ fn partial_partner_resolution_does_not_emit_false_color_identity_error() {
         },
     ];
 
-    let report = DeckValidationService::validate_commander_deck(&conn, None, &entries, None).unwrap();
+    let report =
+        DeckValidationService::validate_commander_deck(&conn, None, &entries, None).unwrap();
     assert!(
         !report.unverified.is_empty(),
         "Unresolved second commander should be reported in unverified"
@@ -276,8 +273,12 @@ fn partial_partner_resolution_does_not_emit_false_color_identity_error() {
 fn estimated_bracket_accounts_for_mld_and_extra_turns_and_preserves_house_profiles() {
     let conn = setup_in_memory_db();
     let profiles = list_forge_profiles(&conn).unwrap();
-    assert!(profiles.iter().any(|p| p.id == "house-group-b2-cu" && p.is_house_rule));
-    assert!(profiles.iter().any(|p| p.id == "house-group-b3" && p.is_house_rule));
+    assert!(profiles
+        .iter()
+        .any(|p| p.id == "house-group-b2-cu" && p.is_house_rule));
+    assert!(profiles
+        .iter()
+        .any(|p| p.id == "house-group-b3" && p.is_house_rule));
 
     let cmd_oid = insert_local_card(
         &conn,
@@ -327,7 +328,8 @@ fn estimated_bracket_accounts_for_mld_and_extra_turns_and_preserves_house_profil
         },
     ];
 
-    let report = DeckValidationService::validate_commander_deck(&conn, None, &entries, None).unwrap();
+    let report =
+        DeckValidationService::validate_commander_deck(&conn, None, &entries, None).unwrap();
     assert_eq!(report.game_changers_count, 0);
     assert_eq!(report.estimated_bracket, "4–5");
 }

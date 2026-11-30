@@ -12,11 +12,10 @@ use super::availability::{
 };
 use super::catalog::{CardCatalogRepository, CatalogCard};
 use super::legality::{
-    can_pair_commanders, deck_copy_limit, is_card_eligible_as_commander,
-    is_extra_turn_card, is_mass_land_destruction,
-    is_officially_banned_in_commander, is_oppressive_lock_piece, list_forge_profiles,
-    load_cached_game_changers, DeckCheckInputCard, DeckValidationReport, DeckValidationService,
-    ForgeProfile,
+    can_pair_commanders, deck_copy_limit, is_card_eligible_as_commander, is_extra_turn_card,
+    is_mass_land_destruction, is_officially_banned_in_commander, is_oppressive_lock_piece,
+    list_forge_profiles, load_cached_game_changers, DeckCheckInputCard, DeckValidationReport,
+    DeckValidationService, ForgeProfile,
 };
 use super::synergy::{
     build_documented_result, detect_deterministic_synergies, detect_heuristic_synergies,
@@ -331,7 +330,9 @@ pub fn strategy_label_it(key: &str) -> &'static str {
 
 fn check_cancelled(cancel: &AtomicBool) -> AppResult<()> {
     if cancel.load(Ordering::Relaxed) {
-        Err(AppError::Validation("Generazione Forgia annullata dall'utente.".into()))
+        Err(AppError::Validation(
+            "Generazione Forgia annullata dall'utente.".into(),
+        ))
     } else {
         Ok(())
     }
@@ -339,7 +340,13 @@ fn check_cancelled(cancel: &AtomicBool) -> AppResult<()> {
 
 fn is_land_type_line(type_line: &str) -> bool {
     let front = type_line.split(" // ").next().unwrap_or(type_line);
-    let head = front.split(" — ").next().unwrap_or(front).split(" - ").next().unwrap_or(front);
+    let head = front
+        .split(" — ")
+        .next()
+        .unwrap_or(front)
+        .split(" - ")
+        .next()
+        .unwrap_or(front);
     head.split_whitespace().any(|w| {
         ["land", "terra", "terrain", "tierra"]
             .iter()
@@ -349,7 +356,13 @@ fn is_land_type_line(type_line: &str) -> bool {
 
 fn is_basic_type_line(type_line: &str) -> bool {
     let front = type_line.split(" // ").next().unwrap_or(type_line);
-    let head = front.split(" — ").next().unwrap_or(front).split(" - ").next().unwrap_or(front);
+    let head = front
+        .split(" — ")
+        .next()
+        .unwrap_or(front)
+        .split(" - ")
+        .next()
+        .unwrap_or(front);
     head.split_whitespace().any(|w| {
         ["basic", "base", "basis", "básica", "básico"]
             .iter()
@@ -368,17 +381,41 @@ fn classify_card(card: &CatalogCard) -> CardClassification {
 
     let primary_type = if is_land {
         "Land"
-    } else if front.contains("creature") || front.contains("creatura") || front.contains("créature") || front.contains("kreatur") || front.contains("criatura") {
+    } else if front.contains("creature")
+        || front.contains("creatura")
+        || front.contains("créature")
+        || front.contains("kreatur")
+        || front.contains("criatura")
+    {
         "Creature"
-    } else if front.contains("artifact") || front.contains("artefatto") || front.contains("artefact") || front.contains("artefakt") {
+    } else if front.contains("artifact")
+        || front.contains("artefatto")
+        || front.contains("artefact")
+        || front.contains("artefakt")
+    {
         "Artifact"
-    } else if front.contains("enchantment") || front.contains("incantesimo") || front.contains("enchantement") || front.contains("verzauberung") || front.contains("encantamiento") {
+    } else if front.contains("enchantment")
+        || front.contains("incantesimo")
+        || front.contains("enchantement")
+        || front.contains("verzauberung")
+        || front.contains("encantamiento")
+    {
         "Enchantment"
     } else if front.contains("planeswalker") || front.contains("viandante") {
         "Planeswalker"
-    } else if front.contains("instant") || front.contains("istantaneo") || front.contains("éphémère") || front.contains("spontanzauber") || front.contains("instantáneo") {
+    } else if front.contains("instant")
+        || front.contains("istantaneo")
+        || front.contains("éphémère")
+        || front.contains("spontanzauber")
+        || front.contains("instantáneo")
+    {
         "Instant"
-    } else if front.contains("sorcery") || front.contains("stregoneria") || front.contains("rituel") || front.contains("hexerei") || front.contains("conjuro") {
+    } else if front.contains("sorcery")
+        || front.contains("stregoneria")
+        || front.contains("rituel")
+        || front.contains("hexerei")
+        || front.contains("conjuro")
+    {
         "Sorcery"
     } else {
         "Other"
@@ -395,7 +432,9 @@ fn classify_card(card: &CatalogCard) -> CardClassification {
 
     // Ramp & Mana Acceleration
     if !is_land
-        && ((txt.contains("search your library for") && txt.contains("land") && txt.contains("battlefield"))
+        && ((txt.contains("search your library for")
+            && txt.contains("land")
+            && txt.contains("battlefield"))
             || (txt.contains("add {") && !txt.contains("sacrifice"))
             || name_low.contains("signet")
             || name_low.contains("talisman")
@@ -422,7 +461,9 @@ fn classify_card(card: &CatalogCard) -> CardClassification {
     }
 
     // Board wipes vs Targeted Removal
-    if (txt.contains("destroy all") || txt.contains("exile all") || txt.contains("all creatures get -"))
+    if (txt.contains("destroy all")
+        || txt.contains("exile all")
+        || txt.contains("all creatures get -"))
         && !txt.contains("destroy all auras")
     {
         certain.push("board_wipe".to_string());
@@ -451,18 +492,26 @@ fn classify_card(card: &CatalogCard) -> CardClassification {
     }
 
     // Fixing
-    if is_land && (txt.contains("add one mana of any color") || txt.matches("add {").count() >= 2 || txt.contains("search your library for a basic land")) {
+    if is_land
+        && (txt.contains("add one mana of any color")
+            || txt.matches("add {").count() >= 2
+            || txt.contains("search your library for a basic land"))
+    {
         certain.push("mana_fixing".to_string());
     } else if !is_land && txt.contains("mana of any color") {
         certain.push("mana_fixing".to_string());
     }
 
     // Theme / Strategy Roles
-    if txt.contains("create ") && txt.contains("token") || txt.contains("twice that many") && txt.contains("token") {
+    if txt.contains("create ") && txt.contains("token")
+        || txt.contains("twice that many") && txt.contains("token")
+    {
         certain.push("token_maker".to_string());
         strategies.push("tokens".to_string());
     }
-    if ((txt.contains("exile target") || txt.contains("exile another")) && txt.contains("return") && txt.contains("battlefield"))
+    if ((txt.contains("exile target") || txt.contains("exile another"))
+        && txt.contains("return")
+        && txt.contains("battlefield"))
         || (txt.contains("enters the battlefield") || txt.contains("enters,"))
     {
         certain.push("blink_etb".to_string());
@@ -483,7 +532,11 @@ fn classify_card(card: &CatalogCard) -> CardClassification {
         certain.push("landfall".to_string());
         strategies.push("landfall".to_string());
     }
-    if txt.contains("instant or sorcery") || txt.contains("noncreature spell") || primary_type == "Instant" || primary_type == "Sorcery" {
+    if txt.contains("instant or sorcery")
+        || txt.contains("noncreature spell")
+        || primary_type == "Instant"
+        || primary_type == "Sorcery"
+    {
         if txt.contains("whenever you cast") || txt.contains("copy target instant or sorcery") {
             certain.push("spellslinger".to_string());
             strategies.push("spellslinger".to_string());
@@ -492,17 +545,27 @@ fn classify_card(card: &CatalogCard) -> CardClassification {
             strategies.push("spellslinger".to_string());
         }
     }
-    if primary_type == "Artifact" || txt.contains("artifact you control") || txt.contains("artifacts you control") {
+    if primary_type == "Artifact"
+        || txt.contains("artifact you control")
+        || txt.contains("artifacts you control")
+    {
         if txt.contains("artifact") {
             certain.push("artifacts".to_string());
             strategies.push("artifacts".to_string());
         }
     }
-    if primary_type == "Enchantment" || txt.contains("enchantment you control") || txt.contains("constellation") {
+    if primary_type == "Enchantment"
+        || txt.contains("enchantment you control")
+        || txt.contains("constellation")
+    {
         certain.push("enchantments".to_string());
         strategies.push("enchantments".to_string());
     }
-    if txt.contains("from your graveyard") || txt.contains("mill ") || txt.contains("delve") || txt.contains("escape") {
+    if txt.contains("from your graveyard")
+        || txt.contains("mill ")
+        || txt.contains("delve")
+        || txt.contains("escape")
+    {
         certain.push("graveyard".to_string());
         strategies.push("graveyard".to_string());
     }
@@ -521,15 +584,29 @@ fn classify_card(card: &CatalogCard) -> CardClassification {
     }
 
     // Tribal detection if creature with shared subtype reference
-    if txt.contains("creatures of the chosen type") || (full_t.contains("creature") && ["goblin", "elf", "zombie", "dragon", "vampire", "wizard", "angel", "merfolk"].iter().any(|tribe| txt.contains(tribe))) {
+    if txt.contains("creatures of the chosen type")
+        || (full_t.contains("creature")
+            && [
+                "goblin", "elf", "zombie", "dragon", "vampire", "wizard", "angel", "merfolk",
+            ]
+            .iter()
+            .any(|tribe| txt.contains(tribe)))
+    {
         heuristic.push("tribal".to_string());
         strategies.push("tribal".to_string());
     }
 
     // Win Condition / Finisher (distinguish explicit win text vs combat finisher heuristic)
-    if txt.contains("you win the game") || txt.contains("each opponent loses") || txt.contains("infinite") {
+    if txt.contains("you win the game")
+        || txt.contains("each opponent loses")
+        || txt.contains("infinite")
+    {
         certain.push("win_condition".to_string());
-    } else if !is_land && (txt.contains("other creatures you control get +") || txt.contains("creatures you control get +") || card.cmc.unwrap_or(0.0) >= 6.0 && primary_type == "Creature") {
+    } else if !is_land
+        && (txt.contains("other creatures you control get +")
+            || txt.contains("creatures you control get +")
+            || card.cmc.unwrap_or(0.0) >= 6.0 && primary_type == "Creature")
+    {
         heuristic.push("win_condition_finisher".to_string());
     }
 
@@ -556,11 +633,16 @@ fn classify_card(card: &CatalogCard) -> CardClassification {
         "Pescaggio & Vantaggio".to_string()
     } else if certain.iter().any(|r| r == "board_wipe") {
         "Rimozioni Globali".to_string()
-    } else if certain.iter().any(|r| r == "targeted_removal" || r == "counter_interaction") {
+    } else if certain
+        .iter()
+        .any(|r| r == "targeted_removal" || r == "counter_interaction")
+    {
         "Rimozioni & Interazione".to_string()
     } else if certain.iter().any(|r| r == "protection") {
         "Protezioni".to_string()
-    } else if certain.iter().any(|r| r == "win_condition") || heuristic.iter().any(|r| r == "win_condition_finisher") {
+    } else if certain.iter().any(|r| r == "win_condition")
+        || heuristic.iter().any(|r| r == "win_condition_finisher")
+    {
         "Chiusure & Finisher".to_string()
     } else {
         "Sinergie & Nucleo Strategico".to_string()
@@ -610,19 +692,39 @@ fn extract_land_produced_colors(card: &CatalogCard) -> Vec<String> {
     let mut out = HashSet::new();
     let txt = card.oracle_text.to_lowercase();
 
-    if name_low.contains("plains") || name_low == "pianura" || type_low.contains("plains") || type_low.contains("pianura") {
+    if name_low.contains("plains")
+        || name_low == "pianura"
+        || type_low.contains("plains")
+        || type_low.contains("pianura")
+    {
         out.insert("W".to_string());
     }
-    if name_low.contains("island") || name_low == "isola" || type_low.contains("island") || type_low.contains("isola") {
+    if name_low.contains("island")
+        || name_low == "isola"
+        || type_low.contains("island")
+        || type_low.contains("isola")
+    {
         out.insert("U".to_string());
     }
-    if name_low.contains("swamp") || name_low == "palude" || type_low.contains("swamp") || type_low.contains("palude") {
+    if name_low.contains("swamp")
+        || name_low == "palude"
+        || type_low.contains("swamp")
+        || type_low.contains("palude")
+    {
         out.insert("B".to_string());
     }
-    if name_low.contains("mountain") || name_low == "montagna" || type_low.contains("mountain") || type_low.contains("montagna") {
+    if name_low.contains("mountain")
+        || name_low == "montagna"
+        || type_low.contains("mountain")
+        || type_low.contains("montagna")
+    {
         out.insert("R".to_string());
     }
-    if name_low.contains("forest") || name_low == "foresta" || type_low.contains("forest") || type_low.contains("foresta") {
+    if name_low.contains("forest")
+        || name_low == "foresta"
+        || type_low.contains("forest")
+        || type_low.contains("foresta")
+    {
         out.insert("G".to_string());
     }
     if txt.contains("any color") || txt.contains("search your library for a basic land") {
@@ -690,13 +792,20 @@ fn card_passes_profile_filter(
         }
     }
 
-    if rules.only_commons_uncommons && !rules.only_basic_lands_with_exceptions.is_empty() && cls.is_land && !cls.is_basic_land {
+    if rules.only_commons_uncommons
+        && !rules.only_basic_lands_with_exceptions.is_empty()
+        && cls.is_land
+        && !cls.is_basic_land
+    {
         let allowed = rules
             .only_basic_lands_with_exceptions
             .iter()
             .any(|ex| ex.trim().eq_ignore_ascii_case(&card.name));
         if !allowed {
-            return Err(format!("terra non base esclusa dalla regola '{}'", prof.name));
+            return Err(format!(
+                "terra non base esclusa dalla regola '{}'",
+                prof.name
+            ));
         }
     }
 
@@ -707,7 +816,10 @@ fn card_passes_profile_filter(
         return Err(format!("turni extra esclusi dal profilo '{}'", prof.name));
     }
     if !rules.allow_oppressive_locks && is_oppressive_lock_piece(card) {
-        return Err(format!("lock oppressivo escluso dal profilo '{}'", prof.name));
+        return Err(format!(
+            "lock oppressivo escluso dal profilo '{}'",
+            prof.name
+        ));
     }
 
     Ok(())
@@ -724,18 +836,21 @@ pub fn suggest_forge_commanders(
     let limit = req.limit.unwrap_or(5).clamp(1, 5);
     let snapshot = CollectionAvailabilityService::compute_snapshot(conn, None)?;
     let profiles = list_forge_profiles(conn)?;
-    let profile = req
-        .profile_id
-        .as_deref()
-        .and_then(|id| {
-            profiles
-                .iter()
-                .find(|p| p.id == id || p.id == format!("official-{id}"))
-        });
+    let profile = req.profile_id.as_deref().and_then(|id| {
+        profiles
+            .iter()
+            .find(|p| p.id == id || p.id == format!("official-{id}"))
+    });
 
     let owned_cards = CardCatalogRepository::load_owned_catalog(conn, oracle_db_path)?;
     let pool_cards = if req.mode == ForgeBuildMode::DesignNew {
-        CardCatalogRepository::load_local_catalog_pool_targeted(conn, oracle_db_path, None, &[], 1200)?
+        CardCatalogRepository::load_local_catalog_pool_targeted(
+            conn,
+            oracle_db_path,
+            None,
+            &[],
+            1200,
+        )?
     } else {
         owned_cards.clone()
     };
@@ -769,9 +884,14 @@ pub fn suggest_forge_commanders(
                 c.oracle_id.as_deref(),
                 &c.name,
             );
-            let owned_usable =
-                usable_copies_under_policy(c, sum, ForgeBuildMode::OwnedOnly, req.availability_policy);
-            let usable_in_mode = usable_copies_under_policy(c, sum, req.mode, req.availability_policy);
+            let owned_usable = usable_copies_under_policy(
+                c,
+                sum,
+                ForgeBuildMode::OwnedOnly,
+                req.availability_policy,
+            );
+            let usable_in_mode =
+                usable_copies_under_policy(c, sum, req.mode, req.availability_policy);
             let profile_ok = is_officially_banned_in_commander(c, false).is_none()
                 && card_passes_profile_filter(c, &cls, profile).is_ok();
             let unit_missing_cost_cents = if owned_usable > 0 {
@@ -797,16 +917,19 @@ pub fn suggest_forge_commanders(
         if !is_card_eligible_as_commander(item.card) {
             continue;
         }
-        let allow_this_cmd = if req.include_unowned_commanders && req.mode == ForgeBuildMode::DesignNew {
-            item.usable_in_mode > 0
-        } else {
-            item.owned_usable > 0
-        };
+        let allow_this_cmd =
+            if req.include_unowned_commanders && req.mode == ForgeBuildMode::DesignNew {
+                item.usable_in_mode > 0
+            } else {
+                item.owned_usable > 0
+            };
         if !allow_this_cmd || is_officially_banned_in_commander(item.card, false).is_some() {
             continue;
         }
         if item.owned_usable <= 0 {
-            if let (Some(max_single), Some(p)) = (req.max_card_price_eur_cents, item.unit_missing_cost_cents) {
+            if let (Some(max_single), Some(p)) =
+                (req.max_card_price_eur_cents, item.unit_missing_cost_cents)
+            {
                 if p > max_single {
                     continue;
                 }
@@ -824,7 +947,9 @@ pub fn suggest_forge_commanders(
                 .iter()
                 .map(|c| c.to_uppercase())
                 .collect();
-            if !cmd_ci.iter().all(|c| filter.contains(c)) || (filter.len() == 1 && cmd_ci != *filter) {
+            if !cmd_ci.iter().all(|c| filter.contains(c))
+                || (filter.len() == 1 && cmd_ci != *filter)
+            {
                 if !filter.iter().all(|c| cmd_ci.contains(c)) && !cmd_ci.is_empty() {
                     continue;
                 }
@@ -850,12 +975,13 @@ pub fn suggest_forge_commanders(
         }
 
         let mut profile_notes = Vec::new();
-        let profile_compatible = if let Err(msg) = card_passes_profile_filter(item.card, &item.cls, profile) {
-            profile_notes.push(msg);
-            false
-        } else {
-            true
-        };
+        let profile_compatible =
+            if let Err(msg) = card_passes_profile_filter(item.card, &item.cls, profile) {
+                profile_notes.push(msg);
+                false
+            } else {
+                true
+            };
         if !profile_compatible && req.profile_id.is_some() {
             continue;
         }
@@ -907,7 +1033,9 @@ pub fn suggest_forge_commanders(
                 continue;
             }
             if other.owned_usable <= 0 {
-                if let (Some(max_single), Some(p)) = (req.max_card_price_eur_cents, other.unit_missing_cost_cents) {
+                if let (Some(max_single), Some(p)) =
+                    (req.max_card_price_eur_cents, other.unit_missing_cost_cents)
+                {
                     if p > max_single {
                         continue;
                     }
@@ -935,11 +1063,7 @@ pub fn suggest_forge_commanders(
                 removal_cnt += 1;
             }
 
-            let overlaps_cmd = other
-                .cls
-                .strategies
-                .iter()
-                .any(|s| cmd_strats.contains(s));
+            let overlaps_cmd = other.cls.strategies.iter().any(|s| cmd_strats.contains(s));
             if overlaps_cmd {
                 synergistic_count += 1;
             }
@@ -982,9 +1106,15 @@ pub fn suggest_forge_commanders(
         let req_decks = sum.map_or(0, |s| s.requested_by_decks);
 
         let est_missing_cost = if req.mode == ForgeBuildMode::DesignNew {
-            let cmd_cost = if item.owned_usable > 0 { 0 } else { item.card.price_eur_cents.unwrap_or(0) };
+            let cmd_cost = if item.owned_usable > 0 {
+                0
+            } else {
+                item.card.price_eur_cents.unwrap_or(0)
+            };
             missing_upgrade_costs.sort();
-            let slots_needed = 63usize.saturating_sub(owned_support_pool).min(missing_upgrade_costs.len());
+            let slots_needed = 63usize
+                .saturating_sub(owned_support_pool)
+                .min(missing_upgrade_costs.len());
             let cards_cost: i64 = missing_upgrade_costs.iter().take(slots_needed).sum();
             let capped = match req.budget_eur_cents {
                 Some(b) => (cmd_cost + cards_cost).min(b),
@@ -1034,7 +1164,11 @@ pub fn suggest_forge_commanders(
                 is_owned: item.owned_usable > 0,
                 primary_strategy,
                 estimated_missing_cost_eur_cents: est_missing_cost,
-                image_normal: item.card.image_normal.clone().or_else(|| item.card.image_small.clone()),
+                image_normal: item
+                    .card
+                    .image_normal
+                    .clone()
+                    .or_else(|| item.card.image_small.clone()),
             },
         ));
     }
@@ -1045,7 +1179,11 @@ pub fn suggest_forge_commanders(
             .then_with(|| a.1.name.cmp(&b.1.name))
     });
 
-    Ok(suggestions.into_iter().take(limit).map(|(_, s)| s).collect())
+    Ok(suggestions
+        .into_iter()
+        .take(limit)
+        .map(|(_, s)| s)
+        .collect())
 }
 
 #[derive(Clone)]
@@ -1137,7 +1275,8 @@ pub fn generate_forge_proposals(
     let mut commander_cards = Vec::new();
     for raw_name in &req.commanders {
         let trimmed = raw_name.trim();
-        let Some(card) = CardCatalogRepository::resolve_local(conn, oracle_db_path, None, trimmed)? else {
+        let Some(card) = CardCatalogRepository::resolve_local(conn, oracle_db_path, None, trimmed)?
+        else {
             return Err(AppError::NotFound(format!(
                 "Comandante '{trimmed}' non trovato nel catalogo locale."
             )));
@@ -1151,7 +1290,8 @@ pub fn generate_forge_proposals(
             commander_cards[0].name
         )));
     }
-    if commander_cards.len() == 2 && !can_pair_commanders(&commander_cards[0], &commander_cards[1]) {
+    if commander_cards.len() == 2 && !can_pair_commanders(&commander_cards[0], &commander_cards[1])
+    {
         return Err(AppError::Validation(format!(
             "{} e {} non possono essere usati insieme come comandanti.",
             commander_cards[0].name, commander_cards[1].name
@@ -1188,9 +1328,26 @@ pub fn generate_forge_proposals(
     for c in &commander_cards {
         let low_oracle = c.oracle_text.to_lowercase();
         for kw in [
-            "token", "counter", "+1/+1", "sacrifice", "graveyard", "artifact",
-            "enchantment", "instant", "sorcery", "land", "life", "exile", "blink",
-            "equipment", "aura", "dragon", "elf", "goblin", "wizard", "zombie",
+            "token",
+            "counter",
+            "+1/+1",
+            "sacrifice",
+            "graveyard",
+            "artifact",
+            "enchantment",
+            "instant",
+            "sorcery",
+            "land",
+            "life",
+            "exile",
+            "blink",
+            "equipment",
+            "aura",
+            "dragon",
+            "elf",
+            "goblin",
+            "wizard",
+            "zombie",
         ] {
             if low_oracle.contains(kw) {
                 strategy_keywords.push(kw.to_string());
@@ -1199,7 +1356,9 @@ pub fn generate_forge_proposals(
     }
 
     let raw_pool = match req.mode {
-        ForgeBuildMode::OwnedOnly => CardCatalogRepository::load_owned_catalog(conn, oracle_db_path)?,
+        ForgeBuildMode::OwnedOnly => {
+            CardCatalogRepository::load_owned_catalog(conn, oracle_db_path)?
+        }
         ForgeBuildMode::DesignNew => {
             let mut ci_vec: Vec<String> = cmd_identity.iter().cloned().collect();
             ci_vec.sort();
@@ -1257,7 +1416,8 @@ pub fn generate_forge_proposals(
             ForgeBuildMode::OwnedOnly,
             req.availability_policy,
         );
-        let usable = usable_copies_under_policy(&card, summary.as_ref(), req.mode, req.availability_policy);
+        let usable =
+            usable_copies_under_policy(&card, summary.as_ref(), req.mode, req.availability_policy);
         if usable <= 0 {
             excluded_unavail += 1;
             continue;
@@ -1272,9 +1432,7 @@ pub fn generate_forge_proposals(
                 match card.price_eur_cents {
                     Some(unit) => {
                         if unit > budget_cents
-                            || req
-                                .max_card_price_eur_cents
-                                .is_some_and(|cap| unit > cap)
+                            || req.max_card_price_eur_cents.is_some_and(|cap| unit > cap)
                         {
                             excluded_profile += 1;
                             continue;
@@ -1318,12 +1476,24 @@ pub fn generate_forge_proposals(
     // WITHOUT inflating owned_copies_available (extra copies remain explicitly marked "da reperire").
     if req.mode == ForgeBuildMode::DesignNew || req.auto_complete_basic_lands {
         let mut basic_names: Vec<&str> = Vec::new();
-        if cmd_identity.contains("W") { basic_names.push("Plains"); }
-        if cmd_identity.contains("U") { basic_names.push("Island"); }
-        if cmd_identity.contains("B") { basic_names.push("Swamp"); }
-        if cmd_identity.contains("R") { basic_names.push("Mountain"); }
-        if cmd_identity.contains("G") { basic_names.push("Forest"); }
-        if basic_names.is_empty() { basic_names.push("Wastes"); }
+        if cmd_identity.contains("W") {
+            basic_names.push("Plains");
+        }
+        if cmd_identity.contains("U") {
+            basic_names.push("Island");
+        }
+        if cmd_identity.contains("B") {
+            basic_names.push("Swamp");
+        }
+        if cmd_identity.contains("R") {
+            basic_names.push("Mountain");
+        }
+        if cmd_identity.contains("G") {
+            basic_names.push("Forest");
+        }
+        if basic_names.is_empty() {
+            basic_names.push("Wastes");
+        }
 
         for bname in basic_names {
             let norm = normalize_card_name(bname);
@@ -1392,7 +1562,9 @@ pub fn generate_forge_proposals(
         .chain(cmd_names_norm.iter().cloned())
         .collect();
     let max_gc_allowed = profile.as_ref().and_then(|p| p.rules.max_game_changers);
-    let allow_inf = profile.as_ref().map_or(true, |p| p.rules.allow_infinite_combos);
+    let allow_inf = profile
+        .as_ref()
+        .map_or(true, |p| p.rules.allow_infinite_combos);
 
     for v in &cached_combos {
         let all_in_pool = !v.uses.is_empty()
@@ -1553,8 +1725,17 @@ fn compose_single_proposal(
     // Reserve commander cost from budget if an unowned commander was picked in DesignNew
     let mut initial_cmd_cost_cents: i64 = 0;
     for cmd in commander_cards {
-        let sum = CollectionAvailabilityService::lookup_card(snapshot, cmd.oracle_id.as_deref(), &cmd.name);
-        let owned_cmd = usable_copies_under_policy(cmd, sum, ForgeBuildMode::OwnedOnly, req.availability_policy);
+        let sum = CollectionAvailabilityService::lookup_card(
+            snapshot,
+            cmd.oracle_id.as_deref(),
+            &cmd.name,
+        );
+        let owned_cmd = usable_copies_under_policy(
+            cmd,
+            sum,
+            ForgeBuildMode::OwnedOnly,
+            req.availability_policy,
+        );
         if owned_cmd <= 0 {
             if let Some(p) = cmd.price_eur_cents {
                 initial_cmd_cost_cents += p;
@@ -1569,7 +1750,11 @@ fn compose_single_proposal(
             continue;
         }
         let norm = normalize_card_name(&item.card.name);
-        let matches_primary = item.cls.strategies.iter().any(|s| s == primary_strategy_key);
+        let matches_primary = item
+            .cls
+            .strategies
+            .iter()
+            .any(|s| s == primary_strategy_key);
         let matches_secondary = req
             .secondary_strategy
             .as_deref()
@@ -1702,7 +1887,11 @@ fn compose_single_proposal(
 
         // Owned cards always cost 0 EUR and receive a modest priority boost
         if item.owned_copies_available > 0 {
-            score += if req.mode == ForgeBuildMode::DesignNew { 8.0 } else { 2.0 };
+            score += if req.mode == ForgeBuildMode::DesignNew {
+                8.0
+            } else {
+                2.0
+            };
         } else if req.budget_eur_cents.is_some() {
             // In budget-constrained builds, reward high price-efficiency & penalize missing unknown prices
             match item.card.price_eur_cents {
@@ -1756,7 +1945,9 @@ fn compose_single_proposal(
                 Some(add_cost)
             }
             None => {
-                if req.allow_unpriced_missing_cards || req.budget_eur_cents.is_none() && req.max_card_price_eur_cents.is_none() {
+                if req.allow_unpriced_missing_cards
+                    || req.budget_eur_cents.is_none() && req.max_card_price_eur_cents.is_none()
+                {
                     Some(0)
                 } else {
                     None
@@ -1812,12 +2003,60 @@ fn compose_single_proposal(
         ForgeVariantKind::Original => (8, 9, 7, 2, 4, 4),
     };
 
-    try_pick_role("ramp", want_ramp, &mut chosen_nonlands, &mut chosen_norms, &mut nonland_slots_used, &mut gc_used, &mut spent_budget_cents);
-    try_pick_role("draw", want_draw, &mut chosen_nonlands, &mut chosen_norms, &mut nonland_slots_used, &mut gc_used, &mut spent_budget_cents);
-    try_pick_role("targeted_removal", want_removal, &mut chosen_nonlands, &mut chosen_norms, &mut nonland_slots_used, &mut gc_used, &mut spent_budget_cents);
-    try_pick_role("board_wipe", want_wipe, &mut chosen_nonlands, &mut chosen_norms, &mut nonland_slots_used, &mut gc_used, &mut spent_budget_cents);
-    try_pick_role("protection", want_prot, &mut chosen_nonlands, &mut chosen_norms, &mut nonland_slots_used, &mut gc_used, &mut spent_budget_cents);
-    try_pick_role("win_condition", want_win, &mut chosen_nonlands, &mut chosen_norms, &mut nonland_slots_used, &mut gc_used, &mut spent_budget_cents);
+    try_pick_role(
+        "ramp",
+        want_ramp,
+        &mut chosen_nonlands,
+        &mut chosen_norms,
+        &mut nonland_slots_used,
+        &mut gc_used,
+        &mut spent_budget_cents,
+    );
+    try_pick_role(
+        "draw",
+        want_draw,
+        &mut chosen_nonlands,
+        &mut chosen_norms,
+        &mut nonland_slots_used,
+        &mut gc_used,
+        &mut spent_budget_cents,
+    );
+    try_pick_role(
+        "targeted_removal",
+        want_removal,
+        &mut chosen_nonlands,
+        &mut chosen_norms,
+        &mut nonland_slots_used,
+        &mut gc_used,
+        &mut spent_budget_cents,
+    );
+    try_pick_role(
+        "board_wipe",
+        want_wipe,
+        &mut chosen_nonlands,
+        &mut chosen_norms,
+        &mut nonland_slots_used,
+        &mut gc_used,
+        &mut spent_budget_cents,
+    );
+    try_pick_role(
+        "protection",
+        want_prot,
+        &mut chosen_nonlands,
+        &mut chosen_norms,
+        &mut nonland_slots_used,
+        &mut gc_used,
+        &mut spent_budget_cents,
+    );
+    try_pick_role(
+        "win_condition",
+        want_win,
+        &mut chosen_nonlands,
+        &mut chosen_norms,
+        &mut nonland_slots_used,
+        &mut gc_used,
+        &mut spent_budget_cents,
+    );
 
     // Fill remaining non-land target slots respecting singleton / budget limits
     for &(_score, idx, ref reason) in &scored_nonlands {
@@ -1836,10 +2075,13 @@ fn compose_single_proposal(
                 }
             }
         }
-        let qty = u32::try_from(item.usable_copies.min(i64::from(max_nonland_target - nonland_slots_used)))
-            .unwrap_or(1)
-            .min(deck_copy_limit(&item.card))
-            .max(1);
+        let qty = u32::try_from(
+            item.usable_copies
+                .min(i64::from(max_nonland_target - nonland_slots_used)),
+        )
+        .unwrap_or(1)
+        .min(deck_copy_limit(&item.card))
+        .max(1);
         let Some(add_cost) = can_afford(item, qty, spent_budget_cents) else {
             continue;
         };
@@ -1925,7 +2167,11 @@ fn compose_single_proposal(
                     if i64::from(used) >= item.usable_copies {
                         return None;
                     }
-                    let owned_bonus = if i64::from(used) < item.owned_copies_available { 2.0 } else { 0.0 };
+                    let owned_bonus = if i64::from(used) < item.owned_copies_available {
+                        2.0
+                    } else {
+                        0.0
+                    };
                     let demand_score: f64 = item
                         .cls
                         .produced_colors
@@ -1980,10 +2226,9 @@ fn compose_single_proposal(
                     }
                 }
             }
-            let qty = u32::try_from(
-                item.usable_copies
-                    .min(i64::from(remaining_slots - (nonland_slots_used + lands_used))),
-            )
+            let qty = u32::try_from(item.usable_copies.min(i64::from(
+                remaining_slots - (nonland_slots_used + lands_used),
+            )))
             .unwrap_or(1)
             .min(deck_copy_limit(&item.card))
             .max(1);
@@ -1992,7 +2237,11 @@ fn compose_single_proposal(
             };
             spent_budget_cents += add_cost;
             chosen_norms.insert(norm);
-            chosen_nonlands.push((idx, qty, format!("{reason} (completamento slot su base mana valida)")));
+            chosen_nonlands.push((
+                idx,
+                qty,
+                format!("{reason} (completamento slot su base mana valida)"),
+            ));
             nonland_slots_used += qty;
             if item.is_game_changer {
                 gc_used += 1;
@@ -2008,7 +2257,11 @@ fn compose_single_proposal(
 
     for cmd in commander_cards {
         let cls = classify_card(cmd);
-        let sum = CollectionAvailabilityService::lookup_card(snapshot, cmd.oracle_id.as_deref(), &cmd.name);
+        let sum = CollectionAvailabilityService::lookup_card(
+            snapshot,
+            cmd.oracle_id.as_deref(),
+            &cmd.name,
+        );
         let norm = normalize_card_name(&cmd.name);
         catalog_map.insert(norm.clone(), cmd.clone());
         deck_pool_for_synergies.push(cmd.clone());
@@ -2063,8 +2316,8 @@ fn compose_single_proposal(
         let item = &candidates[idx];
         let norm = normalize_card_name(&item.card.name);
         catalog_map.insert(norm, item.card.clone());
-        let is_std_addition = item.is_standard_basic_pool
-            && item.owned_copies_available < i64::from(qty);
+        let is_std_addition =
+            item.is_standard_basic_pool && item.owned_copies_available < i64::from(qty);
         let reason = if item.cls.is_basic_land {
             if is_std_addition {
                 let extra = i64::from(qty) - item.owned_copies_available.max(0);
@@ -2074,7 +2327,9 @@ fn compose_single_proposal(
                         item.owned_copies_available
                     )
                 } else {
-                    format!("Terra base standard da reperire ({qty} copie per completare la base mana)")
+                    format!(
+                        "Terra base standard da reperire ({qty} copie per completare la base mana)"
+                    )
                 }
             } else {
                 "Terra base posseduta proporzionata alla domanda di mana".to_string()
@@ -2231,8 +2486,12 @@ fn finalize_proposal_object(
     budget_limit_eur_cents: Option<i64>,
     max_single_card_eur_cents: Option<i64>,
 ) -> AppResult<ForgeProposal> {
-    let validation =
-        DeckValidationService::validate_commander_deck(conn, oracle_db_path, &check_inputs, profile)?;
+    let validation = DeckValidationService::validate_commander_deck(
+        conn,
+        oracle_db_path,
+        &check_inputs,
+        profile,
+    )?;
 
     let deck_norm_set: HashSet<String> = entries
         .iter()
@@ -2285,7 +2544,13 @@ fn finalize_proposal_object(
         VerificationTier::HeuristicSynergy => 3,
     });
     let mut seen_syn_titles: HashSet<String> = HashSet::new();
-    synergies.retain(|s| seen_syn_titles.insert(format!("{:?}::{}", s.verification_tier, s.title.to_lowercase())));
+    synergies.retain(|s| {
+        seen_syn_titles.insert(format!(
+            "{:?}::{}",
+            s.verification_tier,
+            s.title.to_lowercase()
+        ))
+    });
     synergies.truncate(24);
 
     let stats = compute_stats(
@@ -2401,7 +2666,8 @@ fn finalize_proposal_object(
         validation,
         static_unverified_notices,
         profile_id: profile.map_or_else(|| "official-bracket-2".into(), |p| p.id.clone()),
-        profile_name: profile.map_or_else(|| "Regole ufficiali Commander".into(), |p| p.name.clone()),
+        profile_name: profile
+            .map_or_else(|| "Regole ufficiali Commander".into(), |p| p.name.clone()),
     })
 }
 
@@ -2529,8 +2795,10 @@ fn compute_stats(
             }
         }
 
-        let owned_here = u32::try_from(e.owned_physical.min(i64::from(e.quantity)).max(0)).unwrap_or(0);
-        let phys_here = u32::try_from(e.physically_available.min(i64::from(e.quantity)).max(0)).unwrap_or(0);
+        let owned_here =
+            u32::try_from(e.owned_physical.min(i64::from(e.quantity)).max(0)).unwrap_or(0);
+        let phys_here =
+            u32::try_from(e.physically_available.min(i64::from(e.quantity)).max(0)).unwrap_or(0);
         let missing_here = e.quantity.saturating_sub(owned_here);
         owned_cnt += owned_here;
         phys_cnt += phys_here;

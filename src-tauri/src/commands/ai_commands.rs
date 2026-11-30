@@ -66,7 +66,9 @@ pub async fn ai_delete_model(
         || model_id.contains('/')
         || model_id.contains('\\')
         || model_id.contains("..")
-        || !model_id.chars().all(|c| c.is_ascii_alphanumeric() || c == '.' || c == '_' || c == '-')
+        || !model_id
+            .chars()
+            .all(|c| c.is_ascii_alphanumeric() || c == '.' || c == '_' || c == '-')
     {
         return Err(AppError::Validation("ID modello non valido".into()));
     }
@@ -91,11 +93,9 @@ pub async fn ai_run_diagnostic_test(
     let mgr = ai_manager.inner().clone();
     let dev = device.clone();
 
-    tokio::task::spawn_blocking(move || {
-        run_ai_diagnostic_test(&mgr, &db_path, dev.as_deref())
-    })
-    .await
-    .map_err(|e| AppError::Internal(format!("Benchmark task failed: {e}")))?
+    tokio::task::spawn_blocking(move || run_ai_diagnostic_test(&mgr, &db_path, dev.as_deref()))
+        .await
+        .map_err(|e| AppError::Internal(format!("Benchmark task failed: {e}")))?
 }
 
 #[tauri::command]
@@ -152,9 +152,7 @@ pub async fn ai_get_setup_status(
 }
 
 #[tauri::command]
-pub async fn ai_dismiss_setup(
-    ai_manager: State<'_, Arc<AiModelManager>>,
-) -> AppResult<()> {
+pub async fn ai_dismiss_setup(ai_manager: State<'_, Arc<AiModelManager>>) -> AppResult<()> {
     let models_dir = ai_manager.get_models_dir();
     let setup_state_file = models_dir.join("setup_state.json");
     let json = serde_json::json!({

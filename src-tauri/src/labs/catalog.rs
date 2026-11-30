@@ -82,7 +82,7 @@ impl CatalogCard {
         if let Some(ref colors) = card.colors {
             for c in colors {
                 colors_set.insert(c.to_uppercase());
-            };
+            }
         }
 
         if let Some(ref faces) = card.card_faces {
@@ -115,7 +115,7 @@ impl CatalogCard {
                     toughness: face.toughness.clone(),
                     loyalty: face.loyalty.clone(),
                 });
-            };
+            }
         }
 
         let type_line = card
@@ -142,7 +142,8 @@ impl CatalogCard {
             .map(|c| c.to_uppercase())
             .collect();
         if color_identity.is_empty() && !oracle_text.is_empty() {
-            color_identity = extract_color_identity(&oracle_text, card.mana_cost.as_deref(), &faces_out);
+            color_identity =
+                extract_color_identity(&oracle_text, card.mana_cost.as_deref(), &faces_out);
         }
 
         let mut colors: Vec<String> = colors_set.into_iter().collect();
@@ -199,7 +200,10 @@ impl CatalogCard {
     }
 
     pub fn front_type_line(&self) -> &str {
-        self.type_line.split(" // ").next().unwrap_or(&self.type_line)
+        self.type_line
+            .split(" // ")
+            .next()
+            .unwrap_or(&self.type_line)
     }
 }
 
@@ -624,8 +628,8 @@ impl CardCatalogRepository {
         let mut results: Vec<CatalogCard> = Vec::new();
         let mut seen = HashSet::new();
 
-        let ci_allowed: Option<HashSet<String>> = color_identity_max
-            .map(|list| list.iter().map(|c| c.to_uppercase()).collect());
+        let ci_allowed: Option<HashSet<String>> =
+            color_identity_max.map(|list| list.iter().map(|c| c.to_uppercase()).collect());
 
         let matches_ci = |card: &CatalogCard| -> bool {
             match &ci_allowed {
@@ -667,7 +671,8 @@ impl CardCatalogRepository {
                 }
             } else {
                 let mut stmt = conn.prepare(sql)?;
-                let rows = stmt.query_map(params![term, limit as i64 * 2], |r| r.get::<_, String>(0))?;
+                let rows =
+                    stmt.query_map(params![term, limit as i64 * 2], |r| r.get::<_, String>(0))?;
                 for json in rows.flatten() {
                     if let Ok(sc) = serde_json::from_str::<ScryfallCard>(&json) {
                         if sc.is_paper() {
@@ -687,7 +692,9 @@ impl CardCatalogRepository {
         // 2. Search offline oracle-cards.db if still below limit
         if results.len() < limit {
             if let Some(path) = oracle_db_path.filter(|p| p.is_file()) {
-                if let Ok(oconn) = Connection::open_with_flags(path, OpenFlags::SQLITE_OPEN_READ_ONLY) {
+                if let Ok(oconn) =
+                    Connection::open_with_flags(path, OpenFlags::SQLITE_OPEN_READ_ONLY)
+                {
                     let mut stmt = if term.is_empty() {
                         oconn.prepare("SELECT json FROM oracle_cards LIMIT ?1")?
                     } else {
@@ -741,7 +748,7 @@ impl CardCatalogRepository {
                         break;
                     }
                 }
-            };
+            }
         }
 
         Ok(results)
@@ -755,7 +762,13 @@ impl CardCatalogRepository {
         color_identity_max: Option<&[String]>,
         max_cards: usize,
     ) -> AppResult<Vec<CatalogCard>> {
-        Self::load_local_catalog_pool_targeted(conn, oracle_db_path, color_identity_max, &[], max_cards)
+        Self::load_local_catalog_pool_targeted(
+            conn,
+            oracle_db_path,
+            color_identity_max,
+            &[],
+            max_cards,
+        )
     }
 
     /// Targeted catalog loader prioritizing color-compatible lands, role staples,
@@ -769,8 +782,8 @@ impl CardCatalogRepository {
     ) -> AppResult<Vec<CatalogCard>> {
         let cap = max_cards.clamp(10, 2500);
         let mut results = Self::load_owned_catalog(conn, oracle_db_path)?;
-        let ci_allowed: Option<HashSet<String>> = color_identity_max
-            .map(|list| list.iter().map(|c| c.to_uppercase()).collect());
+        let ci_allowed: Option<HashSet<String>> =
+            color_identity_max.map(|list| list.iter().map(|c| c.to_uppercase()).collect());
         let matches_ci = |card: &CatalogCard| -> bool {
             match &ci_allowed {
                 None => true,
@@ -807,7 +820,7 @@ impl CardCatalogRepository {
                         }
                     }
                 }
-            };
+            }
         }
 
         // Also scan cached printings not yet resolved from scryfall_cache if price_eur / oracle_text is present
@@ -847,13 +860,26 @@ impl CardCatalogRepository {
                 ))
             }) {
                 for row in rows.flatten() {
-                    let oid = row.1.as_deref().map(str::trim).filter(|s| !s.is_empty()).map(|s| s.to_lowercase());
+                    let oid = row
+                        .1
+                        .as_deref()
+                        .map(str::trim)
+                        .filter(|s| !s.is_empty())
+                        .map(|s| s.to_lowercase());
                     let canonical_key = oid
                         .as_ref()
                         .map(|id| format!("oracle:{id}"))
                         .unwrap_or_else(|| format!("name:{}", row.0.trim().to_lowercase()));
-                    let colors: Vec<String> = row.8.as_deref().and_then(|s| serde_json::from_str(s).ok()).unwrap_or_default();
-                    let color_identity: Vec<String> = row.9.as_deref().and_then(|s| serde_json::from_str(s).ok()).unwrap_or_default();
+                    let colors: Vec<String> = row
+                        .8
+                        .as_deref()
+                        .and_then(|s| serde_json::from_str(s).ok())
+                        .unwrap_or_default();
+                    let color_identity: Vec<String> = row
+                        .9
+                        .as_deref()
+                        .and_then(|s| serde_json::from_str(s).ok())
+                        .unwrap_or_default();
                     let card = CatalogCard {
                         canonical_key,
                         oracle_id: oid,
@@ -893,54 +919,64 @@ impl CardCatalogRepository {
 
         if results.len() < cap {
             if let Some(path) = oracle_db_path.filter(|p| p.is_file()) {
-                if let Ok(oconn) = Connection::open_with_flags(path, OpenFlags::SQLITE_OPEN_READ_ONLY) {
+                if let Ok(oconn) =
+                    Connection::open_with_flags(path, OpenFlags::SQLITE_OPEN_READ_ONLY)
+                {
                     let mut has_rich_cols = false;
                     if let Ok(mut p_stmt) = oconn.prepare("PRAGMA table_info(oracle_cards)") {
                         if let Ok(cols) = p_stmt.query_map([], |r| r.get::<_, String>(1)) {
-                            let names: HashSet<String> = cols.flatten().map(|s| s.to_lowercase()).collect();
-                            has_rich_cols = names.contains("kind") && names.contains("rules") && names.contains("colors");
+                            let names: HashSet<String> =
+                                cols.flatten().map(|s| s.to_lowercase()).collect();
+                            has_rich_cols = names.contains("kind")
+                                && names.contains("rules")
+                                && names.contains("colors");
                         }
                     }
 
-                    let push_oracle_sql = |sql: &str,
-                                           bind_limit: Option<i64>,
-                                           results: &mut Vec<CatalogCard>,
-                                           seen: &mut HashSet<String>| {
-                        if results.len() >= cap {
-                            return;
-                        }
-                        if let Ok(mut stmt) = oconn.prepare(sql) {
-                            let collected: Vec<String> = if let Some(lim) = bind_limit {
-                                stmt.query_map([lim], |r| r.get::<_, String>(0))
-                                    .map(|rows| rows.flatten().collect())
-                                    .unwrap_or_default()
-                            } else {
-                                stmt.query_map([], |r| r.get::<_, String>(0))
-                                    .map(|rows| rows.flatten().collect())
-                                    .unwrap_or_default()
-                            };
-                            for json in collected {
-                                if let Ok(sc) = serde_json::from_str::<ScryfallCard>(&json) {
-                                    if sc.is_paper() {
-                                        let card = CatalogCard::from_scryfall(&sc, "oracle_bulk");
-                                        if matches_ci(&card) && seen.insert(card.canonical_key.clone()) {
-                                            results.push(card);
-                                            if results.len() >= cap {
-                                                break;
+                    let push_oracle_sql =
+                        |sql: &str,
+                         bind_limit: Option<i64>,
+                         results: &mut Vec<CatalogCard>,
+                         seen: &mut HashSet<String>| {
+                            if results.len() >= cap {
+                                return;
+                            }
+                            if let Ok(mut stmt) = oconn.prepare(sql) {
+                                let collected: Vec<String> = if let Some(lim) = bind_limit {
+                                    stmt.query_map([lim], |r| r.get::<_, String>(0))
+                                        .map(|rows| rows.flatten().collect())
+                                        .unwrap_or_default()
+                                } else {
+                                    stmt.query_map([], |r| r.get::<_, String>(0))
+                                        .map(|rows| rows.flatten().collect())
+                                        .unwrap_or_default()
+                                };
+                                for json in collected {
+                                    if let Ok(sc) = serde_json::from_str::<ScryfallCard>(&json) {
+                                        if sc.is_paper() {
+                                            let card =
+                                                CatalogCard::from_scryfall(&sc, "oracle_bulk");
+                                            if matches_ci(&card)
+                                                && seen.insert(card.canonical_key.clone())
+                                            {
+                                                results.push(card);
+                                                if results.len() >= cap {
+                                                    break;
+                                                }
                                             }
                                         }
                                     }
                                 }
                             }
-                        }
-                    };
+                        };
 
                     if has_rich_cols {
                         let mut ci_clauses = Vec::new();
                         if let Some(ref allowed) = ci_allowed {
                             for col in ["W", "U", "B", "R", "G"] {
                                 if !allowed.contains(col) {
-                                    ci_clauses.push(format!("COALESCE(colors, '') NOT LIKE '%{col}%'"));
+                                    ci_clauses
+                                        .push(format!("COALESCE(colors, '') NOT LIKE '%{col}%'"));
                                 }
                             }
                         }
@@ -954,7 +990,12 @@ impl CardCatalogRepository {
                         let land_sql = format!(
                             "SELECT json FROM oracle_cards WHERE ({ci_where}) AND LOWER(COALESCE(kind, '')) LIKE '%land%' LIMIT ?1"
                         );
-                        push_oracle_sql(&land_sql, Some(((cap / 6).max(80)) as i64), &mut results, &mut seen);
+                        push_oracle_sql(
+                            &land_sql,
+                            Some(((cap / 6).max(80)) as i64),
+                            &mut results,
+                            &mut seen,
+                        );
 
                         // Pass B: Strategy-specific keywords if supplied
                         let clean_kws: Vec<String> = strategy_keywords
@@ -972,7 +1013,12 @@ impl CardCatalogRepository {
                             let strat_sql = format!(
                                 "SELECT json FROM oracle_cards WHERE ({ci_where}) AND ({kw_or}) ORDER BY COALESCE(mana, 99) ASC LIMIT ?1"
                             );
-                            push_oracle_sql(&strat_sql, Some(((cap / 2).max(250)) as i64), &mut results, &mut seen);
+                            push_oracle_sql(
+                                &strat_sql,
+                                Some(((cap / 2).max(250)) as i64),
+                                &mut results,
+                                &mut seen,
+                            );
                         }
 
                         // Pass C: Functional Commander staples (ramp, draw, removal, wipes, tutors)
@@ -988,7 +1034,12 @@ impl CardCatalogRepository {
                                     OR LOWER(COALESCE(rules, '')) LIKE '%destroy all%'
                                 ) ORDER BY COALESCE(mana, 99) ASC LIMIT ?1"
                             );
-                            push_oracle_sql(&staple_sql, Some((cap.saturating_sub(results.len()) * 2).max(200) as i64), &mut results, &mut seen);
+                            push_oracle_sql(
+                                &staple_sql,
+                                Some((cap.saturating_sub(results.len()) * 2).max(200) as i64),
+                                &mut results,
+                                &mut seen,
+                            );
                         }
 
                         // Pass D: Broad sweep up to cap ordered by low mana curve
@@ -996,10 +1047,20 @@ impl CardCatalogRepository {
                             let broad_sql = format!(
                                 "SELECT json FROM oracle_cards WHERE ({ci_where}) ORDER BY COALESCE(mana, 99) ASC LIMIT ?1"
                             );
-                            push_oracle_sql(&broad_sql, Some((cap.saturating_sub(results.len()) * 2).max(200) as i64), &mut results, &mut seen);
+                            push_oracle_sql(
+                                &broad_sql,
+                                Some((cap.saturating_sub(results.len()) * 2).max(200) as i64),
+                                &mut results,
+                                &mut seen,
+                            );
                         }
                     } else {
-                        push_oracle_sql("SELECT json FROM oracle_cards LIMIT ?1", Some(8000), &mut results, &mut seen);
+                        push_oracle_sql(
+                            "SELECT json FROM oracle_cards LIMIT ?1",
+                            Some(8000),
+                            &mut results,
+                            &mut seen,
+                        );
                     }
                 }
             };
@@ -1082,7 +1143,7 @@ impl CardCatalogRepository {
             })?;
             for r in rows.flatten() {
                 push_opt(&mut out, &mut seen, cap, r);
-            };
+            }
         }
 
         // 2. Scryfall cache
@@ -1123,7 +1184,7 @@ impl CardCatalogRepository {
                 if out.len() >= cap {
                     break;
                 }
-            };
+            }
         }
 
         // 3. Offline oracle bulk fallback (if still empty)

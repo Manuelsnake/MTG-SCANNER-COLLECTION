@@ -539,7 +539,8 @@ impl SpellbookClient {
         .to_string();
         let cache_key = hash_cache_key(&sig_str);
 
-        if let Some((cached, stale)) = read_cached_payload::<Vec<SpellbookVariant>>(conn, &cache_key)
+        if let Some((cached, stale)) =
+            read_cached_payload::<Vec<SpellbookVariant>>(conn, &cache_key)
         {
             if !stale || offline_only {
                 let status = if stale { "cache_stale" } else { "cache_hit" };
@@ -848,8 +849,10 @@ pub async fn analyze_grimorio(
 
     if include_doc {
         let need_variant_search = request.query.as_ref().is_some_and(|q| !q.trim().is_empty())
-            || (matches!(request.mode, GrimorioMode::Discover | GrimorioMode::Commander)
-                && !seed_commanders.is_empty()
+            || (matches!(
+                request.mode,
+                GrimorioMode::Discover | GrimorioMode::Commander
+            ) && !seed_commanders.is_empty()
                 && seed_cards.len() <= 5)
             || (request.mode == GrimorioMode::SelectedCards && request.card_names.len() == 1);
 
@@ -950,9 +953,16 @@ pub async fn analyze_grimorio(
     let inspected_count = local_pool.len();
 
     let focus_set: HashSet<String> = match request.mode {
-        GrimorioMode::Commander => seed_commanders.iter().map(|s| normalize_card_name(s)).collect(),
+        GrimorioMode::Commander => seed_commanders
+            .iter()
+            .map(|s| normalize_card_name(s))
+            .collect(),
         GrimorioMode::SelectedCards => {
-            let mut s: HashSet<String> = request.card_names.iter().map(|n| normalize_card_name(n)).collect();
+            let mut s: HashSet<String> = request
+                .card_names
+                .iter()
+                .map(|n| normalize_card_name(n))
+                .collect();
             for c in &seed_commanders {
                 s.insert(normalize_card_name(c));
             }
@@ -986,12 +996,22 @@ pub async fn analyze_grimorio(
     }
 
     // Apply requested filters strictly
-    let query_lower = request.query.as_deref().map(|q| q.trim().to_lowercase()).filter(|q| !q.is_empty());
-    let max_colors: Option<HashSet<String>> = request
-        .color_identity_max
-        .as_ref()
-        .map(|list| list.iter().map(|c| c.trim().to_uppercase()).filter(|c| matches!(c.as_str(), "W" | "U" | "B" | "R" | "G")).collect());
-    let format_filter = request.format.as_deref().map(|f| f.trim().to_lowercase()).filter(|f| !f.is_empty());
+    let query_lower = request
+        .query
+        .as_deref()
+        .map(|q| q.trim().to_lowercase())
+        .filter(|q| !q.is_empty());
+    let max_colors: Option<HashSet<String>> = request.color_identity_max.as_ref().map(|list| {
+        list.iter()
+            .map(|c| c.trim().to_uppercase())
+            .filter(|c| matches!(c.as_str(), "W" | "U" | "B" | "R" | "G"))
+            .collect()
+    });
+    let format_filter = request
+        .format
+        .as_deref()
+        .map(|f| f.trim().to_lowercase())
+        .filter(|f| !f.is_empty());
 
     results.retain(|res| {
         if request.only_owned && !res.all_pieces_owned {
@@ -1026,7 +1046,10 @@ pub async fn analyze_grimorio(
     results.sort_by(|a, b| {
         tier_rank(a.verification_tier)
             .cmp(&tier_rank(b.verification_tier))
-            .then_with(|| b.all_pieces_physically_available.cmp(&a.all_pieces_physically_available))
+            .then_with(|| {
+                b.all_pieces_physically_available
+                    .cmp(&a.all_pieces_physically_available)
+            })
             .then_with(|| b.all_pieces_owned.cmp(&a.all_pieces_owned))
             .then_with(|| b.score.cmp(&a.score))
             .then_with(|| a.title.cmp(&b.title))
@@ -1236,7 +1259,9 @@ fn build_piece_status(
         image_small: catalog.and_then(|c| c.image_small.clone()),
         image_normal: catalog.and_then(|c| c.image_normal.clone()),
         mana_cost: catalog.and_then(|c| c.mana_cost.clone()),
-        type_line: catalog.map(|c| c.type_line.clone()).filter(|s| !s.is_empty()),
+        type_line: catalog
+            .map(|c| c.type_line.clone())
+            .filter(|s| !s.is_empty()),
         price_eur_cents: catalog.and_then(|c| c.price_eur_cents),
         required_quantity,
         owned_physical: owned,
@@ -1342,7 +1367,10 @@ fn finalize_synergy_metadata(
         .collect();
     let loaned_or_conflicted: Vec<String> = pieces
         .iter()
-        .filter(|p| p.owned_physical >= i64::from(p.required_quantity.max(1)) && p.physically_available < i64::from(p.required_quantity.max(1)))
+        .filter(|p| {
+            p.owned_physical >= i64::from(p.required_quantity.max(1))
+                && p.physically_available < i64::from(p.required_quantity.max(1))
+        })
         .map(|p| p.name.clone())
         .collect();
 
@@ -1374,8 +1402,12 @@ fn finalize_synergy_metadata(
         }
     }
 
-    let is_infinite = matches!(kind, InteractionKind::InfiniteCombo | InteractionKind::WinCondition)
-        || effects.iter().any(|e| e.to_lowercase().contains("infinite"));
+    let is_infinite = matches!(
+        kind,
+        InteractionKind::InfiniteCombo | InteractionKind::WinCondition
+    ) || effects
+        .iter()
+        .any(|e| e.to_lowercase().contains("infinite"));
     let mana_needed_cost = mana_needed.map(parse_spellbook_mana_cost).unwrap_or(0.0);
     let is_early_two_card_infinite = tier == VerificationTier::DocumentedCombo
         && is_infinite
@@ -1389,14 +1421,18 @@ fn finalize_synergy_metadata(
         warnings.push(BracketWarning {
             severity: "banned".to_string(),
             title: "Carta bandita in Commander".to_string(),
-            detail: format!("Include carte nella banlist ufficiale Commander: {}.", banned.join(", ")),
+            detail: format!(
+                "Include carte nella banlist ufficiale Commander: {}.",
+                banned.join(", ")
+            ),
         });
     }
     if involves_gc {
         warnings.push(BracketWarning {
             severity: "game_changer".to_string(),
             title: "Include un Game Changer".to_string(),
-            detail: "Non ammessa nei profili Bracket 1 e Bracket 2 (limite 3 nel Bracket 3).".to_string(),
+            detail: "Non ammessa nei profili Bracket 1 e Bracket 2 (limite 3 nel Bracket 3)."
+                .to_string(),
         });
     }
     if is_early_two_card_infinite {
@@ -1412,7 +1448,9 @@ fn finalize_synergy_metadata(
         warnings.push(BracketWarning {
             severity: "bracket".to_string(),
             title: "Combo infinita documentata".to_string(),
-            detail: "Sconsigliata o vietata in Bracket 1–2; verificare i profili Forgia per Bracket 3.".to_string(),
+            detail:
+                "Sconsigliata o vietata in Bracket 1–2; verificare i profili Forgia per Bracket 3."
+                    .to_string(),
         });
     }
 
@@ -1432,7 +1470,9 @@ fn finalize_synergy_metadata(
 pub(crate) fn load_all_cached_spellbook_variants(conn: &Connection) -> Vec<SpellbookVariant> {
     let mut out = Vec::new();
     let mut seen_ids = HashSet::new();
-    let Ok(mut stmt) = conn.prepare("SELECT payload_json FROM lab_spellbook_cache ORDER BY fetched_at DESC LIMIT 60") else {
+    let Ok(mut stmt) = conn
+        .prepare("SELECT payload_json FROM lab_spellbook_cache ORDER BY fetched_at DESC LIMIT 60")
+    else {
         return out;
     };
     let Ok(rows) = stmt.query_map([], |r| r.get::<_, String>(0)) else {
@@ -1440,7 +1480,11 @@ pub(crate) fn load_all_cached_spellbook_variants(conn: &Connection) -> Vec<Spell
     };
     for json in rows.flatten() {
         if let Ok(res) = serde_json::from_str::<SpellbookResults>(&json) {
-            for v in res.included.into_iter().chain(res.almost_included.into_iter()) {
+            for v in res
+                .included
+                .into_iter()
+                .chain(res.almost_included.into_iter())
+            {
                 if seen_ids.insert(v.id.clone()) {
                     out.push(v);
                 }
@@ -1481,9 +1525,13 @@ pub fn translate_spellbook_effect_it(effect_en: &str) -> String {
         "infinite colorless mana" => Some("Mana incolore infinito"),
         "infinite mana" => Some("Mana infinito"),
         "infinite damage" => Some("Danni infiniti agli avversari"),
-        "infinite life loss" | "infinite lifeloss" => Some("Perdita di punti vita infinita per gli avversari"),
+        "infinite life loss" | "infinite lifeloss" => {
+            Some("Perdita di punti vita infinita per gli avversari")
+        }
         "infinite lifegain" | "infinite life" => Some("Guadagno di punti vita infinito"),
-        "infinite card draw" | "draw your library" | "infinite draw" => Some("Pescaggio infinito (fino all'intero grimorio)"),
+        "infinite card draw" | "draw your library" | "infinite draw" => {
+            Some("Pescaggio infinito (fino all'intero grimorio)")
+        }
         "infinite creature tokens" => Some("Pedine creatura infinite"),
         "infinite tapped creature tokens" => Some("Pedine creatura TAPpate infinite"),
         "infinite treasure tokens" => Some("Pedine Tesoro infinite"),
@@ -1532,14 +1580,23 @@ pub fn translate_spellbook_prerequisite_it(prereq_en: &str) -> String {
     replace_case_insensitive_phrases(
         prereq_en.trim(),
         &[
-            ("All permanents on the battlefield", "Tutti i permanenti già sul campo di battaglia"),
+            (
+                "All permanents on the battlefield",
+                "Tutti i permanenti già sul campo di battaglia",
+            ),
             ("on the battlefield", "sul campo di battaglia"),
             ("in your hand", "nella tua mano"),
             ("in your graveyard", "nel tuo cimitero"),
             ("in the command zone", "nella zona di comando"),
             ("in exile", "in esilio"),
-            ("does not have summoning sickness", "non ha debolezza da evocazione"),
-            ("do not have summoning sickness", "non hanno debolezza da evocazione"),
+            (
+                "does not have summoning sickness",
+                "non ha debolezza da evocazione",
+            ),
+            (
+                "do not have summoning sickness",
+                "non hanno debolezza da evocazione",
+            ),
             ("you control", "che controlli"),
             ("an opponent controls", "controllato da un avversario"),
             ("at the beginning of", "all'inizio di"),
@@ -1547,7 +1604,10 @@ pub fn translate_spellbook_prerequisite_it(prereq_en: &str) -> String {
             ("You have at least", "Hai almeno"),
             ("You control", "Controlli"),
             ("cards in your library", "carte nel tuo grimorio"),
-            ("permanents on the battlefield", "permanenti sul campo di battaglia"),
+            (
+                "permanents on the battlefield",
+                "permanenti sul campo di battaglia",
+            ),
             ("creature", "creatura"),
             ("untapped", "STAPpata/o"),
             ("tapped", "TAPpata/o"),
@@ -1699,19 +1759,29 @@ pub(crate) fn build_documented_result(
     }
 
     let in_deck_count = pieces.iter().filter(|p| p.in_target_deck).count() as i32;
-    let score = 100
-        + if all_phys { 30 } else if all_owned { 15 } else { 0 }
-        + in_deck_count * 10
-        - (missing_names.len() as i32) * 8;
+    let score =
+        100 + if all_phys {
+            30
+        } else if all_owned {
+            15
+        } else {
+            0
+        } + in_deck_count * 10
+            - (missing_names.len() as i32) * 8;
 
     SynergyResult {
         id: format!("csb:{}", variant.id),
         title,
         verification_tier: VerificationTier::DocumentedCombo,
-        verification_label: VerificationTier::DocumentedCombo.display_label_it().to_string(),
+        verification_label: VerificationTier::DocumentedCombo
+            .display_label_it()
+            .to_string(),
         interaction_kind: kind,
         source_label: "Commander Spellbook".to_string(),
-        source_url: Some(format!("https://commanderspellbook.com/combo/{}/", variant.id)),
+        source_url: Some(format!(
+            "https://commanderspellbook.com/combo/{}/",
+            variant.id
+        )),
         cached_from_offline: from_offline,
         cards: pieces,
         color_identity: color_id,
@@ -1739,7 +1809,10 @@ pub(crate) fn build_documented_result(
 
 fn classify_spellbook_effects(effects: &[String]) -> InteractionKind {
     let joined = effects.join(" | ").to_lowercase();
-    if joined.contains("win the game") || joined.contains("lose the game") || joined.contains("near-infinite") && joined.contains("damage") {
+    if joined.contains("win the game")
+        || joined.contains("lose the game")
+        || joined.contains("near-infinite") && joined.contains("damage")
+    {
         InteractionKind::WinCondition
     } else if joined.contains("infinite") {
         InteractionKind::InfiniteCombo
@@ -1775,8 +1848,14 @@ fn extract_mechanic_profile(card: &CatalogCard) -> CardMechanicProfile {
     let ty = card.type_line.to_lowercase();
     let mut p = CardMechanicProfile::default();
 
-    p.etb_value = (text.contains("enters the battlefield") || text.contains("enters,") || text.contains("whenever another creature enters"))
-        && (text.contains("draw") || text.contains("create ") || text.contains("destroy") || text.contains("return ") || text.contains("search your library"));
+    p.etb_value = (text.contains("enters the battlefield")
+        || text.contains("enters,")
+        || text.contains("whenever another creature enters"))
+        && (text.contains("draw")
+            || text.contains("create ")
+            || text.contains("destroy")
+            || text.contains("return ")
+            || text.contains("search your library"));
     p.blink_flicker = (text.contains("exile target") || text.contains("exile another"))
         && text.contains("return")
         && (text.contains("to the battlefield") || text.contains("under its owner's control"));
@@ -1797,22 +1876,31 @@ fn extract_mechanic_profile(card: &CatalogCard) -> CardMechanicProfile {
     p.plus_counter_source = text.contains("put a +1/+1 counter")
         || text.contains("+1/+1 counters on each")
         || text.contains("proliferate");
-    p.plus_counter_payoff = (text.contains("if one or more +1/+1 counters") || text.contains("proliferate") || text.contains("creatures you control with +1/+1 counters"))
+    p.plus_counter_payoff = (text.contains("if one or more +1/+1 counters")
+        || text.contains("proliferate")
+        || text.contains("creatures you control with +1/+1 counters"))
         && !text.is_empty();
 
-    p.landfall_trigger = text.contains("landfall")
-        || (text.contains("whenever a land") && text.contains("enters"));
-    p.land_ramp_or_bounce = (text.contains("search your library for a") && text.contains("land card"))
+    p.landfall_trigger =
+        text.contains("landfall") || (text.contains("whenever a land") && text.contains("enters"));
+    p.land_ramp_or_bounce = (text.contains("search your library for a")
+        && text.contains("land card"))
         || text.contains("you may play an additional land")
         || (text.contains("return") && text.contains("land") && text.contains("owner's hand"));
 
     p.spellslinger_payoff = text.contains("whenever you cast an instant or sorcery")
         || text.contains("whenever you cast a noncreature spell");
-    p.cheap_instant_sorcery = (ty.contains("instant") || ty.contains("sorcery"))
-        && card.cmc.unwrap_or(5.0) <= 2.0;
+    p.cheap_instant_sorcery =
+        (ty.contains("instant") || ty.contains("sorcery")) && card.cmc.unwrap_or(5.0) <= 2.0;
 
-    p.tap_payoff = text.contains("{t}:") && (text.contains("draw") || text.contains("damage") || text.contains("create ") || text.contains("add {"));
-    p.untapper = text.contains("untap target") || text.contains("untap all creatures") || text.contains("untap each");
+    p.tap_payoff = text.contains("{t}:")
+        && (text.contains("draw")
+            || text.contains("damage")
+            || text.contains("create ")
+            || text.contains("add {"));
+    p.untapper = text.contains("untap target")
+        || text.contains("untap all creatures")
+        || text.contains("untap each");
 
     p.graveyard_reanimate_or_payoff = text.contains("from your graveyard to the battlefield")
         || text.contains("delve")
@@ -1982,9 +2070,18 @@ pub(crate) fn detect_deterministic_synergies(
                 None,
             );
 
-            let score = 70
-                + if all_phys { 20 } else if all_owned { 10 } else { 0 }
-                + if pieces.iter().all(|p| p.in_target_deck) { 10 } else { 0 };
+            let score =
+                70 + if all_phys {
+                    20
+                } else if all_owned {
+                    10
+                } else {
+                    0
+                } + if pieces.iter().all(|p| p.in_target_deck) {
+                    10
+                } else {
+                    0
+                };
 
             out.push(SynergyResult {
                 id: format!("det:{}:{}:{}", rule.rule_id, norm_a, norm_b),
@@ -2042,10 +2139,18 @@ pub(crate) fn detect_heuristic_synergies(
     game_changers_norm: &HashSet<String>,
 ) -> Vec<SynergyResult> {
     let theme_matchers: &[(&str, fn(&str) -> bool)] = &[
-        ("lifegain", |t| (t.contains("gain") && t.contains("life")) || t.contains("lifelink")),
-        ("artifacts", |t| t.contains("artifact you control") || t.contains("artifacts you control")),
-        ("enchantments", |t| t.contains("enchantment you control") || t.contains("enchantments you control")),
-        ("food", |t| t.contains("food token") || t.contains("create a food")),
+        ("lifegain", |t| {
+            (t.contains("gain") && t.contains("life")) || t.contains("lifelink")
+        }),
+        ("artifacts", |t| {
+            t.contains("artifact you control") || t.contains("artifacts you control")
+        }),
+        ("enchantments", |t| {
+            t.contains("enchantment you control") || t.contains("enchantments you control")
+        }),
+        ("food", |t| {
+            t.contains("food token") || t.contains("create a food")
+        }),
         ("treasure", |t| t.contains("treasure token")),
         ("goblin", |t| t.contains("goblin")),
         ("elf", |t| t.contains("elf")),
@@ -2083,7 +2188,10 @@ pub(crate) fn detect_heuristic_synergies(
                 if norm_a == norm_b {
                     continue;
                 }
-                if !focus_set.is_empty() && !focus_set.contains(&norm_a) && !focus_set.contains(&norm_b) {
+                if !focus_set.is_empty()
+                    && !focus_set.contains(&norm_a)
+                    && !focus_set.contains(&norm_b)
+                {
                     continue;
                 }
                 let pair_key = if norm_a < norm_b {
@@ -2124,7 +2232,10 @@ pub(crate) fn detect_heuristic_synergies(
                     ),
                 ];
 
-                let is_mech = matches!(theme, "food" | "treasure" | "goblin" | "elf" | "zombie" | "dragon");
+                let is_mech = matches!(
+                    theme,
+                    "food" | "treasure" | "goblin" | "elf" | "zombie" | "dragon"
+                );
                 let tier = if is_mech {
                     VerificationTier::MechanicalAffinity
                 } else {
@@ -2204,7 +2315,13 @@ pub(crate) fn detect_heuristic_synergies(
                     is_early_two_card_infinite: false,
                     banned_pieces: banned,
                     bracket_warnings,
-                    score: if all_phys { 40 } else if all_owned { 30 } else { 20 },
+                    score: if all_phys {
+                        40
+                    } else if all_owned {
+                        30
+                    } else {
+                        20
+                    },
                 });
 
                 if out.len() >= 25 {
@@ -2241,7 +2358,19 @@ pub fn list_synergy_bookmarks(conn: &Connection) -> AppResult<Vec<SynergyBookmar
 
     let mut out = Vec::new();
     for row in rows {
-        let (id, title, tier_str, kind_str, source_label, source_url, cards_json, payload_json, notes, created_at, updated_at) = row?;
+        let (
+            id,
+            title,
+            tier_str,
+            kind_str,
+            source_label,
+            source_url,
+            cards_json,
+            payload_json,
+            notes,
+            created_at,
+            updated_at,
+        ) = row?;
         let verification_tier = match tier_str.as_str() {
             "documented_combo" => VerificationTier::DocumentedCombo,
             "deterministic_synergy" => VerificationTier::DeterministicSynergy,
@@ -2276,7 +2405,10 @@ pub fn list_synergy_bookmarks(conn: &Connection) -> AppResult<Vec<SynergyBookmar
     Ok(out)
 }
 
-pub fn save_synergy_bookmark(conn: &Connection, req: &SaveBookmarkRequest) -> AppResult<SynergyBookmark> {
+pub fn save_synergy_bookmark(
+    conn: &Connection,
+    req: &SaveBookmarkRequest,
+) -> AppResult<SynergyBookmark> {
     let now = Utc::now().to_rfc3339();
     let id = req
         .id
@@ -2333,7 +2465,10 @@ pub fn save_synergy_bookmark(conn: &Connection, req: &SaveBookmarkRequest) -> Ap
 }
 
 pub fn delete_synergy_bookmark(conn: &Connection, id: &str) -> AppResult<()> {
-    conn.execute("DELETE FROM lab_synergy_bookmarks WHERE id = ?1", params![id])?;
+    conn.execute(
+        "DELETE FROM lab_synergy_bookmarks WHERE id = ?1",
+        params![id],
+    )?;
     Ok(())
 }
 
@@ -2428,7 +2563,10 @@ mod tests {
             InteractionKind::InfiniteCombo,
             Some("{2}"),
         );
-        assert!(is_early_low, "CMC 5 + mana_needed 2 must qualify as early infinite");
+        assert!(
+            is_early_low,
+            "CMC 5 + mana_needed 2 must qualify as early infinite"
+        );
 
         // Excessive mana needed ({8}): early 2-card infinite = false (avoid false positive)
         let (_, _, _, _, _, is_early_high, _, _, _) = finalize_synergy_metadata(
@@ -2440,6 +2578,9 @@ mod tests {
             InteractionKind::InfiniteCombo,
             Some("{8}"),
         );
-        assert!(!is_early_high, "CMC 5 + mana_needed 8 is late-game and must not be flagged as early infinite");
+        assert!(
+            !is_early_high,
+            "CMC 5 + mana_needed 8 is late-game and must not be flagged as early infinite"
+        );
     }
 }

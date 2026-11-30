@@ -384,8 +384,10 @@ fn test_advanced_search_numeric_operators_and_sorting() {
         "id":"num-2-en", "name":"Expensive Rare", "lang":"en", "set":"abc",
         "set_name":"Alpha", "collector_number":"2", "rarity":"rare",
         "prices":{"eur":"0.10", "eur_foil":"25.00", "usd_foil":"20.00"}
-    })).unwrap();
-    mtg_collection_manager_lib::scryfall::cache::ScryfallCache::save_card(&conn, &market_card, 7).unwrap();
+    }))
+    .unwrap();
+    mtg_collection_manager_lib::scryfall::cache::ScryfallCache::save_card(&conn, &market_card, 7)
+        .unwrap();
     // item3: cmc=4, pow=3, tou=3, price=NULL
     conn.execute(
         "UPDATE printings SET cmc = 4.0, power = '3', toughness = '3', price_eur = NULL WHERE id = ?1",

@@ -1,6 +1,6 @@
+use super::effects::Effect;
 use serde::{Deserialize, Serialize};
 use uuid::Uuid;
-use super::effects::Effect;
 
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "snake_case")]
@@ -91,7 +91,10 @@ pub fn sort_triggers_apnap(
     }
 
     // Determine circular order starting from active_player
-    let active_idx = turn_order.iter().position(|&id| id == active_player).unwrap_or(0);
+    let active_idx = turn_order
+        .iter()
+        .position(|&id| id == active_player)
+        .unwrap_or(0);
     let mut ordered_players = Vec::with_capacity(turn_order.len());
     for i in 0..turn_order.len() {
         let idx = (active_idx + i) % turn_order.len();

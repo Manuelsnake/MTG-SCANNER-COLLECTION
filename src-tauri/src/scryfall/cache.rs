@@ -35,13 +35,22 @@ impl ScryfallCache {
     }
 
     pub fn get_stored_card(conn: &Connection, id: &str) -> AppResult<Option<ScryfallCard>> {
-        let raw: Option<String> = conn.query_row(
-            "SELECT raw_json FROM scryfall_cache WHERE scryfall_id = ?1", [id], |row| row.get(0),
-        ).optional()?;
+        let raw: Option<String> = conn
+            .query_row(
+                "SELECT raw_json FROM scryfall_cache WHERE scryfall_id = ?1",
+                [id],
+                |row| row.get(0),
+            )
+            .optional()?;
         Ok(raw.and_then(|json| serde_json::from_str(&json).ok()))
     }
 
-    pub fn get_stored_set_page(conn: &Connection, set: &str, page: u32, language: Option<&str>) -> AppResult<Vec<ScryfallCard>> {
+    pub fn get_stored_set_page(
+        conn: &Connection,
+        set: &str,
+        page: u32,
+        language: Option<&str>,
+    ) -> AppResult<Vec<ScryfallCard>> {
         let mut stmt = conn.prepare(
             "SELECT raw_json FROM (
                 SELECT raw_json, collector_number, scryfall_id,
@@ -50,8 +59,18 @@ impl ScryfallCache {
              ) WHERE preference = 1
              ORDER BY CAST(collector_number AS INTEGER), collector_number, scryfall_id LIMIT 176 OFFSET ?2",
         )?;
-        let rows = stmt.query_map(params![set.to_lowercase(), u64::from(page.saturating_sub(1)) * 175, language], |row| row.get::<_, String>(0))?;
-        Ok(rows.filter_map(Result::ok).filter_map(|json| serde_json::from_str(&json).ok()).collect())
+        let rows = stmt.query_map(
+            params![
+                set.to_lowercase(),
+                u64::from(page.saturating_sub(1)) * 175,
+                language
+            ],
+            |row| row.get::<_, String>(0),
+        )?;
+        Ok(rows
+            .filter_map(Result::ok)
+            .filter_map(|json| serde_json::from_str(&json).ok())
+            .collect())
     }
 
     pub fn exact_name_candidates(conn: &Connection, name: &str) -> AppResult<Vec<ScryfallCard>> {
@@ -61,7 +80,10 @@ impl ScryfallCache {
              ORDER BY released_at DESC, scryfall_id LIMIT 175",
         )?;
         let rows = stmt.query_map([name.trim().to_lowercase()], |row| row.get::<_, String>(0))?;
-        Ok(rows.filter_map(Result::ok).filter_map(|json| serde_json::from_str(&json).ok()).collect())
+        Ok(rows
+            .filter_map(Result::ok)
+            .filter_map(|json| serde_json::from_str(&json).ok())
+            .collect())
     }
 
     /// Retrieve a cached card by set code, collector number, and optional language

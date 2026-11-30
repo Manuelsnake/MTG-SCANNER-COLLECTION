@@ -61,11 +61,7 @@ pub async fn scryfall_search(
         let token = ScryfallCoordinator::global()
             .next_search_token("manual_search")
             .await;
-        with_scryfall_priority(
-            ScryfallPriority::Interactive,
-            with_search_token(token, fut),
-        )
-        .await
+        with_scryfall_priority(ScryfallPriority::Interactive, with_search_token(token, fut)).await
     } else {
         with_scryfall_priority(ScryfallPriority::Interactive, fut).await
     }

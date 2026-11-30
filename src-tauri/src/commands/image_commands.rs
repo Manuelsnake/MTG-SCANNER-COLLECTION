@@ -14,7 +14,12 @@ pub async fn get_card_image(
 ) -> AppResult<Option<String>> {
     let size_str = size.as_deref().unwrap_or("normal");
     cache
-        .get_image_with_access(&scryfall_id, remote_url.as_deref(), size_str, !cache_only.unwrap_or(false))
+        .get_image_with_access(
+            &scryfall_id,
+            remote_url.as_deref(),
+            size_str,
+            !cache_only.unwrap_or(false),
+        )
         .await
 }
 

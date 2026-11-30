@@ -136,7 +136,13 @@ impl ManaPool {
         self.colorless -= pay_c;
         remaining_generic -= pay_c;
 
-        for pool in [&mut self.white, &mut self.blue, &mut self.black, &mut self.red, &mut self.green] {
+        for pool in [
+            &mut self.white,
+            &mut self.blue,
+            &mut self.black,
+            &mut self.red,
+            &mut self.green,
+        ] {
             if remaining_generic == 0 {
                 break;
             }

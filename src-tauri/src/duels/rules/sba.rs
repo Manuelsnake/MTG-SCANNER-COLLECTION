@@ -169,7 +169,10 @@ pub fn evaluate_state_based_actions(
         // CR 704.5j: Legend Rule
         if c.is_legendary {
             let key = (c.controller, c.name.to_lowercase());
-            legendary_by_controller_and_name.entry(key).or_default().push(c.id);
+            legendary_by_controller_and_name
+                .entry(key)
+                .or_default()
+                .push(c.id);
         }
     }
 

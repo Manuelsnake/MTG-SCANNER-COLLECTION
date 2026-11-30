@@ -1,10 +1,17 @@
-use std::time::Instant;
 use mtg_collection_manager_lib::commands::collection_tools::get_deck_cached_cards;
 use mtg_collection_manager_lib::db::Database;
 use mtg_collection_manager_lib::scryfall::cache::ScryfallCache;
 use mtg_collection_manager_lib::scryfall::models::{ScryfallCard, ScryfallSearchResult};
+use std::time::Instant;
 
-fn build_mock_scryfall_card(id: &str, name: &str, set: &str, collector_num: &str, lang: &str, release: &str) -> ScryfallCard {
+fn build_mock_scryfall_card(
+    id: &str,
+    name: &str,
+    set: &str,
+    collector_num: &str,
+    lang: &str,
+    release: &str,
+) -> ScryfallCard {
     let json = serde_json::json!({
         "id": id,
         "oracle_id": format!("oracle-{}", uuid::Uuid::new_v4()),
@@ -76,10 +83,17 @@ fn test_deck_cached_cards_performance_and_semantics() {
         }
         for name in &deck_names {
             let matches = ScryfallCache::exact_name_candidates(&conn, name).unwrap();
-            if let Some(card) = matches.iter().find(|card| card.lang.as_deref() == Some("it")) {
+            if let Some(card) = matches
+                .iter()
+                .find(|card| card.lang.as_deref() == Some("it"))
+            {
                 baseline_results.push(card.to_search_result());
             }
-            if let Some(card) = matches.iter().find(|card| card.lang.as_deref() == Some("en")).or(matches.first()) {
+            if let Some(card) = matches
+                .iter()
+                .find(|card| card.lang.as_deref() == Some("en"))
+                .or(matches.first())
+            {
                 baseline_results.push(card.to_search_result());
             }
         }
@@ -96,22 +110,49 @@ fn test_deck_cached_cards_performance_and_semantics() {
     println!("Optimized duration: {:?}", opt_duration);
     let speedup = (baseline_duration.as_nanos() as f64) / (opt_duration.as_nanos().max(1) as f64);
     println!("Speedup factor:     {:.2}x", speedup);
-    println!("Baseline count:     {}, Optimized count: {}", baseline_results.len(), opt_results.len());
+    println!(
+        "Baseline count:     {}, Optimized count: {}",
+        baseline_results.len(),
+        opt_results.len()
+    );
 
     // 4. Semantic Verification:
     // Every card in opt_results must correspond to a valid expected card from baseline
-    assert!(!opt_results.is_empty(), "Optimized results must not be empty");
-    assert!(opt_results.len() >= 100, "Must have at least 100 card results for 100 names");
+    assert!(
+        !opt_results.is_empty(),
+        "Optimized results must not be empty"
+    );
+    assert!(
+        opt_results.len() >= 100,
+        "Must have at least 100 card results for 100 names"
+    );
 
     // Verify fallback semantics:
     // For odd cards (which have IT and EN), both IT and EN should be present
-    let staple_1_cards: Vec<_> = opt_results.iter().filter(|c| c.name == "Commander Staple Card 001").collect();
-    assert_eq!(staple_1_cards.len(), 2, "Card with Italian version must return both IT and EN fallback");
+    let staple_1_cards: Vec<_> = opt_results
+        .iter()
+        .filter(|c| c.name == "Commander Staple Card 001")
+        .collect();
+    assert_eq!(
+        staple_1_cards.len(),
+        2,
+        "Card with Italian version must return both IT and EN fallback"
+    );
 
     // For even cards (which only have EN), only 1 unique card should be present
-    let staple_0_cards: Vec<_> = opt_results.iter().filter(|c| c.name == "Commander Staple Card 000").collect();
-    assert_eq!(staple_0_cards.len(), 1, "Card with only EN version must return 1 deduplicated card");
+    let staple_0_cards: Vec<_> = opt_results
+        .iter()
+        .filter(|c| c.name == "Commander Staple Card 000")
+        .collect();
+    assert_eq!(
+        staple_0_cards.len(),
+        1,
+        "Card with only EN version must return 1 deduplicated card"
+    );
 
     // Performance assertion: optimized must be faster
-    assert!(opt_duration <= baseline_duration, "Optimized version must be at least as fast or faster than baseline");
+    assert!(
+        opt_duration <= baseline_duration,
+        "Optimized version must be at least as fast or faster than baseline"
+    );
 }

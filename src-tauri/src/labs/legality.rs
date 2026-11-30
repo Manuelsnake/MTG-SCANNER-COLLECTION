@@ -249,10 +249,7 @@ pub fn load_cached_game_changers(conn: &Connection) -> HashSet<String> {
 }
 
 fn card_has_pt_box(card: &CatalogCard) -> bool {
-    let top_has_pt = card
-        .power
-        .as_deref()
-        .is_some_and(|p| !p.trim().is_empty())
+    let top_has_pt = card.power.as_deref().is_some_and(|p| !p.trim().is_empty())
         && card
             .toughness
             .as_deref()
@@ -262,9 +259,7 @@ fn card_has_pt_box(card: &CatalogCard) -> bool {
     }
     card.faces.first().is_some_and(|f| {
         f.power.as_deref().is_some_and(|p| !p.trim().is_empty())
-            && f.toughness
-                .as_deref()
-                .is_some_and(|t| !t.trim().is_empty())
+            && f.toughness.as_deref().is_some_and(|t| !t.trim().is_empty())
     })
 }
 
@@ -279,7 +274,13 @@ pub fn is_card_eligible_as_commander(card: &CatalogCard) -> bool {
             .iter()
             .any(|w| alts.iter().any(|a| w.eq_ignore_ascii_case(a)))
     };
-    let is_legendary = has_any_token(&["Legendary", "Leggendaria", "Leggendario", "Légendaire", "Legendär"]);
+    let is_legendary = has_any_token(&[
+        "Legendary",
+        "Leggendaria",
+        "Leggendario",
+        "Légendaire",
+        "Legendär",
+    ]);
     let is_creature = has_any_token(&["Creature", "Creatura", "Créature", "Kreatur", "Criatura"]);
     if is_legendary && is_creature {
         return true;
@@ -306,7 +307,9 @@ pub fn is_card_eligible_as_commander(card: &CatalogCard) -> bool {
         .and_then(|f| f.oracle_text.as_deref())
         .unwrap_or(&card.oracle_text)
         .to_lowercase();
-    if front_oracle.contains("can be your commander") || front_oracle.contains("può essere il tuo comandante") {
+    if front_oracle.contains("can be your commander")
+        || front_oracle.contains("può essere il tuo comandante")
+    {
         return true;
     }
     false
@@ -366,7 +369,10 @@ pub fn has_any_partner_ability(oracle_lower: &str) -> bool {
         {
             return true;
         }
-        if w == "doctor" && tokens.get(i + 1).is_some_and(|&next| next == "s") && tokens.get(i + 2).is_some_and(|&next| next == "companion") {
+        if w == "doctor"
+            && tokens.get(i + 1).is_some_and(|&next| next == "s")
+            && tokens.get(i + 2).is_some_and(|&next| next == "companion")
+        {
             return true;
         }
     }
@@ -382,39 +388,47 @@ pub fn can_pair_commanders(a: &CatalogCard, b: &CatalogCard) -> bool {
     if variants_a.iter().any(|va| variants_b.contains(va)) {
         return true;
     }
-    let directed_pair = |_leader: &CatalogCard, leader_txt: &str, second: &CatalogCard, second_txt: &str| {
-        let sec_low = second.name.to_lowercase();
-        let sec_front = normalize_card_name(&second.name);
-        if leader_txt.contains(&format!("partner with {sec_low}"))
-            || leader_txt.contains(&format!("partner with {sec_front}"))
-        {
-            return true;
-        }
-        if leader_txt.contains("choose a background")
-            && second.front_type_line().split_whitespace().any(|w| w.eq_ignore_ascii_case("Background"))
-            && second.front_type_line().split_whitespace().any(|w| w.eq_ignore_ascii_case("Legendary"))
-        {
-            return true;
-        }
-        if leader_txt.contains("doctor's companion")
-            && second.front_type_line().contains("Time Lord")
-            && second.front_type_line().contains("Doctor")
-        {
-            // CR 702.124m: Doctor's Companion requires a legendary Time Lord Doctor with no other partner ability
-            return second.front_type_line().contains("Legendary")
-                && !has_any_partner_ability(second_txt);
-        }
-        false
-    };
+    let directed_pair =
+        |_leader: &CatalogCard, leader_txt: &str, second: &CatalogCard, second_txt: &str| {
+            let sec_low = second.name.to_lowercase();
+            let sec_front = normalize_card_name(&second.name);
+            if leader_txt.contains(&format!("partner with {sec_low}"))
+                || leader_txt.contains(&format!("partner with {sec_front}"))
+            {
+                return true;
+            }
+            if leader_txt.contains("choose a background")
+                && second
+                    .front_type_line()
+                    .split_whitespace()
+                    .any(|w| w.eq_ignore_ascii_case("Background"))
+                && second
+                    .front_type_line()
+                    .split_whitespace()
+                    .any(|w| w.eq_ignore_ascii_case("Legendary"))
+            {
+                return true;
+            }
+            if leader_txt.contains("doctor's companion")
+                && second.front_type_line().contains("Time Lord")
+                && second.front_type_line().contains("Doctor")
+            {
+                // CR 702.124m: Doctor's Companion requires a legendary Time Lord Doctor with no other partner ability
+                return second.front_type_line().contains("Legendary")
+                    && !has_any_partner_ability(second_txt);
+            }
+            false
+        };
     directed_pair(a, &ta, b, &tb) || directed_pair(b, &tb, a, &ta)
 }
 
 pub fn deck_copy_limit(card: &CatalogCard) -> u32 {
     let front_type = card.front_type_line();
-    if front_type
-        .split_whitespace()
-        .any(|w| ["Basic", "Base", "Basis", "Básica", "Básico"].iter().any(|b| w.eq_ignore_ascii_case(b)))
-    {
+    if front_type.split_whitespace().any(|w| {
+        ["Basic", "Base", "Basis", "Básica", "Básico"]
+            .iter()
+            .any(|b| w.eq_ignore_ascii_case(b))
+    }) {
         return u32::MAX;
     }
     let low = card.oracle_text.to_lowercase();
@@ -580,7 +594,8 @@ impl DeckValidationService {
             official_errors.push("Sono presenti più di due comandanti.".to_string());
         }
         if leaders.iter().any(|l| l.quantity != 1) {
-            official_errors.push("Ogni comandante deve essere presente in 1 sola copia.".to_string());
+            official_errors
+                .push("Ogni comandante deve essere presente in 1 sola copia.".to_string());
         }
         if entries.iter().any(|e| e.sideboard) {
             official_errors.push("Il formato Commander non prevede sideboard.".to_string());
@@ -618,10 +633,8 @@ impl DeckValidationService {
         if leaders.len() == 1 {
             if let Some(only) = leader_cards.first() {
                 if !is_card_eligible_as_commander(only) {
-                    official_errors.push(format!(
-                        "{} non risulta idoneo come comandante.",
-                        only.name
-                    ));
+                    official_errors
+                        .push(format!("{} non risulta idoneo come comandante.", only.name));
                 }
             }
         } else if leaders.len() == 2 && leader_cards.len() == 2 {
@@ -739,11 +752,15 @@ impl DeckValidationService {
                             card.name
                         ));
                     } else if rar.is_empty() {
-                        warnings.push(format!("{}: rarità sconosciuta per controllo Common/Uncommon.", card.name));
+                        warnings.push(format!(
+                            "{}: rarità sconosciuta per controllo Common/Uncommon.",
+                            card.name
+                        ));
                     }
                 }
 
-                if rules.only_commons_uncommons && !rules.only_basic_lands_with_exceptions.is_empty()
+                if rules.only_commons_uncommons
+                    && !rules.only_basic_lands_with_exceptions.is_empty()
                 {
                     let front_t = card.front_type_line();
                     let is_land = front_t.to_lowercase().contains("land");
@@ -857,18 +874,24 @@ impl DeckValidationService {
             let total_cmc: f64 = v
                 .uses
                 .iter()
-                .map(|u| cmc_by_norm.get(&normalize_card_name(&u.card.name)).copied().unwrap_or(3.0))
+                .map(|u| {
+                    cmc_by_norm
+                        .get(&normalize_card_name(&u.card.name))
+                        .copied()
+                        .unwrap_or(3.0)
+                })
                 .sum();
             total_cmc <= 8.0
         });
 
-        let estimated_bracket = if gc_count >= 4 || has_mld || has_extra_turns || has_early_two_card_infinite {
-            "4–5".to_string()
-        } else if gc_count >= 1 {
-            "3".to_string()
-        } else {
-            "1–2".to_string()
-        };
+        let estimated_bracket =
+            if gc_count >= 4 || has_mld || has_extra_turns || has_early_two_card_infinite {
+                "4–5".to_string()
+            } else if gc_count >= 1 {
+                "3".to_string()
+            } else {
+                "1–2".to_string()
+            };
 
         let is_commander_legal = official_errors.is_empty() && unverified.is_empty();
         let meets_house_profile = is_commander_legal && house_rule_violations.is_empty();

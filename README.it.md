@@ -1,6 +1,6 @@
 # ManaTeca — Scry & Tell
 
-![Windows x64](https://img.shields.io/badge/Windows-x64-263e62) ![Versione 0.2.25 RC](https://img.shields.io/badge/versione-0.2.25_RC-554783) [![Apache 2.0](https://img.shields.io/badge/codice_originale-Apache_2.0-263e62)](LICENSE)
+![Windows x64](https://img.shields.io/badge/Windows-x64-263e62) ![Versione 0.2.26 RC](https://img.shields.io/badge/versione-0.2.26_RC-554783) [![Apache 2.0](https://img.shields.io/badge/codice_originale-Apache_2.0-263e62)](LICENSE)
 
 [English](README.md) · **Italiano**
 
@@ -59,7 +59,7 @@ I moduli seguenti sono **Sperimentali / In sviluppo** e sono chiaramente distint
 - **Scansione (opzionale):** Webcam compatibile o scanner piano con driver Windows WIA
 - **Rete (opzionale):** Necessaria solo per la sincronizzazione iniziale Scryfall/Spellbook, prezzi aggiornati, CardTrader o download dei modelli AI/ONNX facoltativi
 
-### Come provare le Release Candidate (`0.2.25 RC`)
+### Come provare le Release Candidate (`0.2.26 RC`)
 
 1. **Esegui prima un backup del database** se hai già ManaTeca installato (`%APPDATA%\com.mtgcollectionmanager.desktop\database\collection.db`).
 2. **Usa un profilo isolato o la build Beta** (`collection_beta.db`) per valutare le release candidate.
@@ -70,7 +70,7 @@ Per prerequisiti di compilazione da sorgenti, comandi di test e dettagli di inst
 
 ## Roadmap e Changelog
 
-- [CHANGELOG.md](CHANGELOG.md) — Cronologia delle modifiche fino alla `0.2.25 RC`
+- [CHANGELOG.md](CHANGELOG.md) — Cronologia delle modifiche fino alla `0.2.26 RC`
 - [ROADMAP.md](ROADMAP.md) — Stato attuale delle funzionalità, percorsi sperimentali e prossimi obiettivi
 
 ## Community e supporto

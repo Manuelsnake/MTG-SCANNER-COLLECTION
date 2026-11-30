@@ -11,9 +11,9 @@ use crate::error::{AppError, AppResult};
 use crate::labs::availability::{AvailabilitySnapshot, CollectionAvailabilityService};
 use crate::labs::catalog::{CardCatalogRepository, CatalogCard, CatalogPrintingOption};
 use crate::labs::forge::{
-    evaluate_forge_deck, generate_forge_proposals, suggest_forge_commanders, ForgeCommanderSuggestRequest,
-    ForgeCommanderSuggestion, ForgeEvaluateRequest, ForgeGenerateRequest, ForgeGenerateResponse,
-    ForgeProposal,
+    evaluate_forge_deck, generate_forge_proposals, suggest_forge_commanders,
+    ForgeCommanderSuggestRequest, ForgeCommanderSuggestion, ForgeEvaluateRequest,
+    ForgeGenerateRequest, ForgeGenerateResponse, ForgeProposal,
 };
 use crate::labs::legality::{
     list_forge_profiles, DeckCheckInputCard, DeckValidationReport, DeckValidationService,
@@ -72,7 +72,9 @@ pub fn labs_validate_deck(
     labs: State<'_, Arc<LabsService>>,
 ) -> AppResult<DeckValidationReport> {
     if entries.len() > 300 {
-        return Err(AppError::Validation("Numero eccessivo di carte per la validazione".into()));
+        return Err(AppError::Validation(
+            "Numero eccessivo di carte per la validazione".into(),
+        ));
     }
     let conn = db.get_conn();
     let guard = conn.lock().map_err(|e| AppError::Internal(e.to_string()))?;
@@ -104,7 +106,9 @@ pub fn labs_save_profile(
         return Err(AppError::Validation("Nome profilo non valido".into()));
     }
     if !(1..=5).contains(&bracket) {
-        return Err(AppError::Validation("Il Bracket deve essere compreso tra 1 e 5".into()));
+        return Err(AppError::Validation(
+            "Il Bracket deve essere compreso tra 1 e 5".into(),
+        ));
     }
     let profile_id = id
         .filter(|s| !s.trim().is_empty())
@@ -165,7 +169,9 @@ pub async fn labs_grimorio_analyze(
 }
 
 #[tauri::command]
-pub fn labs_list_synergy_bookmarks(db: State<'_, Arc<Database>>) -> AppResult<Vec<SynergyBookmark>> {
+pub fn labs_list_synergy_bookmarks(
+    db: State<'_, Arc<Database>>,
+) -> AppResult<Vec<SynergyBookmark>> {
     let conn = db.get_conn();
     let guard = conn.lock().map_err(|e| AppError::Internal(e.to_string()))?;
     list_synergy_bookmarks(&guard)
@@ -311,7 +317,9 @@ pub fn labs_scenario_export_json(scenario: ScenarioV1) -> AppResult<String> {
 }
 
 #[tauri::command]
-pub fn labs_scenario_import_json(raw_json: String) -> AppResult<(ScenarioV1, ScenarioValidationReport)> {
+pub fn labs_scenario_import_json(
+    raw_json: String,
+) -> AppResult<(ScenarioV1, ScenarioValidationReport)> {
     import_scenario_json(&raw_json)
 }
 
@@ -326,7 +334,12 @@ pub async fn labs_scenario_analyze_interactions(
     tokio::task::spawn_blocking(move || {
         let conn = db_arc.get_conn();
         let guard = conn.lock().map_err(|e| AppError::Internal(e.to_string()))?;
-        analyze_scenario_interactions(&guard, labs_arc.oracle_path(), &labs_arc.spellbook, &request)
+        analyze_scenario_interactions(
+            &guard,
+            labs_arc.oracle_path(),
+            &labs_arc.spellbook,
+            &request,
+        )
     })
     .await
     .map_err(|e| AppError::Internal(format!("Analisi interazioni interrotta: {e}")))?

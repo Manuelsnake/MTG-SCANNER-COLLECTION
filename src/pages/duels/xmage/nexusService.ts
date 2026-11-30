@@ -1,8 +1,21 @@
 import { invoke } from "@tauri-apps/api/core";
+import type * as NexusRuntime from "./nexus/runtime";
 
-export async function loadNexus() {
-  await import("./nexus/runtime.css");
-  return import("./nexus/runtime.js");
+const nexusCssModules = import.meta.glob("./nexus/runtime.css");
+const nexusJsModules = import.meta.glob<typeof NexusRuntime>("./nexus/runtime.js");
+
+export async function loadNexus(): Promise<typeof NexusRuntime> {
+  const loadCss = nexusCssModules["./nexus/runtime.css"];
+  if (loadCss) {
+    await loadCss();
+  }
+  const loadJs = nexusJsModules["./nexus/runtime.js"];
+  if (!loadJs) {
+    throw new Error(
+      "Optional experimental Nexus runtime bundle (src/pages/duels/xmage/nexus/runtime.js) is not present in this checkout.",
+    );
+  }
+  return loadJs();
 }
 
 export type ServiceStatus = {

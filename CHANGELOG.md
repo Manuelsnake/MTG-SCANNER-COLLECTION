@@ -2,6 +2,20 @@
 
 All notable changes to **ManaTeca — Scry & Tell** are documented in this file.
 
+## 0.2.26 RC — 2026-11-30
+
+### Fixed & Updated (EN)
+
+- **CI & Clean Checkout Compatibility:** Loaded the optional experimental Nexus runtime (`runtime.js` / `runtime.css`) via Vite `import.meta.glob` in `nexusService.ts` so TypeScript and Vite build cleanly in public checkouts without the gitignored bundle.
+- **Documentation & Formatting:** Fixed markdownlint checks (`.github/PULL_REQUEST_TEMPLATE.md`, `docs/screenshots/README.md`, `relay/cloudflare/README.it.md`) and applied `cargo fmt` formatting across `src-tauri/`.
+- **Assistant & Test Alignment:** Aligned `assistantHelp.ts` Duels copy with `CommanderScreens.tsx` and updated legacy Duelli/Nexus Node tests (`159/159` passing).
+
+### Correzioni e aggiornamenti (IT)
+
+- **Compatibilità CI e checkout puliti:** Caricamento opzionale del runtime sperimentale Nexus (`runtime.js` / `runtime.css`) tramite `import.meta.glob` in `nexusService.ts` per compilare TypeScript e Vite anche senza il bundle ignorato da Git.
+- **Documentazione e formattazione:** Risolti i controlli `markdownlint` e applicata la formattazione `cargo fmt` in `src-tauri/`.
+- **Allineamento assistente e test:** Allineati i testi Duelli in `assistantHelp.ts` a `CommanderScreens.tsx` e aggiornati i test Node legacy (`159/159` superati).
+
 ## 0.2.25 RC — 2026-11-29
 
 ### Added & Redesigned (EN)

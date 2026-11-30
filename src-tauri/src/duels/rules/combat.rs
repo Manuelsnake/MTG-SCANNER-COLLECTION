@@ -105,7 +105,11 @@ pub fn resolve_step_combat_damage(
         let living_blockers: Vec<&CombatBlockerSnapshot> = att
             .blockers
             .iter()
-            .filter_map(|bid| blockers.iter().find(|b| b.id == *bid && b.is_alive_on_battlefield))
+            .filter_map(|bid| {
+                blockers
+                    .iter()
+                    .find(|b| b.id == *bid && b.is_alive_on_battlefield)
+            })
             .collect();
 
         if living_blockers.is_empty() {

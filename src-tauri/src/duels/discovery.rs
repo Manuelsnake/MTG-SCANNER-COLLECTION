@@ -108,7 +108,10 @@ impl Responder {
     }
 
     fn with_payload(code: &str, payload: Vec<u8>) -> Self {
-        Self { keys: Keys::new(code), payload }
+        Self {
+            keys: Keys::new(code),
+            payload,
+        }
     }
 
     fn reply(&self, request: &[u8]) -> Option<Vec<u8>> {
@@ -159,7 +162,10 @@ pub(super) struct ProbeLimits {
 #[cfg(windows)]
 impl ProbeLimits {
     pub(super) fn new(now: Instant) -> Self {
-        Self { window_end: now + Duration::from_secs(10), peers: Default::default() }
+        Self {
+            window_end: now + Duration::from_secs(10),
+            peers: Default::default(),
+        }
     }
 
     pub(super) fn allow(&mut self, ip: std::net::IpAddr, now: Instant) -> bool {
@@ -170,28 +176,41 @@ impl ProbeLimits {
             return false;
         }
         let attempts = self.peers.entry(ip).or_default();
-        if *attempts >= 24 { return false; }
+        if *attempts >= 24 {
+            return false;
+        }
         *attempts += 1;
         true
     }
 }
 
 #[cfg(windows)]
-pub(super) fn answer_xmage_udp(socket: &UdpSocket, responder: &Responder, limits: &mut ProbeLimits) {
+pub(super) fn answer_xmage_udp(
+    socket: &UdpSocket,
+    responder: &Responder,
+    limits: &mut ProbeLimits,
+) {
     let now = Instant::now();
     answer_udp_filtered(socket, responder, |sender| {
-        matches!(sender, SocketAddr::V4(address) if lan_ip(*address.ip())) && limits.allow(sender.ip(), now)
+        matches!(sender, SocketAddr::V4(address) if lan_ip(*address.ip()))
+            && limits.allow(sender.ip(), now)
     });
 }
 
-fn answer_udp_filtered(socket: &UdpSocket, responder: &Responder, mut allow: impl FnMut(SocketAddr) -> bool) {
+fn answer_udp_filtered(
+    socket: &UdpSocket,
+    responder: &Responder,
+    mut allow: impl FnMut(SocketAddr) -> bool,
+) {
     let mut request = [0; REQUEST_LEN + 1];
     for _ in 0..8 {
         let Ok((length, sender)) = socket.recv_from(&mut request) else {
             break;
         };
         if length == REQUEST_LEN && allow(sender) {
-            let Some(reply) = responder.reply(&request[..length]) else { continue };
+            let Some(reply) = responder.reply(&request[..length]) else {
+                continue;
+            };
             let _ = socket.send_to(&reply, sender);
         }
     }
@@ -310,13 +329,17 @@ pub fn resolve(code: &str, direct: Option<Ipv4Addr>, port: u16) -> Result<Invite
 #[cfg(windows)]
 pub(super) fn resolve_xmage(code: &str, port: u16) -> Result<Vec<u8>> {
     resolve_with(code, None, port, |keys, request, packet, ip| {
-        if !lan_ip(ip) { return None; }
+        if !lan_ip(ip) {
+            return None;
+        }
         decrypt_reply(keys, request, packet).map(<[u8]>::to_vec)
     })
 }
 
 fn resolve_with<T>(
-    code: &str, direct: Option<Ipv4Addr>, port: u16,
+    code: &str,
+    direct: Option<Ipv4Addr>,
+    port: u16,
     decode: impl Fn(&Keys, &[u8], &mut [u8], Ipv4Addr) -> Option<T>,
 ) -> Result<T> {
     let targets = addresses(port, direct);
@@ -361,8 +384,7 @@ fn resolve_with<T>(
         if peer.port() != port || direct.is_some_and(|ip| ip != *peer.ip()) {
             continue;
         }
-        if let Some(invite) = decode(&keys, &request, &mut buffer[..length], *peer.ip())
-        {
+        if let Some(invite) = decode(&keys, &request, &mut buffer[..length], *peer.ip()) {
             return Ok(invite);
         }
     }
@@ -395,5 +417,8 @@ fn decrypt_reply<'a>(keys: &Keys, request: &[u8], packet: &'a mut [u8]) -> Optio
         return None;
     }
     let nonce = aead::Nonce::try_assume_unique_for_key(&packet[4..NONCE_END]).ok()?;
-    keys.reply.open_in_place(nonce, aead::Aad::from(request), &mut packet[NONCE_END..]).ok().map(|payload| &*payload)
+    keys.reply
+        .open_in_place(nonce, aead::Aad::from(request), &mut packet[NONCE_END..])
+        .ok()
+        .map(|payload| &*payload)
 }

@@ -141,8 +141,9 @@ impl ScryfallArtworkIndexService {
         use crate::scryfall::client::{ReqwestTransport, ScryfallTransport};
         let transport = ReqwestTransport::new();
         let raw = transport.get(BULK_DATA_API_URL).await?;
-        let body: BulkDataResponse = serde_json::from_str(&raw)
-            .map_err(|e| AppError::Network(format!("Failed to parse bulk data response JSON: {e}")))?;
+        let body: BulkDataResponse = serde_json::from_str(&raw).map_err(|e| {
+            AppError::Network(format!("Failed to parse bulk data response JSON: {e}"))
+        })?;
 
         let mut results = Vec::new();
         for item in body.data {
@@ -207,14 +208,14 @@ impl ScryfallArtworkIndexService {
     pub fn read_detailed_status(
         conn: &Connection,
     ) -> (
-        i64, // total_cache_cards
-        i64, // unique_artworks_count
-        i64, // downloaded_images_count
-        i64, // generated_descriptors_count
-        i64, // indexed_artworks_count
-        i64, // oracle_identities_count
-        i64, // has_embeddings_count
-        i64, // active_index_version
+        i64,            // total_cache_cards
+        i64,            // unique_artworks_count
+        i64,            // downloaded_images_count
+        i64,            // generated_descriptors_count
+        i64,            // indexed_artworks_count
+        i64,            // oracle_identities_count
+        i64,            // has_embeddings_count
+        i64,            // active_index_version
         Option<String>, // last_sync
         Option<String>, // last_remote_updated
     ) {
@@ -322,11 +323,21 @@ impl ScryfallArtworkIndexService {
     ) -> AppResult<i64> {
         let trimmed_uri = download_uri.trim();
         if !trimmed_uri.starts_with("https://") {
-            return Err(AppError::Validation("Bulk download URI must use HTTPS".into()));
+            return Err(AppError::Validation(
+                "Bulk download URI must use HTTPS".into(),
+            ));
         }
         let rest = &trimmed_uri["https://".len()..];
-        let host = rest.split(['/', '?', '#', ':']).next().unwrap_or("").to_ascii_lowercase();
-        if !(host == "scryfall.com" || host.ends_with(".scryfall.com") || host == "scryfall.io" || host.ends_with(".scryfall.io")) {
+        let host = rest
+            .split(['/', '?', '#', ':'])
+            .next()
+            .unwrap_or("")
+            .to_ascii_lowercase();
+        if !(host == "scryfall.com"
+            || host.ends_with(".scryfall.com")
+            || host == "scryfall.io"
+            || host.ends_with(".scryfall.io"))
+        {
             return Err(AppError::Validation(format!(
                 "Host '{host}' not allowed for Scryfall bulk download"
             )));
@@ -420,10 +431,7 @@ impl ScryfallArtworkIndexService {
         Ok(count)
     }
 
-    fn commit_artwork_batch(
-        conn: &mut Connection,
-        batch: &[serde_json::Value],
-    ) -> AppResult<()> {
+    fn commit_artwork_batch(conn: &mut Connection, batch: &[serde_json::Value]) -> AppResult<()> {
         let tx = conn.transaction()?;
 
         {
@@ -457,7 +465,8 @@ impl ScryfallArtworkIndexService {
                         if let Some(illus_id) = face["illustration_id"].as_str() {
                             let face_name = face["name"].as_str().unwrap_or_default();
                             let norm_name = face_name.to_lowercase();
-                            let art_crop = face["image_uris"]["art_crop"].as_str().unwrap_or_default();
+                            let art_crop =
+                                face["image_uris"]["art_crop"].as_str().unwrap_or_default();
 
                             if !illus_id.is_empty() && !art_crop.is_empty() {
                                 let _ = stmt.execute(params![
@@ -512,8 +521,16 @@ impl ScryfallArtworkIndexService {
         name_hint: Option<&str>,
         top_k: usize,
     ) -> AppResult<Vec<ArtworkMatchCandidateDto>> {
-        Self::score_artworks(conn, target_phash, target_dhash_h, target_dhash_v,
-            target_embedding, name_hint, top_k, None)
+        Self::score_artworks(
+            conn,
+            target_phash,
+            target_dhash_h,
+            target_dhash_v,
+            target_embedding,
+            name_hint,
+            top_k,
+            None,
+        )
     }
 
     pub(crate) fn find_turbo_artwork_matches(
@@ -528,8 +545,12 @@ impl ScryfallArtworkIndexService {
              WHERE is_indexed = 1 AND phash_64 IS NOT NULL",
         )?;
         let rows = query.query_map([], |row| {
-            Ok((row.get::<_, String>(0)?, Self::read_hash(row.get(1)?),
-                Self::read_hash(row.get(2)?), Self::read_hash(row.get(3)?)))
+            Ok((
+                row.get::<_, String>(0)?,
+                Self::read_hash(row.get(1)?),
+                Self::read_hash(row.get(2)?),
+                Self::read_hash(row.get(3)?),
+            ))
         })?;
         let mut shortlist = std::collections::BinaryHeap::new();
         for (id, p, h, v) in rows.flatten() {
@@ -548,14 +569,25 @@ impl ScryfallArtworkIndexService {
         if ids.is_empty() {
             return Ok(vec![]);
         }
-        Self::score_artworks(conn, phash, dhash_h, dhash_v, embedding, None, ids.len(), Some(&ids))
+        Self::score_artworks(
+            conn,
+            phash,
+            dhash_h,
+            dhash_v,
+            embedding,
+            None,
+            ids.len(),
+            Some(&ids),
+        )
     }
 
     fn read_hash(value: rusqlite::types::Value) -> Option<u64> {
         match value {
             rusqlite::types::Value::Integer(i) => Some(i as u64),
             rusqlite::types::Value::Real(f) => Some(f as u64),
-            rusqlite::types::Value::Text(s) => s.parse::<u64>().ok()
+            rusqlite::types::Value::Text(s) => s
+                .parse::<u64>()
+                .ok()
                 .or_else(|| s.parse::<i64>().ok().map(|i| i as u64))
                 .or_else(|| s.parse::<f64>().ok().map(|f| f as u64)),
             _ => None,
@@ -574,47 +606,52 @@ impl ScryfallArtworkIndexService {
     ) -> AppResult<Vec<ArtworkMatchCandidateDto>> {
         let mut candidates = Vec::new();
 
-        let mut sql = String::from(r#"
+        let mut sql = String::from(
+            r#"
             SELECT illustration_id, scryfall_id, oracle_id, card_name,
                    set_code, collector_number, image_art_crop_uri,
                    phash_64, dhash_h_64, dhash_v_64, embedding_blob
             FROM scryfall_artworks
             WHERE is_indexed = 1 AND phash_64 IS NOT NULL
-            "#);
+            "#,
+        );
         if let Some(ids) = shortlist {
             let placeholders = vec!["?"; ids.len()].join(",");
             sql.push_str(&format!(" AND illustration_id IN ({placeholders})"));
         }
         let mut stmt = conn.prepare(&sql)?;
 
-        let rows = stmt.query_map(rusqlite::params_from_iter(shortlist.unwrap_or_default()), |row| {
-            let illus_id: String = row.get(0)?;
-            let scryfall_id: String = row.get(1)?;
-            let oracle_id: String = row.get(2)?;
-            let card_name: String = row.get(3)?;
-            let set_code: String = row.get(4)?;
-            let collector_number: String = row.get(5)?;
-            let art_uri: String = row.get(6)?;
+        let rows = stmt.query_map(
+            rusqlite::params_from_iter(shortlist.unwrap_or_default()),
+            |row| {
+                let illus_id: String = row.get(0)?;
+                let scryfall_id: String = row.get(1)?;
+                let oracle_id: String = row.get(2)?;
+                let card_name: String = row.get(3)?;
+                let set_code: String = row.get(4)?;
+                let collector_number: String = row.get(5)?;
+                let art_uri: String = row.get(6)?;
 
-            let ph_val: rusqlite::types::Value = row.get(7)?;
-            let dh_h_val: rusqlite::types::Value = row.get(8)?;
-            let dh_v_val: rusqlite::types::Value = row.get(9)?;
-            let emb_blob: Option<Vec<u8>> = row.get(10).ok();
+                let ph_val: rusqlite::types::Value = row.get(7)?;
+                let dh_h_val: rusqlite::types::Value = row.get(8)?;
+                let dh_v_val: rusqlite::types::Value = row.get(9)?;
+                let emb_blob: Option<Vec<u8>> = row.get(10).ok();
 
-            Ok((
-                illus_id,
-                scryfall_id,
-                oracle_id,
-                card_name,
-                set_code,
-                collector_number,
-                art_uri,
-                Self::read_hash(ph_val),
-                Self::read_hash(dh_h_val),
-                Self::read_hash(dh_v_val),
-                emb_blob,
-            ))
-        })?;
+                Ok((
+                    illus_id,
+                    scryfall_id,
+                    oracle_id,
+                    card_name,
+                    set_code,
+                    collector_number,
+                    art_uri,
+                    Self::read_hash(ph_val),
+                    Self::read_hash(dh_h_val),
+                    Self::read_hash(dh_v_val),
+                    emb_blob,
+                ))
+            },
+        )?;
 
         for item in rows.flatten() {
             let (
@@ -637,8 +674,7 @@ impl ScryfallArtworkIndexService {
 
                 let dhash_sim = match (target_dhash_h, target_dhash_v, ref_dh_h, ref_dh_v) {
                     (Some(t_h), Some(t_v), Some(r_h), Some(r_v)) => {
-                        let dh_hamming =
-                            (t_h ^ r_h).count_ones() + (t_v ^ r_v).count_ones();
+                        let dh_hamming = (t_h ^ r_h).count_ones() + (t_v ^ r_v).count_ones();
                         1.0 - (dh_hamming as f64 / 128.0)
                     }
                     _ => phash_sim,
@@ -680,11 +716,13 @@ impl ScryfallArtworkIndexService {
                                 neural_sim = Some(n_sim);
                             } else {
                                 // Synthetic constant vector fallback for unit tests
-                                let raw_dot: f32 = t_emb.iter().zip(ref_emb.iter()).map(|(a, b)| a * b).sum();
+                                let raw_dot: f32 =
+                                    t_emb.iter().zip(ref_emb.iter()).map(|(a, b)| a * b).sum();
                                 let raw_t: f32 = t_emb.iter().map(|a| a * a).sum::<f32>().sqrt();
                                 let raw_r: f32 = ref_emb.iter().map(|b| b * b).sum::<f32>().sqrt();
                                 if raw_t > 1e-6 && raw_r > 1e-6 {
-                                    let raw_cos = (raw_dot / (raw_t * raw_r)).clamp(0.0, 1.0) as f64;
+                                    let raw_cos =
+                                        (raw_dot / (raw_t * raw_r)).clamp(0.0, 1.0) as f64;
                                     neural_sim = Some(raw_cos);
                                 }
                             }
@@ -729,9 +767,13 @@ impl ScryfallArtworkIndexService {
                 }
 
                 let n_val = neural_sim.unwrap_or(0.0);
-                let confidence_category = if total_sim >= 0.82 && (hash_sim >= 0.75 || (n_val >= 0.84 && hash_sim >= 0.58)) {
+                let confidence_category = if total_sim >= 0.82
+                    && (hash_sim >= 0.75 || (n_val >= 0.84 && hash_sim >= 0.58))
+                {
                     "high".to_string()
-                } else if total_sim >= 0.72 && (hash_sim >= 0.68 || (n_val >= 0.80 && hash_sim >= 0.56)) {
+                } else if total_sim >= 0.72
+                    && (hash_sim >= 0.68 || (n_val >= 0.80 && hash_sim >= 0.56))
+                {
                     "likely".to_string()
                 } else if total_sim >= 0.65 {
                     "moderate".to_string()
@@ -775,9 +817,8 @@ impl ScryfallArtworkIndexService {
         embedding: Option<&[f32]>,
         image_cached_path: Option<&str>,
     ) -> AppResult<()> {
-        let emb_bytes: Option<Vec<u8>> = embedding.map(|vec| {
-            vec.iter().flat_map(|f| f.to_le_bytes()).collect()
-        });
+        let emb_bytes: Option<Vec<u8>> =
+            embedding.map(|vec| vec.iter().flat_map(|f| f.to_le_bytes()).collect());
 
         let now = chrono::Utc::now().to_rfc3339();
         conn.execute(
@@ -811,9 +852,7 @@ impl ScryfallArtworkIndexService {
         let now = chrono::Utc::now().to_rfc3339();
 
         let norm_val = 1.0f32 / (1000.0f32).sqrt();
-        let ref_emb_bytes: Vec<u8> = (0..1000)
-            .flat_map(|_| norm_val.to_le_bytes())
-            .collect();
+        let ref_emb_bytes: Vec<u8> = (0..1000).flat_map(|_| norm_val.to_le_bytes()).collect();
 
         // 1. Ensure Zhao, Ruthless Admiral (TLA #252) is present in scryfall_artworks
         conn.execute(
@@ -902,10 +941,7 @@ impl ScryfallArtworkIndexService {
     }
 
     /// Automatically indexes all locally available card images from image_cache directory into scryfall_artworks table
-    pub fn index_cached_artworks(
-        image_cache_dir: &Path,
-        db_path: &Path,
-    ) -> AppResult<usize> {
+    pub fn index_cached_artworks(image_cache_dir: &Path, db_path: &Path) -> AppResult<usize> {
         let (mut cmd, _) = if let Some(worker_path) = crate::recognition::find_detection_worker() {
             let c = crate::recognition::create_hidden_command(&worker_path);
             (c, worker_path.to_string_lossy().to_string())
@@ -921,7 +957,8 @@ impl ScryfallArtworkIndexService {
             (c, script.to_string_lossy().to_string())
         } else {
             return Err(AppError::Internal(
-                "Nessun motore di scansione o Python runtime rilevato per l'indicizzazione cache.".to_string(),
+                "Nessun motore di scansione o Python runtime rilevato per l'indicizzazione cache."
+                    .to_string(),
             ));
         };
 
@@ -930,9 +967,9 @@ impl ScryfallArtworkIndexService {
             .arg("--db")
             .arg(db_path);
 
-        let output = cmd.output().map_err(|e| {
-            AppError::Internal(format!("Failed to execute artwork indexer: {e}"))
-        })?;
+        let output = cmd
+            .output()
+            .map_err(|e| AppError::Internal(format!("Failed to execute artwork indexer: {e}")))?;
 
         if !output.status.success() {
             let stderr = String::from_utf8_lossy(&output.stderr);
@@ -989,9 +1026,7 @@ impl ScryfallArtworkIndexService {
             ));
         };
 
-        cmd.arg("--index-artworks")
-            .arg("--db")
-            .arg(db_path);
+        cmd.arg("--index-artworks").arg("--db").arg(db_path);
 
         if let Some(lim) = limit {
             cmd.arg("--limit").arg(lim.to_string());
@@ -1012,9 +1047,10 @@ impl ScryfallArtworkIndexService {
             AppError::Internal(format!("Failed to spawn artwork indexer worker: {e}"))
         })?;
 
-        let stdout = child.stdout.take().ok_or_else(|| {
-            AppError::Internal("Failed to capture worker stdout".to_string())
-        })?;
+        let stdout = child
+            .stdout
+            .take()
+            .ok_or_else(|| AppError::Internal("Failed to capture worker stdout".to_string()))?;
 
         let mut final_result: Option<ArtworkIndexingResultDto> = None;
         let reader = BufReader::new(stdout);
@@ -1070,16 +1106,21 @@ impl ScryfallArtworkIndexService {
                             error_message: None,
                         });
                     } else {
-                        let err_msg = v["error"].as_str().unwrap_or("Unknown worker error").to_string();
-                        return Err(AppError::Internal(format!("Worker reported error: {err_msg}")));
+                        let err_msg = v["error"]
+                            .as_str()
+                            .unwrap_or("Unknown worker error")
+                            .to_string();
+                        return Err(AppError::Internal(format!(
+                            "Worker reported error: {err_msg}"
+                        )));
                     }
                 }
             }
         }
 
-        let exit_status = child.wait().map_err(|e| {
-            AppError::Internal(format!("Failed to wait for worker process: {e}"))
-        })?;
+        let exit_status = child
+            .wait()
+            .map_err(|e| AppError::Internal(format!("Failed to wait for worker process: {e}")))?;
 
         let exit_code = exit_status.code().unwrap_or(-1);
 
@@ -1153,7 +1194,7 @@ impl ScryfallArtworkIndexService {
         conn: &Connection,
         query: &str,
         limit: usize,
-    ) -> AppResult<Vec< crate::scryfall::models::ScryfallSearchResult >> {
+    ) -> AppResult<Vec<crate::scryfall::models::ScryfallSearchResult>> {
         let norm = query.trim().to_lowercase();
         let tokens: Vec<&str> = norm
             .split(|c: char| !c.is_alphanumeric())
@@ -1179,8 +1220,12 @@ impl ScryfallArtworkIndexService {
             let set_code: String = row.get(3)?;
             let collector_number: String = row.get(4)?;
             let art_uri: Option<String> = row.get(5)?;
-            let normal_uri = art_uri.as_deref().map(|u| u.replace("/art_crop/", "/normal/"));
-            let small_uri = art_uri.as_deref().map(|u| u.replace("/art_crop/", "/small/"));
+            let normal_uri = art_uri
+                .as_deref()
+                .map(|u| u.replace("/art_crop/", "/normal/"));
+            let small_uri = art_uri
+                .as_deref()
+                .map(|u| u.replace("/art_crop/", "/small/"));
             Ok(crate::scryfall::models::ScryfallSearchResult {
                 scryfall_id,
                 oracle_id,

@@ -19,12 +19,16 @@ pub fn create_optional_payment_decision(
             DecisionOption {
                 id: "pay".into(),
                 label: format!("Paga {}", cost_text),
-                description: Some("Paga il costo per prevenire l'effetto della magia o abilità.".into()),
+                description: Some(
+                    "Paga il costo per prevenire l'effetto della magia o abilità.".into(),
+                ),
             },
             DecisionOption {
                 id: "decline".into(),
                 label: "Non pagare".into(),
-                description: Some("Rifiuta il pagamento e lascia che l'abilità si risolva normalmente.".into()),
+                description: Some(
+                    "Rifiuta il pagamento e lascia che l'abilità si risolva normalmente.".into(),
+                ),
             },
         ],
         source_card,

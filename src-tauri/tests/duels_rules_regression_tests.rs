@@ -2,11 +2,10 @@ use std::collections::BTreeMap;
 use uuid::Uuid;
 
 use mtg_collection_manager_lib::duels::rules::{
-    evaluate_continuous_effects, evaluate_etb_replacements_with_land,
-    evaluate_state_based_actions, get_card_definition, CardKind,
-    CardLayerSnapshot, ContinuousEffect, ContinuousModifier, EffectDuration, KeywordAbility, Layer,
-    ManaCost, ReplacementEffect, ReplacementKind, SbaCardSnapshot,
-    TargetFilter,
+    evaluate_continuous_effects, evaluate_etb_replacements_with_land, evaluate_state_based_actions,
+    get_card_definition, CardKind, CardLayerSnapshot, ContinuousEffect, ContinuousModifier,
+    EffectDuration, KeywordAbility, Layer, ManaCost, ReplacementEffect, ReplacementKind,
+    SbaCardSnapshot, TargetFilter,
 };
 
 #[test]
@@ -309,7 +308,10 @@ fn replacement_effects_enters_battlefield_tapped_for_lands() {
         true,  // is_basic_land
         &replacements,
     );
-    assert!(mods_basic.tapped, "Basic land must enter tapped under replacement effect");
+    assert!(
+        mods_basic.tapped,
+        "Basic land must enter tapped under replacement effect"
+    );
 
     // 2. Non-basic land enters
     let mods_non_basic = evaluate_etb_replacements_with_land(
@@ -322,7 +324,10 @@ fn replacement_effects_enters_battlefield_tapped_for_lands() {
         false, // not basic
         &replacements,
     );
-    assert!(!mods_non_basic.tapped, "Non-basic land must not enter tapped");
+    assert!(
+        !mods_non_basic.tapped,
+        "Non-basic land must not enter tapped"
+    );
 }
 
 #[test]

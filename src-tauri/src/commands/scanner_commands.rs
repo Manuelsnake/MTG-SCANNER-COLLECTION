@@ -9,7 +9,9 @@ use crate::db::Database;
 use crate::error::{AppError, AppResult};
 use crate::recognition::{DetectedCardCropDto, RecognitionEngine, ScanSettingsDto};
 use crate::scanner::{FlatbedScannerManager, ScannerDeviceInfo};
-use crate::scryfall::{ArtworkBulkStatusDto, CardIdentificationService, ScryfallArtworkIndexService};
+use crate::scryfall::{
+    ArtworkBulkStatusDto, CardIdentificationService, ScryfallArtworkIndexService,
+};
 
 fn get_scanner_cache_dir(app: &AppHandle) -> AppResult<PathBuf> {
     let app_data_dir = app
@@ -139,8 +141,13 @@ pub async fn scanner_detect_card_live(
     let turbo = turbo.inner().clone();
     tokio::task::spawn_blocking(move || {
         let mut result = turbo.detect_live_geometry(&image_base64)?;
-        Ok(result["cards"].as_array_mut().map(std::mem::take).unwrap_or_default())
-    }).await.map_err(|error| AppError::Internal(format!("Live detector task failed: {error}")))?
+        Ok(result["cards"]
+            .as_array_mut()
+            .map(std::mem::take)
+            .unwrap_or_default())
+    })
+    .await
+    .map_err(|error| AppError::Internal(format!("Live detector task failed: {error}")))?
 }
 
 #[tauri::command]
@@ -273,10 +280,7 @@ pub async fn scanner_check_artwork_bulk_status(
 }
 
 #[tauri::command]
-pub async fn scanner_save_frame_data_url(
-    data_url: String,
-    app: AppHandle,
-) -> AppResult<String> {
+pub async fn scanner_save_frame_data_url(data_url: String, app: AppHandle) -> AppResult<String> {
     let scan_dir = get_scanner_cache_dir(&app)?;
     let filename = format!("saved_crop_{}.png", Uuid::new_v4());
     let file_path = scan_dir.join(&filename);
@@ -335,7 +339,9 @@ pub async fn open_external_url(url: String) -> AppResult<()> {
         };
         let code = res as usize;
         if code <= 32 {
-            return Err(AppError::Internal(format!("ShellExecuteW failed to open URL with code {code}")));
+            return Err(AppError::Internal(format!(
+                "ShellExecuteW failed to open URL with code {code}"
+            )));
         }
     }
 
@@ -407,20 +413,25 @@ pub async fn scanner_seed_artworks_from_cache(
     app: AppHandle,
     db: State<'_, Arc<Database>>,
 ) -> AppResult<i64> {
-    let app_dir = app.path().app_data_dir().unwrap_or_else(|_| PathBuf::from("."));
+    let app_dir = app
+        .path()
+        .app_data_dir()
+        .unwrap_or_else(|_| PathBuf::from("."));
     let image_cache_dir = app_dir.join("image_cache");
     let db_path = db.get_path().to_path_buf();
     let conn_arc = db.get_conn();
     let locked = conn_arc
         .lock()
         .map_err(|e| AppError::Internal(format!("Database lock error: {e}")))?;
-    ScryfallArtworkIndexService::seed_from_scryfall_cache(&locked, Some(&image_cache_dir), Some(&db_path))
+    ScryfallArtworkIndexService::seed_from_scryfall_cache(
+        &locked,
+        Some(&image_cache_dir),
+        Some(&db_path),
+    )
 }
 
 #[tauri::command]
-pub async fn scanner_seed_test_fixtures(
-    db: State<'_, Arc<Database>>,
-) -> AppResult<usize> {
+pub async fn scanner_seed_test_fixtures(db: State<'_, Arc<Database>>) -> AppResult<usize> {
     let conn_arc = db.get_conn();
     let mut locked = conn_arc
         .lock()
@@ -433,7 +444,10 @@ pub async fn scanner_index_cached_artworks(
     app: AppHandle,
     db: State<'_, Arc<Database>>,
 ) -> AppResult<usize> {
-    let app_dir = app.path().app_data_dir().unwrap_or_else(|_| PathBuf::from("."));
+    let app_dir = app
+        .path()
+        .app_data_dir()
+        .unwrap_or_else(|_| PathBuf::from("."));
     let image_cache_dir = app_dir.join("image_cache");
     let db_path = db.get_path().to_path_buf();
     tokio::task::spawn_blocking(move || {
@@ -454,14 +468,19 @@ pub async fn scanner_build_artwork_index(
     use tauri::Emitter;
 
     let db_path = db.get_path().to_path_buf();
-    let model_str = ai_manager.get_active_model_path().as_ref().and_then(|p| p.to_str()).map(|s| s.to_string());
+    let model_str = ai_manager
+        .get_active_model_path()
+        .as_ref()
+        .and_then(|p| p.to_str())
+        .map(|s| s.to_string());
     let dev = device.unwrap_or_else(|| "auto".to_string());
 
     let app_clone = app.clone();
     tokio::task::spawn_blocking(move || {
-        let on_progress = move |prog: crate::scryfall::artwork_index::ArtworkIndexingProgressDto| {
-            let _ = app_clone.emit("artwork-indexing-progress", &prog);
-        };
+        let on_progress =
+            move |prog: crate::scryfall::artwork_index::ArtworkIndexingProgressDto| {
+                let _ = app_clone.emit("artwork-indexing-progress", &prog);
+            };
         ScryfallArtworkIndexService::index_unindexed_artworks(
             &db_path,
             model_str.as_deref(),
@@ -493,7 +512,9 @@ pub async fn scanner_save_diagnostic_stage(
 ) -> AppResult<DiagnosticStageDto> {
     if stage.is_empty()
         || stage.len() > 64
-        || !stage.chars().all(|c| c.is_ascii_alphanumeric() || c == '_' || c == '-')
+        || !stage
+            .chars()
+            .all(|c| c.is_ascii_alphanumeric() || c == '_' || c == '-')
     {
         return Err(AppError::Validation(
             "Nome stage diagnostico non valido (solo caratteri alfanumerici, trattino e underscore)".into(),

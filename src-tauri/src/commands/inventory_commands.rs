@@ -15,23 +15,37 @@ pub struct InventoryPlacement {
 }
 
 #[tauri::command]
-pub fn inventory_placement(id: String, db: State<'_, Arc<Database>>) -> AppResult<InventoryPlacement> {
+pub fn inventory_placement(
+    id: String,
+    db: State<'_, Arc<Database>>,
+) -> AppResult<InventoryPlacement> {
     let connection = db.get_conn();
     let connection = connection.lock().unwrap();
-    let quantity: i64 = connection.query_row("SELECT quantity FROM inventory_items WHERE id = ?1", [&id], |row| row.get(0))?;
+    let quantity: i64 = connection.query_row(
+        "SELECT quantity FROM inventory_items WHERE id = ?1",
+        [&id],
+        |row| row.get(0),
+    )?;
     let mut statement = connection.prepare(
         "SELECT c.name FROM collections c JOIN collection_items ci ON ci.collection_id = c.id
          WHERE ci.inventory_item_id = ?1 ORDER BY c.name COLLATE NOCASE",
     )?;
-    let collections = statement.query_map([&id], |row| row.get(0))?.collect::<rusqlite::Result<_>>()?;
+    let collections = statement
+        .query_map([&id], |row| row.get(0))?
+        .collect::<rusqlite::Result<_>>()?;
     let mut statement = connection.prepare(
         "SELECT l.name, a.quantity FROM storage_allocations a JOIN locations l ON l.id = a.location_id
          WHERE a.inventory_item_id = ?1 ORDER BY l.name COLLATE NOCASE",
     )?;
-    let boxes: Vec<(String, i64)> = statement.query_map([&id], |row| Ok((row.get(0)?, row.get(1)?)))?
+    let boxes: Vec<(String, i64)> = statement
+        .query_map([&id], |row| Ok((row.get(0)?, row.get(1)?)))?
         .collect::<rusqlite::Result<_>>()?;
     let unassigned = quantity - boxes.iter().map(|(_, quantity)| quantity).sum::<i64>();
-    Ok(InventoryPlacement { collections, boxes, unassigned })
+    Ok(InventoryPlacement {
+        collections,
+        boxes,
+        unassigned,
+    })
 }
 
 #[tauri::command]

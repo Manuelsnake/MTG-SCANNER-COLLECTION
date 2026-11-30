@@ -627,8 +627,11 @@ pub fn build_deck_print_pdf_bytes(
                 grid.card_height_mm as i32
             );
             ops.extend_from_slice(
-                format!("q BT /F1 7.0 Tf 0.35 0.35 0.38 rg 1 0 0 1 {:.3} 10.0 Tm ", origin_x_pt)
-                    .as_bytes(),
+                format!(
+                    "q BT /F1 7.0 Tf 0.35 0.35 0.38 rg 1 0 0 1 {:.3} 10.0 Tm ",
+                    origin_x_pt
+                )
+                .as_bytes(),
             );
             ops.extend_from_slice(&to_pdf_winansi_literal(&header));
             ops.extend_from_slice(b" Tj ET Q\n");
@@ -656,7 +659,12 @@ pub fn build_deck_print_pdf_bytes(
     };
 
     // Obj 1: Catalog
-    write_obj(&mut pdf, &mut offsets, 1, b"<< /Type /Catalog /Pages 2 0 R >>");
+    write_obj(
+        &mut pdf,
+        &mut offsets,
+        1,
+        b"<< /Type /Catalog /Pages 2 0 R >>",
+    );
 
     // Obj 2: Pages
     let kids_refs: String = (0..page_count)
@@ -788,17 +796,26 @@ fn sanitize_pdf_filename(raw: &str) -> String {
     }
 }
 
-pub fn atomic_write_pdf_file(target_dir: &Path, filename: &str, bytes: &[u8]) -> AppResult<PathBuf> {
+pub fn atomic_write_pdf_file(
+    target_dir: &Path,
+    filename: &str,
+    bytes: &[u8],
+) -> AppResult<PathBuf> {
     fs::create_dir_all(target_dir)
         .map_err(|e| AppError::Internal(format!("Impossibile creare cartella PDF: {e}")))?;
     let safe_name = sanitize_pdf_filename(filename);
     let final_path = target_dir.join(&safe_name);
-    let tmp_path = target_dir.join(format!(".{safe_name}.{}.tmp", Utc::now().timestamp_millis()));
+    let tmp_path = target_dir.join(format!(
+        ".{safe_name}.{}.tmp",
+        Utc::now().timestamp_millis()
+    ));
     fs::write(&tmp_path, bytes)
         .map_err(|e| AppError::Internal(format!("Scrittura PDF temporaneo fallita: {e}")))?;
     if let Err(e) = fs::rename(&tmp_path, &final_path) {
         let _ = fs::remove_file(&tmp_path);
-        return Err(AppError::Internal(format!("Finalizzazione file PDF fallita: {e}")));
+        return Err(AppError::Internal(format!(
+            "Finalizzazione file PDF fallita: {e}"
+        )));
     }
     Ok(final_path)
 }

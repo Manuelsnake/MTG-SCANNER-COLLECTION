@@ -527,11 +527,18 @@ impl Database {
         Ok(())
     }
 
-    pub fn import_scryfall_cards(&self, receipt: &str, cards: Vec<AddScryfallCardInput>) -> AppResult<usize> {
+    pub fn import_scryfall_cards(
+        &self,
+        receipt: &str,
+        cards: Vec<AddScryfallCardInput>,
+    ) -> AppResult<usize> {
         let receipt = Uuid::parse_str(receipt)
-            .map_err(|_| AppError::Validation("ID importazione non valido".into()))?.to_string();
+            .map_err(|_| AppError::Validation("ID importazione non valido".into()))?
+            .to_string();
         if cards.is_empty() || cards.len() > 20_000 {
-            return Err(AppError::Validation("L'importazione deve contenere da 1 a 20.000 righe".into()));
+            return Err(AppError::Validation(
+                "L'importazione deve contenere da 1 a 20.000 righe".into(),
+            ));
         }
         let mut conn = self.conn.lock().unwrap();
         let tx = conn.transaction()?;
@@ -540,7 +547,11 @@ impl Database {
             params![receipt, cards.len()],
         )?;
         if inserted == 0 {
-            let count = tx.query_row("SELECT row_count FROM csv_imports WHERE id = ?1", [receipt], |row| row.get(0))?;
+            let count = tx.query_row(
+                "SELECT row_count FROM csv_imports WHERE id = ?1",
+                [receipt],
+                |row| row.get(0),
+            )?;
             return Ok(count);
         }
         let count = cards.len();
@@ -571,7 +582,8 @@ impl Database {
         }
         Ok(conn.query_row(
             "SELECT EXISTS(SELECT 1 FROM webcam_turbo_receipts WHERE capture_id = ?1)",
-            [id], |row| row.get(0),
+            [id],
+            |row| row.get(0),
         )?)
     }
 
@@ -601,7 +613,8 @@ impl Database {
                 "INSERT INTO webcam_turbo_receipts(capture_id, saved_at) VALUES (?1, ?2)
                  ON CONFLICT(capture_id) DO NOTHING",
                 params![id, Utc::now().to_rfc3339()],
-            )? == 0 {
+            )? == 0
+            {
                 return Ok(None);
             }
         }
@@ -619,8 +632,14 @@ impl Database {
         let set_code = input.set_code.trim().to_uppercase();
         let collector_number = input.collector_number.trim();
         let set_name = input.set_name.trim();
-        if card_name.is_empty() || set_code.is_empty() || collector_number.is_empty() || input.quantity <= 0 {
-            return Err(AppError::Validation("Card name, set code, collector number and positive quantity are required".into()));
+        if card_name.is_empty()
+            || set_code.is_empty()
+            || collector_number.is_empty()
+            || input.quantity <= 0
+        {
+            return Err(AppError::Validation(
+                "Card name, set code, collector number and positive quantity are required".into(),
+            ));
         }
         let now = Utc::now().to_rfc3339();
 
@@ -662,10 +681,33 @@ impl Database {
         });
 
         #[allow(clippy::type_complexity)]
-        let (cache_cmc, cache_power, cache_toughness, cache_loyalty, cache_colors, cache_identity, cache_oracle, cache_artist, cache_eur, cache_usd, cache_edhrec): (
-            Option<f64>, Option<String>, Option<String>, Option<String>, Option<String>, Option<String>, Option<String>, Option<String>, Option<i64>, Option<i64>, Option<i64>
-        ) = tx.query_row(
-            r#"
+        let (
+            cache_cmc,
+            cache_power,
+            cache_toughness,
+            cache_loyalty,
+            cache_colors,
+            cache_identity,
+            cache_oracle,
+            cache_artist,
+            cache_eur,
+            cache_usd,
+            cache_edhrec,
+        ): (
+            Option<f64>,
+            Option<String>,
+            Option<String>,
+            Option<String>,
+            Option<String>,
+            Option<String>,
+            Option<String>,
+            Option<String>,
+            Option<i64>,
+            Option<i64>,
+            Option<i64>,
+        ) = tx
+            .query_row(
+                r#"
             SELECT json_extract(raw_json, '$.cmc'),
                    json_extract(raw_json, '$.power'),
                    json_extract(raw_json, '$.toughness'),
@@ -679,12 +721,26 @@ impl Database {
                    json_extract(raw_json, '$.edhrec_rank')
             FROM scryfall_cache WHERE scryfall_id = ?1
             "#,
-            params![input.scryfall_id],
-            |row| Ok((
-                row.get(0)?, row.get(1)?, row.get(2)?, row.get(3)?, row.get(4)?,
-                row.get(5)?, row.get(6)?, row.get(7)?, row.get(8)?, row.get(9)?, row.get(10)?
-            ))
-        ).unwrap_or((None, None, None, None, None, None, None, None, None, None, None));
+                params![input.scryfall_id],
+                |row| {
+                    Ok((
+                        row.get(0)?,
+                        row.get(1)?,
+                        row.get(2)?,
+                        row.get(3)?,
+                        row.get(4)?,
+                        row.get(5)?,
+                        row.get(6)?,
+                        row.get(7)?,
+                        row.get(8)?,
+                        row.get(9)?,
+                        row.get(10)?,
+                    ))
+                },
+            )
+            .unwrap_or((
+                None, None, None, None, None, None, None, None, None, None, None,
+            ));
 
         let printing_id: String = {
             let existing: Option<String> = tx
@@ -803,10 +859,21 @@ impl Database {
                 "UPDATE inventory_items
                  SET printing_id = ?1, language = ?2, printed_name = ?3, updated_at = ?4
                  WHERE id = ?5 AND printing_id = ?6 AND quantity = ?7 AND finish = ?8",
-                params![printing_id, lang, input.printed_name, now, id, expected_printing_id, input.quantity, finish],
+                params![
+                    printing_id,
+                    lang,
+                    input.printed_name,
+                    now,
+                    id,
+                    expected_printing_id,
+                    input.quantity,
+                    finish
+                ],
             )?;
             if updated == 0 {
-                return Err(AppError::Conflict("La voce di inventario è cambiata. Aggiorna la scheda e riprova.".into()));
+                return Err(AppError::Conflict(
+                    "La voce di inventario è cambiata. Aggiorna la scheda e riprova.".into(),
+                ));
             }
             return Ok(None);
         }
@@ -883,13 +950,22 @@ impl Database {
         }
 
         if let Some(ref location_id) = input.location_id {
-            move_copies_tx(tx, &MoveCopiesInput {
-                inventory_item_id: inventory_id.clone(), from_box_id: None,
-                to_box_id: Some(location_id.clone()), quantity: input.quantity,
-            })?;
+            move_copies_tx(
+                tx,
+                &MoveCopiesInput {
+                    inventory_item_id: inventory_id.clone(),
+                    from_box_id: None,
+                    to_box_id: Some(location_id.clone()),
+                    quantity: input.quantity,
+                },
+            )?;
         }
 
-        let stored_location: Option<String> = tx.query_row("SELECT location_id FROM inventory_items WHERE id = ?1", [&inventory_id], |row| row.get(0))?;
+        let stored_location: Option<String> = tx.query_row(
+            "SELECT location_id FROM inventory_items WHERE id = ?1",
+            [&inventory_id],
+            |row| row.get(0),
+        )?;
         let location_name: Option<String> = if let Some(ref loc_id) = stored_location {
             tx.query_row(
                 "SELECT name FROM locations WHERE id = ?1",
@@ -943,8 +1019,14 @@ impl Database {
             power: cache_power,
             toughness: cache_toughness,
             loyalty: cache_loyalty,
-            colors: cache_colors.as_deref().and_then(|s| serde_json::from_str(s).ok()).unwrap_or_default(),
-            color_identity: cache_identity.as_deref().and_then(|s| serde_json::from_str(s).ok()).unwrap_or_default(),
+            colors: cache_colors
+                .as_deref()
+                .and_then(|s| serde_json::from_str(s).ok())
+                .unwrap_or_default(),
+            color_identity: cache_identity
+                .as_deref()
+                .and_then(|s| serde_json::from_str(s).ok())
+                .unwrap_or_default(),
             oracle_text: cache_oracle,
             artist: cache_artist,
             edhrec_rank: cache_edhrec,
@@ -1036,9 +1118,15 @@ impl Database {
         let mut text_terms: Vec<String> = Vec::new();
         let mut types_to_match = filter.types.clone().unwrap_or_default();
         let mut colors_to_match = filter.colors.clone().unwrap_or_default();
-        let mut color_mode = filter.color_mode.clone().unwrap_or_else(|| "contains".to_string());
+        let mut color_mode = filter
+            .color_mode
+            .clone()
+            .unwrap_or_else(|| "contains".to_string());
         let mut identity_to_match = filter.identity.clone().unwrap_or_default();
-        let mut identity_mode = filter.identity_mode.clone().unwrap_or_else(|| "commander".to_string());
+        let mut identity_mode = filter
+            .identity_mode
+            .clone()
+            .unwrap_or_else(|| "commander".to_string());
         let mut rarities_to_match = filter.rarities.clone().unwrap_or_default();
         let mut set_code_filter = filter.set_code.clone();
         let mut cmc_op = filter.cmc_op.clone();
@@ -1072,35 +1160,75 @@ impl Database {
             let tokens = tokenize_scryfall_query(&raw_input);
             for token in tokens {
                 let lower = token.to_lowercase();
-                if let Some(val) = lower.strip_prefix("t:").or_else(|| lower.strip_prefix("type:")) {
+                if let Some(val) = lower
+                    .strip_prefix("t:")
+                    .or_else(|| lower.strip_prefix("type:"))
+                {
                     let clean = val.trim_matches('"').trim();
                     if !clean.is_empty() && !types_to_match.contains(&clean.to_string()) {
                         types_to_match.push(clean.to_string());
                     }
-                } else if let Some(val) = lower.strip_prefix("c:").or_else(|| lower.strip_prefix("color:")) {
+                } else if let Some(val) = lower
+                    .strip_prefix("c:")
+                    .or_else(|| lower.strip_prefix("color:"))
+                {
                     let clean = val.trim_matches('"').trim();
-                    parse_color_token_into(clean, "contains", &mut colors_to_match, &mut color_mode);
+                    parse_color_token_into(
+                        clean,
+                        "contains",
+                        &mut colors_to_match,
+                        &mut color_mode,
+                    );
                 } else if let Some(val) = lower.strip_prefix("c=") {
                     let clean = val.trim_matches('"').trim();
                     parse_color_token_into(clean, "exact", &mut colors_to_match, &mut color_mode);
                 } else if let Some(val) = lower.strip_prefix("c>=") {
                     let clean = val.trim_matches('"').trim();
-                    parse_color_token_into(clean, "contains", &mut colors_to_match, &mut color_mode);
-                } else if let Some(val) = lower.strip_prefix("id:").or_else(|| lower.strip_prefix("identity:")) {
+                    parse_color_token_into(
+                        clean,
+                        "contains",
+                        &mut colors_to_match,
+                        &mut color_mode,
+                    );
+                } else if let Some(val) = lower
+                    .strip_prefix("id:")
+                    .or_else(|| lower.strip_prefix("identity:"))
+                {
                     let clean = val.trim_matches('"').trim();
-                    parse_color_token_into(clean, "commander", &mut identity_to_match, &mut identity_mode);
+                    parse_color_token_into(
+                        clean,
+                        "commander",
+                        &mut identity_to_match,
+                        &mut identity_mode,
+                    );
                 } else if let Some(val) = lower.strip_prefix("id<=") {
                     let clean = val.trim_matches('"').trim();
-                    parse_color_token_into(clean, "commander", &mut identity_to_match, &mut identity_mode);
+                    parse_color_token_into(
+                        clean,
+                        "commander",
+                        &mut identity_to_match,
+                        &mut identity_mode,
+                    );
                 } else if let Some(val) = lower.strip_prefix("id=") {
                     let clean = val.trim_matches('"').trim();
-                    parse_color_token_into(clean, "exact", &mut identity_to_match, &mut identity_mode);
-                } else if let Some(val) = lower.strip_prefix("r:").or_else(|| lower.strip_prefix("rarity:")) {
+                    parse_color_token_into(
+                        clean,
+                        "exact",
+                        &mut identity_to_match,
+                        &mut identity_mode,
+                    );
+                } else if let Some(val) = lower
+                    .strip_prefix("r:")
+                    .or_else(|| lower.strip_prefix("rarity:"))
+                {
                     let clean = val.trim_matches('"').trim();
                     if !clean.is_empty() && !rarities_to_match.contains(&clean.to_string()) {
                         rarities_to_match.push(clean.to_string());
                     }
-                } else if let Some(val) = lower.strip_prefix("s:").or_else(|| lower.strip_prefix("set:")) {
+                } else if let Some(val) = lower
+                    .strip_prefix("s:")
+                    .or_else(|| lower.strip_prefix("set:"))
+                {
                     let clean = val.trim_matches('"').trim().to_uppercase();
                     if !clean.is_empty() {
                         set_code_filter = Some(clean);
@@ -1124,12 +1252,18 @@ impl Database {
                         qty_op = Some(op);
                         qty_val = Some(n);
                     }
-                } else if let Some(val) = lower.strip_prefix("o:").or_else(|| lower.strip_prefix("oracle:")) {
+                } else if let Some(val) = lower
+                    .strip_prefix("o:")
+                    .or_else(|| lower.strip_prefix("oracle:"))
+                {
                     let clean = val.trim_matches('"').trim();
                     if !clean.is_empty() {
                         oracle_filter = Some(clean.to_string());
                     }
-                } else if let Some(val) = lower.strip_prefix("a:").or_else(|| lower.strip_prefix("artist:")) {
+                } else if let Some(val) = lower
+                    .strip_prefix("a:")
+                    .or_else(|| lower.strip_prefix("artist:"))
+                {
                     let clean = val.trim_matches('"').trim();
                     if !clean.is_empty() {
                         artist_filter = Some(clean.to_string());
@@ -1197,7 +1331,10 @@ impl Database {
             match color_mode.as_str() {
                 "exact" => {
                     for color in &["W", "U", "B", "R", "G"] {
-                        if colors_to_match.iter().any(|c| c.eq_ignore_ascii_case(color)) {
+                        if colors_to_match
+                            .iter()
+                            .any(|c| c.eq_ignore_ascii_case(color))
+                        {
                             query.push_str(" AND COALESCE(p.colors, sc.colors, '[]') LIKE ?");
                             param_values.push(Box::new(format!("%\"{}\"%", color)));
                         } else {
@@ -1207,7 +1344,9 @@ impl Database {
                     }
                 }
                 "at_least_one" => {
-                    let or_clauses = vec!["COALESCE(p.colors, sc.colors, '[]') LIKE ?"; colors_to_match.len()].join(" OR ");
+                    let or_clauses =
+                        vec!["COALESCE(p.colors, sc.colors, '[]') LIKE ?"; colors_to_match.len()]
+                            .join(" OR ");
                     query.push_str(&format!(" AND ({})", or_clauses));
                     for c in &colors_to_match {
                         param_values.push(Box::new(format!("%\"{}\"%", c.to_uppercase())));
@@ -1237,7 +1376,10 @@ impl Database {
             match identity_mode.as_str() {
                 "exact" => {
                     for color in &["W", "U", "B", "R", "G"] {
-                        if identity_to_match.iter().any(|c| c.eq_ignore_ascii_case(color)) {
+                        if identity_to_match
+                            .iter()
+                            .any(|c| c.eq_ignore_ascii_case(color))
+                        {
                             query.push_str(" AND COALESCE(p.color_identity, json_extract(sc.raw_json, '$.color_identity'), '[]') LIKE ?");
                             param_values.push(Box::new(format!("%\"{}\"%", color)));
                         } else {
@@ -1256,7 +1398,10 @@ impl Database {
                 _ => {
                     // "commander" subset: card cannot contain any color not in commander's identity
                     for color in &["W", "U", "B", "R", "G"] {
-                        if !identity_to_match.iter().any(|c| c.eq_ignore_ascii_case(color)) {
+                        if !identity_to_match
+                            .iter()
+                            .any(|c| c.eq_ignore_ascii_case(color))
+                        {
                             query.push_str(" AND COALESCE(p.color_identity, json_extract(sc.raw_json, '$.color_identity'), '[]') NOT LIKE ?");
                             param_values.push(Box::new(format!("%\"{}\"%", color)));
                         }
@@ -1268,7 +1413,9 @@ impl Database {
         // Apply rarity filter
         if !rarities_to_match.is_empty() {
             let placeholders = vec!["?"; rarities_to_match.len()].join(",");
-            query.push_str(&format!(" AND LOWER(COALESCE(p.rarity, sc.rarity, '')) IN ({placeholders})"));
+            query.push_str(&format!(
+                " AND LOWER(COALESCE(p.rarity, sc.rarity, '')) IN ({placeholders})"
+            ));
             for r in rarities_to_match {
                 param_values.push(Box::new(r.trim().to_lowercase()));
             }
@@ -1288,7 +1435,9 @@ impl Database {
                 ">=" | "<=" | ">" | "<" | "=" | "!=" => op.as_str(),
                 _ => "=",
             };
-            query.push_str(&format!(" AND COALESCE(p.cmc, json_extract(sc.raw_json, '$.cmc')) {valid_op} ?"));
+            query.push_str(&format!(
+                " AND COALESCE(p.cmc, json_extract(sc.raw_json, '$.cmc')) {valid_op} ?"
+            ));
             param_values.push(Box::new(val));
         }
 
@@ -1413,7 +1562,11 @@ impl Database {
         }
 
         // Construct ORDER BY clause
-        let is_desc = filter.sort_direction.as_deref().map(|d| d.eq_ignore_ascii_case("desc")).unwrap_or(false);
+        let is_desc = filter
+            .sort_direction
+            .as_deref()
+            .map(|d| d.eq_ignore_ascii_case("desc"))
+            .unwrap_or(false);
         let sort_field = filter.sort_field.as_deref().unwrap_or("name");
 
         let order_by = match sort_field {
@@ -2044,7 +2197,8 @@ impl Database {
         let (mime, ext, bytes) = Self::decode_and_validate_container_image(image_data_url)?;
         let dir = self.container_images_dir().ok_or_else(|| {
             AppError::Internal(
-                "Archivio immagini contenitori non disponibile per database in memoria.".to_string(),
+                "Archivio immagini contenitori non disponibile per database in memoria."
+                    .to_string(),
             )
         })?;
         fs::create_dir_all(&dir).map_err(|e| {
@@ -2352,10 +2506,12 @@ impl Database {
         let mut conn = self.conn.lock().unwrap();
         let tx = conn.transaction()?;
 
-        let custom_quantities: Option<HashMap<String, i64>> = input
-            .item_quantities
-            .as_ref()
-            .map(|list| list.iter().map(|item| (item.inventory_item_id.clone(), item.quantity)).collect());
+        let custom_quantities: Option<HashMap<String, i64>> =
+            input.item_quantities.as_ref().map(|list| {
+                list.iter()
+                    .map(|item| (item.inventory_item_id.clone(), item.quantity))
+                    .collect()
+            });
 
         let mut count = 0u32;
         for inv_id in &input.inventory_item_ids {
@@ -2408,7 +2564,7 @@ impl Database {
         Ok(count)
     }
 
-// ==========================================
+    // ==========================================
     // Wishlist & Set Ownership Operations
     // ==========================================
 
@@ -2494,8 +2650,16 @@ impl Database {
 
     pub fn list_wishlists(&self) -> AppResult<Vec<WishlistList>> {
         let conn = self.conn.lock().unwrap();
-        let mut stmt = conn.prepare("SELECT id, name FROM wishlists ORDER BY (id = 'default') DESC, name COLLATE NOCASE")?;
-        let lists = stmt.query_map([], |row| Ok(WishlistList { id: row.get(0)?, name: row.get(1)? }))?
+        let mut stmt = conn.prepare(
+            "SELECT id, name FROM wishlists ORDER BY (id = 'default') DESC, name COLLATE NOCASE",
+        )?;
+        let lists = stmt
+            .query_map([], |row| {
+                Ok(WishlistList {
+                    id: row.get(0)?,
+                    name: row.get(1)?,
+                })
+            })?
             .collect::<rusqlite::Result<_>>()?;
         Ok(lists)
     }
@@ -2503,32 +2667,49 @@ impl Database {
     pub fn save_wishlist(&self, id: Option<&str>, name: &str) -> AppResult<WishlistList> {
         let name = name.trim();
         if name.is_empty() || name.chars().count() > 80 {
-            return Err(AppError::Validation("Il nome deve contenere da 1 a 80 caratteri.".into()));
+            return Err(AppError::Validation(
+                "Il nome deve contenere da 1 a 80 caratteri.".into(),
+            ));
         }
         let conn = self.conn.lock().unwrap();
         let duplicate: bool = conn.query_row(
             "SELECT EXISTS(SELECT 1 FROM wishlists WHERE name = ?1 AND id <> ?2)",
-            params![name, id.unwrap_or("")], |row| row.get(0),
+            params![name, id.unwrap_or("")],
+            |row| row.get(0),
         )?;
         if duplicate {
-            return Err(AppError::Conflict("Esiste già una wishlist con questo nome.".into()));
+            return Err(AppError::Conflict(
+                "Esiste già una wishlist con questo nome.".into(),
+            ));
         }
         let id = if let Some(id) = id {
-            if conn.execute("UPDATE wishlists SET name = ?1 WHERE id = ?2", params![name, id])? == 0 {
+            if conn.execute(
+                "UPDATE wishlists SET name = ?1 WHERE id = ?2",
+                params![name, id],
+            )? == 0
+            {
                 return Err(AppError::NotFound("Wishlist non trovata.".into()));
             }
             id.to_owned()
         } else {
             let id = Uuid::new_v4().to_string();
-            conn.execute("INSERT INTO wishlists (id, name) VALUES (?1, ?2)", params![id, name])?;
+            conn.execute(
+                "INSERT INTO wishlists (id, name) VALUES (?1, ?2)",
+                params![id, name],
+            )?;
             id
         };
-        Ok(WishlistList { id, name: name.to_owned() })
+        Ok(WishlistList {
+            id,
+            name: name.to_owned(),
+        })
     }
 
     pub fn delete_wishlist(&self, id: &str) -> AppResult<()> {
         if id == "default" {
-            return Err(AppError::Conflict("La wishlist di base può essere rinominata.".into()));
+            return Err(AppError::Conflict(
+                "La wishlist di base può essere rinominata.".into(),
+            ));
         }
         let conn = self.conn.lock().unwrap();
         if conn.execute("DELETE FROM wishlists WHERE id = ?1", [id])? == 0 {
@@ -2591,7 +2772,11 @@ impl Database {
         self.add_to_wishlist_list(input, None)
     }
 
-    pub fn add_to_wishlist_list(&self, input: AddWishlistInput, list_id: Option<&str>) -> AppResult<WishlistItem> {
+    pub fn add_to_wishlist_list(
+        &self,
+        input: AddWishlistInput,
+        list_id: Option<&str>,
+    ) -> AppResult<WishlistItem> {
         let scryfall_id = input.scryfall_id.trim();
         if scryfall_id.is_empty() {
             return Err(AppError::Validation(
@@ -2610,9 +2795,24 @@ impl Database {
             [list_id], |row| row.get(0),
         ).optional()?.ok_or_else(|| AppError::NotFound("Wishlist non trovata.".into()))?;
         let now = Utc::now().to_rfc3339();
-        let lang = input.preferred_language.as_deref().unwrap_or("en").trim().to_lowercase();
-        let finish = input.preferred_finish.as_deref().unwrap_or("nonfoil").trim().to_lowercase();
-        let condition = input.condition_target.as_deref().unwrap_or("NM").trim().to_uppercase();
+        let lang = input
+            .preferred_language
+            .as_deref()
+            .unwrap_or("en")
+            .trim()
+            .to_lowercase();
+        let finish = input
+            .preferred_finish
+            .as_deref()
+            .unwrap_or("nonfoil")
+            .trim()
+            .to_lowercase();
+        let condition = input
+            .condition_target
+            .as_deref()
+            .unwrap_or("NM")
+            .trim()
+            .to_uppercase();
 
         // Check if this exact printing is already on the wishlist
         let existing: Option<(String, i64, Option<String>)> = conn
@@ -2623,15 +2823,20 @@ impl Database {
                    AND (?4 IS NULL OR preferred_finish = ?4)
                    AND (?5 IS NULL OR condition_target = ?5)
                  ORDER BY created_at, id LIMIT 1",
-                params![list_id, scryfall_id, input.preferred_language.as_ref().map(|_| &lang),
+                params![
+                    list_id,
+                    scryfall_id,
+                    input.preferred_language.as_ref().map(|_| &lang),
                     input.preferred_finish.as_ref().map(|_| &finish),
-                    input.condition_target.as_ref().map(|_| &condition)],
+                    input.condition_target.as_ref().map(|_| &condition)
+                ],
                 |row| Ok((row.get(0)?, row.get(1)?, row.get(2)?)),
             )
             .optional()?;
 
         if let Some((existing_id, current_qty, existing_notes)) = existing {
-            let new_qty = current_qty.checked_add(input.desired_quantity)
+            let new_qty = current_qty
+                .checked_add(input.desired_quantity)
                 .ok_or_else(|| AppError::Validation("Quantità troppo alta.".into()))?;
             let merged_notes = input.notes.or(existing_notes);
             conn.execute(
@@ -2779,7 +2984,9 @@ impl Database {
 
     pub fn edit_wishlist_item(&self, id: &str, input: UpdateWishlistInput) -> AppResult<()> {
         if input.desired_quantity <= 0 {
-            return Err(AppError::Validation("La quantità deve essere positiva.".into()));
+            return Err(AppError::Validation(
+                "La quantità deve essere positiva.".into(),
+            ));
         }
         let conn = self.conn.lock().unwrap();
         let rows = conn.execute(
@@ -2788,10 +2995,21 @@ impl Database {
                 preferred_finish = COALESCE(LOWER(?3), preferred_finish),
                 condition_target = COALESCE(UPPER(?4), condition_target),
                 notes = ?5, updated_at = ?6 WHERE id = ?7",
-            params![input.desired_quantity, input.preferred_language, input.preferred_finish,
-                input.condition_target, input.notes, Utc::now().to_rfc3339(), id],
+            params![
+                input.desired_quantity,
+                input.preferred_language,
+                input.preferred_finish,
+                input.condition_target,
+                input.notes,
+                Utc::now().to_rfc3339(),
+                id
+            ],
         )?;
-        if rows == 0 { return Err(AppError::NotFound("Carta non trovata nella wishlist.".into())); }
+        if rows == 0 {
+            return Err(AppError::NotFound(
+                "Carta non trovata nella wishlist.".into(),
+            ));
+        }
         Ok(())
     }
 
@@ -2830,11 +3048,11 @@ impl Database {
             tx.commit()?;
             return Ok(added_item);
         }
-        Err(AppError::NotFound("Carta non trovata nella wishlist.".into()))
+        Err(AppError::NotFound(
+            "Carta non trovata nella wishlist.".into(),
+        ))
     }
 }
-
-
 
 fn map_inventory_item_row(row: &rusqlite::Row) -> rusqlite::Result<InventoryItemDetail> {
     let col_ids_str: Option<String> = row.get(28)?;
@@ -3077,7 +3295,6 @@ fn parse_op_num(token: &str, prefixes: &[&str]) -> Option<(String, String)> {
     None
 }
 
-
 fn move_copies_tx(tx: &rusqlite::Transaction, input: &MoveCopiesInput) -> AppResult<()> {
     if input.quantity <= 0 {
         return Err(AppError::Validation(
@@ -3218,27 +3435,40 @@ fn move_copies_tx(tx: &rusqlite::Transaction, input: &MoveCopiesInput) -> AppRes
 
     let single_location: Option<String> = if final_allocated == total_owned_qty {
         tx.query_row("SELECT CASE WHEN COUNT(*) = 1 THEN MIN(location_id) END FROM storage_allocations WHERE inventory_item_id = ?1", [&input.inventory_item_id], |row| row.get(0))?
-    } else { None };
-    tx.execute("UPDATE inventory_items SET location_id = ?2, updated_at = ?3 WHERE id = ?1", params![input.inventory_item_id, single_location, now])?;
+    } else {
+        None
+    };
+    tx.execute(
+        "UPDATE inventory_items SET location_id = ?2, updated_at = ?3 WHERE id = ?1",
+        params![input.inventory_item_id, single_location, now],
+    )?;
 
     Ok(())
 }
-
 
 // ============================================================================
 // Card Availability, Loans & Assignments (Phase 1)
 // ============================================================================
 
 impl Database {
-    pub fn get_card_availability(&self, inventory_item_id: &str) -> AppResult<CardAvailabilityDetail> {
+    pub fn get_card_availability(
+        &self,
+        inventory_item_id: &str,
+    ) -> AppResult<CardAvailabilityDetail> {
         let conn = self.conn.lock().unwrap();
         Self::fetch_availability_detail(&conn, inventory_item_id)
     }
 
-    pub fn get_availability_by_printing(&self, printing_id: &str) -> AppResult<Vec<CardAvailabilityDetail>> {
+    pub fn get_availability_by_printing(
+        &self,
+        printing_id: &str,
+    ) -> AppResult<Vec<CardAvailabilityDetail>> {
         let conn = self.conn.lock().unwrap();
-        let mut stmt = conn.prepare("SELECT id FROM inventory_items WHERE printing_id = ?1 ORDER BY created_at ASC")?;
-        let item_ids: Vec<String> = stmt.query_map([printing_id], |row| row.get(0))?
+        let mut stmt = conn.prepare(
+            "SELECT id FROM inventory_items WHERE printing_id = ?1 ORDER BY created_at ASC",
+        )?;
+        let item_ids: Vec<String> = stmt
+            .query_map([printing_id], |row| row.get(0))?
             .filter_map(Result::ok)
             .collect();
         let mut details = Vec::new();
@@ -3250,15 +3480,19 @@ impl Database {
         Ok(details)
     }
 
-    pub fn get_availability_by_scryfall_id(&self, scryfall_id: &str) -> AppResult<Vec<CardAvailabilityDetail>> {
+    pub fn get_availability_by_scryfall_id(
+        &self,
+        scryfall_id: &str,
+    ) -> AppResult<Vec<CardAvailabilityDetail>> {
         let conn = self.conn.lock().unwrap();
         let mut stmt = conn.prepare(
             "SELECT DISTINCT ii.id FROM inventory_items ii
              JOIN printings p ON ii.printing_id = p.id
              WHERE p.scryfall_id = ?1
-             ORDER BY ii.created_at ASC"
+             ORDER BY ii.created_at ASC",
         )?;
-        let item_ids: Vec<String> = stmt.query_map([scryfall_id], |row| row.get(0))?
+        let item_ids: Vec<String> = stmt
+            .query_map([scryfall_id], |row| row.get(0))?
             .filter_map(Result::ok)
             .collect();
         let mut details = Vec::new();
@@ -3270,11 +3504,37 @@ impl Database {
         Ok(details)
     }
 
-    fn fetch_availability_detail(conn: &rusqlite::Connection, inventory_item_id: &str) -> AppResult<CardAvailabilityDetail> {
-        let (printing_id, scryfall_id, card_name, printed_name, set_code, collector_number, language, finish, condition, location_name, total_quantity): (
-            String, Option<String>, String, Option<String>, String, String, String, String, String, Option<String>, i64
-        ) = conn.query_row(
-            r#"
+    fn fetch_availability_detail(
+        conn: &rusqlite::Connection,
+        inventory_item_id: &str,
+    ) -> AppResult<CardAvailabilityDetail> {
+        let (
+            printing_id,
+            scryfall_id,
+            card_name,
+            printed_name,
+            set_code,
+            collector_number,
+            language,
+            finish,
+            condition,
+            location_name,
+            total_quantity,
+        ): (
+            String,
+            Option<String>,
+            String,
+            Option<String>,
+            String,
+            String,
+            String,
+            String,
+            String,
+            Option<String>,
+            i64,
+        ) = conn
+            .query_row(
+                r#"
             SELECT 
                 ii.printing_id,
                 p.scryfall_id,
@@ -3293,23 +3553,24 @@ impl Database {
             LEFT JOIN locations l ON ii.location_id = l.id
             WHERE ii.id = ?1
             "#,
-            [inventory_item_id],
-            |row| {
-                Ok((
-                    row.get(0)?,
-                    row.get(1)?,
-                    row.get(2)?,
-                    row.get(3)?,
-                    row.get(4)?,
-                    row.get(5)?,
-                    row.get(6)?,
-                    row.get(7)?,
-                    row.get(8)?,
-                    row.get(9)?,
-                    row.get(10)?,
-                ))
-            },
-        ).map_err(|e| AppError::NotFound(format!("Inventory item not found: {e}")))?;
+                [inventory_item_id],
+                |row| {
+                    Ok((
+                        row.get(0)?,
+                        row.get(1)?,
+                        row.get(2)?,
+                        row.get(3)?,
+                        row.get(4)?,
+                        row.get(5)?,
+                        row.get(6)?,
+                        row.get(7)?,
+                        row.get(8)?,
+                        row.get(9)?,
+                        row.get(10)?,
+                    ))
+                },
+            )
+            .map_err(|e| AppError::NotFound(format!("Inventory item not found: {e}")))?;
 
         let mut stmt = conn.prepare(
             r#"
@@ -3319,21 +3580,24 @@ impl Database {
             ORDER BY assigned_at DESC
             "#
         )?;
-        let active_assignments: Vec<CardAssignment> = stmt.query_map([inventory_item_id], |row| {
-            Ok(CardAssignment {
-                id: row.get(0)?,
-                inventory_item_id: row.get(1)?,
-                quantity: row.get(2)?,
-                active_quantity: row.get(3)?,
-                assignment_type: row.get(4)?,
-                recipient: row.get(5)?,
-                destination: row.get(6)?,
-                notes: row.get(7)?,
-                status: row.get(8)?,
-                assigned_at: row.get(9)?,
-                updated_at: row.get(10)?,
-            })
-        })?.filter_map(Result::ok).collect();
+        let active_assignments: Vec<CardAssignment> = stmt
+            .query_map([inventory_item_id], |row| {
+                Ok(CardAssignment {
+                    id: row.get(0)?,
+                    inventory_item_id: row.get(1)?,
+                    quantity: row.get(2)?,
+                    active_quantity: row.get(3)?,
+                    assignment_type: row.get(4)?,
+                    recipient: row.get(5)?,
+                    destination: row.get(6)?,
+                    notes: row.get(7)?,
+                    status: row.get(8)?,
+                    assigned_at: row.get(9)?,
+                    updated_at: row.get(10)?,
+                })
+            })?
+            .filter_map(Result::ok)
+            .collect();
 
         let assigned_quantity: i64 = active_assignments.iter().map(|a| a.active_quantity).sum();
         let available_quantity = (total_quantity - assigned_quantity).max(0);
@@ -3346,20 +3610,23 @@ impl Database {
             ORDER BY created_at DESC
             "#
         )?;
-        let history: Vec<CardAssignmentEvent> = stmt_events.query_map([inventory_item_id], |row| {
-            Ok(CardAssignmentEvent {
-                id: row.get(0)?,
-                assignment_id: row.get(1)?,
-                inventory_item_id: row.get(2)?,
-                event_type: row.get(3)?,
-                quantity: row.get(4)?,
-                recipient: row.get(5)?,
-                destination: row.get(6)?,
-                assignment_type: row.get(7)?,
-                notes: row.get(8)?,
-                created_at: row.get(9)?,
-            })
-        })?.filter_map(Result::ok).collect();
+        let history: Vec<CardAssignmentEvent> = stmt_events
+            .query_map([inventory_item_id], |row| {
+                Ok(CardAssignmentEvent {
+                    id: row.get(0)?,
+                    assignment_id: row.get(1)?,
+                    inventory_item_id: row.get(2)?,
+                    event_type: row.get(3)?,
+                    quantity: row.get(4)?,
+                    recipient: row.get(5)?,
+                    destination: row.get(6)?,
+                    assignment_type: row.get(7)?,
+                    notes: row.get(8)?,
+                    created_at: row.get(9)?,
+                })
+            })?
+            .filter_map(Result::ok)
+            .collect();
 
         Ok(CardAvailabilityDetail {
             inventory_item_id: inventory_item_id.to_string(),
@@ -3381,13 +3648,20 @@ impl Database {
         })
     }
 
-    pub fn create_card_assignment(&self, input: CreateAssignmentInput) -> AppResult<CardAvailabilityDetail> {
+    pub fn create_card_assignment(
+        &self,
+        input: CreateAssignmentInput,
+    ) -> AppResult<CardAvailabilityDetail> {
         let recipient = input.recipient.trim();
         if recipient.is_empty() {
-            return Err(AppError::Validation("Recipient name cannot be empty".to_string()));
+            return Err(AppError::Validation(
+                "Recipient name cannot be empty".to_string(),
+            ));
         }
         if input.quantity <= 0 {
-            return Err(AppError::Validation("Quantity must be greater than zero".to_string()));
+            return Err(AppError::Validation(
+                "Quantity must be greater than zero".to_string(),
+            ));
         }
         let assignment_type = match input.assignment_type.as_str() {
             "personal" | "loan" | "deck" | "other" => input.assignment_type.clone(),
@@ -3397,11 +3671,13 @@ impl Database {
         let mut conn = self.conn.lock().unwrap();
         let tx = conn.transaction()?;
 
-        let total_owned: i64 = tx.query_row(
-            "SELECT quantity FROM inventory_items WHERE id = ?1",
-            [&input.inventory_item_id],
-            |row| row.get(0),
-        ).map_err(|e| AppError::NotFound(format!("Inventory item not found: {e}")))?;
+        let total_owned: i64 = tx
+            .query_row(
+                "SELECT quantity FROM inventory_items WHERE id = ?1",
+                [&input.inventory_item_id],
+                |row| row.get(0),
+            )
+            .map_err(|e| AppError::NotFound(format!("Inventory item not found: {e}")))?;
 
         let current_assigned: i64 = tx.query_row(
             "SELECT COALESCE(SUM(active_quantity), 0) FROM card_assignments WHERE inventory_item_id = ?1 AND status != 'returned'",
@@ -3464,9 +3740,14 @@ impl Database {
         Self::fetch_availability_detail(&conn, &input.inventory_item_id)
     }
 
-    pub fn return_card_assignment(&self, input: ReturnAssignmentInput) -> AppResult<CardAvailabilityDetail> {
+    pub fn return_card_assignment(
+        &self,
+        input: ReturnAssignmentInput,
+    ) -> AppResult<CardAvailabilityDetail> {
         if input.quantity <= 0 {
-            return Err(AppError::Validation("Quantity to return must be greater than zero".to_string()));
+            return Err(AppError::Validation(
+                "Quantity to return must be greater than zero".to_string(),
+            ));
         }
 
         let mut conn = self.conn.lock().unwrap();
@@ -3486,8 +3767,16 @@ impl Database {
         }
 
         let new_active = active_quantity - input.quantity;
-        let new_status = if new_active == 0 { "returned" } else { "partially_returned" };
-        let event_type = if new_active == 0 { "returned" } else { "partial_return" };
+        let new_status = if new_active == 0 {
+            "returned"
+        } else {
+            "partially_returned"
+        };
+        let event_type = if new_active == 0 {
+            "returned"
+        } else {
+            "partial_return"
+        };
         let now = chrono::Utc::now().to_rfc3339();
         let eid = uuid::Uuid::new_v4().to_string();
 

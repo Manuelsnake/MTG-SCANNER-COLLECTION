@@ -8,7 +8,7 @@ use mtg_collection_manager_lib::labs::forge::{
     ForgeAvailabilityPolicy, ForgeBuildMode, ForgeCommanderSuggestRequest, ForgeEvaluateRequest,
     ForgeGenerateRequest, ForgeProposal, ForgeVariantKind,
 };
-use mtg_collection_manager_lib::labs::legality::{DeckCheckInputCard, list_forge_profiles};
+use mtg_collection_manager_lib::labs::legality::{list_forge_profiles, DeckCheckInputCard};
 use mtg_collection_manager_lib::labs::synergy::VerificationTier;
 use rusqlite::{params, Connection};
 use tempfile::NamedTempFile;
@@ -317,7 +317,10 @@ fn total_deck_cards(p: &ForgeProposal) -> u32 {
 }
 
 fn variant_card_set(p: &ForgeProposal) -> HashSet<String> {
-    p.cards.iter().map(|c| normalize_card_name(&c.name)).collect()
+    p.cards
+        .iter()
+        .map(|c| normalize_card_name(&c.name))
+        .collect()
 }
 
 #[test]
@@ -396,15 +399,18 @@ fn test_m3_01_small_inventory_returns_incomplete_draft_without_inventing_cards()
             target_deck_size: Some(100),
             offline_only: true,
             seed: Some(101),
-                    ..Default::default()
-},
+            ..Default::default()
+        },
         &cancel,
     )
     .unwrap();
 
     assert!(!res.proposals.is_empty());
     let first = &res.proposals[0];
-    assert!(!first.is_complete, "small pool must produce incomplete draft");
+    assert!(
+        !first.is_complete,
+        "small pool must produce incomplete draft"
+    );
     assert_eq!(total_deck_cards(first), 14);
     assert_eq!(first.missing_slots, 86);
     assert!(!first.incompleteness_reasons.is_empty());
@@ -434,8 +440,8 @@ fn test_m3_02_large_inventory_builds_3_differentiated_complete_variants() {
             target_deck_size: Some(100),
             offline_only: true,
             seed: Some(42),
-                    ..Default::default()
-},
+            ..Default::default()
+        },
         &cancel,
     )
     .unwrap();
@@ -445,9 +451,18 @@ fn test_m3_02_large_inventory_builds_3_differentiated_complete_variants() {
     assert_eq!(res.proposals[1].variant_kind, ForgeVariantKind::Balanced);
     assert_eq!(res.proposals[2].variant_kind, ForgeVariantKind::Original);
     for p in &res.proposals {
-        assert!(p.is_complete, "expected complete 100-card deck for {}", p.title);
+        assert!(
+            p.is_complete,
+            "expected complete 100-card deck for {}",
+            p.title
+        );
         assert_eq!(total_deck_cards(p), 100);
-        assert!((p.validation.is_commander_legal && p.validation.meets_house_profile), "variant {} should be legal: {:?}", p.title, p.validation.official_errors);
+        assert!(
+            (p.validation.is_commander_legal && p.validation.meets_house_profile),
+            "variant {} should be legal: {:?}",
+            p.title,
+            p.validation.official_errors
+        );
     }
 
     let s0 = variant_card_set(&res.proposals[0]);
@@ -455,8 +470,14 @@ fn test_m3_02_large_inventory_builds_3_differentiated_complete_variants() {
     let s2 = variant_card_set(&res.proposals[2]);
     let diff01 = s0.symmetric_difference(&s1).count();
     let diff02 = s0.symmetric_difference(&s2).count();
-    assert!(diff01 >= 6, "Synergic and Balanced should differ substantially, got diff={diff01}");
-    assert!(diff02 >= 6, "Synergic and Original should differ substantially, got diff={diff02}");
+    assert!(
+        diff01 >= 6,
+        "Synergic and Balanced should differ substantially, got diff={diff01}"
+    );
+    assert!(
+        diff02 >= 6,
+        "Synergic and Original should differ substantially, got diff={diff02}"
+    );
 }
 
 #[test]
@@ -503,8 +524,8 @@ fn test_m3_03_multiple_printings_of_same_card_never_violate_singleton_or_double_
             target_deck_size: Some(100),
             offline_only: true,
             seed: Some(7),
-                    ..Default::default()
-},
+            ..Default::default()
+        },
         &cancel,
     )
     .unwrap();
@@ -516,7 +537,10 @@ fn test_m3_03_multiple_printings_of_same_card_never_violate_singleton_or_double_
             .filter(|c| c.name.eq_ignore_ascii_case("Sol Ring"))
             .collect();
         let sol_qty: u32 = sol_entries.iter().map(|c| c.quantity).sum();
-        assert!(sol_entries.len() <= 1 && sol_qty <= 1, "Sol Ring singleton violated: {sol_qty}");
+        assert!(
+            sol_entries.len() <= 1 && sol_qty <= 1,
+            "Sol Ring singleton violated: {sol_qty}"
+        );
     }
 }
 
@@ -625,8 +649,8 @@ fn test_m3_04_05_06_loaned_other_decks_and_physical_assignments_policies() {
             target_deck_size: Some(100),
             offline_only: true,
             seed: Some(9),
-                    ..Default::default()
-},
+            ..Default::default()
+        },
         &cancel,
     )
     .unwrap();
@@ -649,8 +673,8 @@ fn test_m3_04_05_06_loaned_other_decks_and_physical_assignments_policies() {
             target_deck_size: Some(100),
             offline_only: true,
             seed: Some(9),
-                    ..Default::default()
-},
+            ..Default::default()
+        },
         &cancel,
     )
     .unwrap();
@@ -688,8 +712,8 @@ fn test_m3_04_05_06_loaned_other_decks_and_physical_assignments_policies() {
             availability_policy: ForgeAvailabilityPolicy::OwnedIncludeLoaned,
             profile_id: Some("bracket-3".into()),
             preferred_strategy: None,
-                    ..Default::default()
-},
+            ..Default::default()
+        },
     )
     .unwrap();
     let cyc = eval_loaned
@@ -815,8 +839,8 @@ fn test_m3_07_08_10_11_monocolor_multicolor_color_identity_and_banned_exclusion(
             target_deck_size: Some(100),
             offline_only: true,
             seed: Some(55),
-                    ..Default::default()
-},
+            ..Default::default()
+        },
         &cancel,
     )
     .unwrap();
@@ -849,15 +873,33 @@ fn test_m3_07_08_10_11_monocolor_multicolor_color_identity_and_banned_exclusion(
             target_deck_size: Some(100),
             offline_only: true,
             seed: Some(55),
-                    ..Default::default()
-},
+            ..Default::default()
+        },
         &cancel,
     )
     .unwrap();
     let p_simic = &simic_res.proposals[0];
-    assert!(p_simic.stats.mana_sources_by_color.get("G").copied().unwrap_or(0) > 5);
-    assert!(p_simic.stats.mana_sources_by_color.get("U").copied().unwrap_or(0) > 5);
-    assert!(!p_simic.cards.iter().any(|c| c.name == "Mana Crypt" || c.name == "Black Lotus" || c.name == "Swords to Plowshares"));
+    assert!(
+        p_simic
+            .stats
+            .mana_sources_by_color
+            .get("G")
+            .copied()
+            .unwrap_or(0)
+            > 5
+    );
+    assert!(
+        p_simic
+            .stats
+            .mana_sources_by_color
+            .get("U")
+            .copied()
+            .unwrap_or(0)
+            > 5
+    );
+    assert!(!p_simic.cards.iter().any(|c| c.name == "Mana Crypt"
+        || c.name == "Black Lotus"
+        || c.name == "Swords to Plowshares"));
 
     // Smart suggester respects color filter & excludes banned commanders
     let sugg = suggest_forge_commanders(
@@ -870,11 +912,13 @@ fn test_m3_07_08_10_11_monocolor_multicolor_color_identity_and_banned_exclusion(
             color_filter: Some(vec!["G".into(), "U".into()]),
             preferred_strategy: None,
             limit: Some(5),
-                    ..Default::default()
-},
+            ..Default::default()
+        },
     )
     .unwrap();
-    assert!(sugg.iter().any(|s| s.name == "Kinnan, Bonder Prodigy" || s.name == "Tatyova, Benthic Druid"));
+    assert!(sugg
+        .iter()
+        .any(|s| s.name == "Kinnan, Bonder Prodigy" || s.name == "Tatyova, Benthic Druid"));
 }
 
 #[test]
@@ -937,8 +981,8 @@ fn test_m3_09_partner_and_background_commanders_pair_with_98_cards_and_reject_in
             target_deck_size: Some(100),
             offline_only: true,
             seed: Some(21),
-                    ..Default::default()
-},
+            ..Default::default()
+        },
         &cancel,
     )
     .unwrap();
@@ -947,7 +991,11 @@ fn test_m3_09_partner_and_background_commanders_pair_with_98_cards_and_reject_in
     assert!(p.is_complete);
     assert_eq!(total_deck_cards(p), 100);
     assert_eq!(p.cards.iter().filter(|c| c.is_commander).count(), 2);
-    assert!((p.validation.is_commander_legal && p.validation.meets_house_profile), "valid partner pair should be legal: {:?}", p.validation.official_errors);
+    assert!(
+        (p.validation.is_commander_legal && p.validation.meets_house_profile),
+        "valid partner pair should be legal: {:?}",
+        p.validation.official_errors
+    );
 
     // Invalid partner pairing MUST fail explicitly
     let err = generate_forge_proposals(
@@ -966,11 +1014,14 @@ fn test_m3_09_partner_and_background_commanders_pair_with_98_cards_and_reject_in
             target_deck_size: Some(100),
             offline_only: true,
             seed: Some(21),
-                    ..Default::default()
-},
+            ..Default::default()
+        },
         &cancel,
     );
-    assert!(err.is_err(), "pairing non-partner commanders must return an error");
+    assert!(
+        err.is_err(),
+        "pairing non-partner commanders must return an error"
+    );
 }
 
 #[test]
@@ -982,10 +1033,38 @@ fn test_m3_12_game_changers_limit_bracket_2_vs_bracket_3() {
     seed_rich_simic_collection(&conn, true, "GCTest");
 
     for (name, ci, cost, typ, text, cmc) in [
-        ("Rhystic Study", &["U"][..], "{2}{U}", "Enchantment", "Whenever an opponent casts a spell, you may draw a card unless that player pays {1}.", 3.0),
-        ("Cyclonic Rift", &["U"][..], "{1}{U}", "Instant", "Overload {6}{U}. Return nonland permanents you don't control.", 2.0),
-        ("Force of Will", &["U"][..], "{3}{U}{U}", "Instant", "Counter target spell.", 5.0),
-        ("Fierce Guardianship", &["U"][..], "{2}{U}", "Instant", "Counter target noncreature spell.", 3.0),
+        (
+            "Rhystic Study",
+            &["U"][..],
+            "{2}{U}",
+            "Enchantment",
+            "Whenever an opponent casts a spell, you may draw a card unless that player pays {1}.",
+            3.0,
+        ),
+        (
+            "Cyclonic Rift",
+            &["U"][..],
+            "{1}{U}",
+            "Instant",
+            "Overload {6}{U}. Return nonland permanents you don't control.",
+            2.0,
+        ),
+        (
+            "Force of Will",
+            &["U"][..],
+            "{3}{U}{U}",
+            "Instant",
+            "Counter target spell.",
+            5.0,
+        ),
+        (
+            "Fierce Guardianship",
+            &["U"][..],
+            "{2}{U}",
+            "Instant",
+            "Counter target noncreature spell.",
+            3.0,
+        ),
     ] {
         insert_seed_card(
             &conn,
@@ -1021,13 +1100,17 @@ fn test_m3_12_game_changers_limit_bracket_2_vs_bracket_3() {
             target_deck_size: Some(100),
             offline_only: true,
             seed: Some(88),
-                    ..Default::default()
-},
+            ..Default::default()
+        },
         &cancel,
     )
     .unwrap();
     for p in &b2.proposals {
-        assert_eq!(p.validation.game_changers.len(), 0, "Bracket 2 must contain 0 Game Changers");
+        assert_eq!(
+            p.validation.game_changers.len(),
+            0,
+            "Bracket 2 must contain 0 Game Changers"
+        );
         assert!((p.validation.is_commander_legal && p.validation.meets_house_profile));
     }
 
@@ -1045,8 +1128,8 @@ fn test_m3_12_game_changers_limit_bracket_2_vs_bracket_3() {
             target_deck_size: Some(100),
             offline_only: true,
             seed: Some(88),
-                    ..Default::default()
-},
+            ..Default::default()
+        },
         &cancel,
     )
     .unwrap();
@@ -1080,15 +1163,22 @@ fn test_m3_13_14_house_rule_b2_commons_uncommons_and_b3_static_notices() {
             target_deck_size: Some(100),
             offline_only: true,
             seed: Some(12),
-                    ..Default::default()
-},
+            ..Default::default()
+        },
         &cancel,
     )
     .unwrap();
 
     for p in &res.proposals {
-        assert!(p.is_complete, "should build full 100 CU deck from seeded pool");
-        assert!((p.validation.is_commander_legal && p.validation.meets_house_profile), "CU house deck must pass validation: {:?}", p.validation.house_rule_violations);
+        assert!(
+            p.is_complete,
+            "should build full 100 CU deck from seeded pool"
+        );
+        assert!(
+            (p.validation.is_commander_legal && p.validation.meets_house_profile),
+            "CU house deck must pass validation: {:?}",
+            p.validation.house_rule_violations
+        );
         for card in &p.cards {
             let rar = card.rarity.as_deref().unwrap_or("");
             assert!(
@@ -1126,8 +1216,8 @@ fn test_m3_13_14_house_rule_b2_commons_uncommons_and_b3_static_notices() {
         oracle_id: None,
         quantity: 1,
         commander: false,
-                    companion: false,
-                    sideboard: false,
+        companion: false,
+        sideboard: false,
     });
     let bad_eval = evaluate_forge_deck(
         &conn,
@@ -1140,11 +1230,14 @@ fn test_m3_13_14_house_rule_b2_commons_uncommons_and_b3_static_notices() {
             availability_policy: ForgeAvailabilityPolicy::PhysicallyFreeOnly,
             profile_id: Some("house-group-b2-cu".into()),
             preferred_strategy: None,
-                    ..Default::default()
-},
+            ..Default::default()
+        },
     )
     .unwrap();
-    assert!(!bad_eval.validation.meets_house_profile, "Command Tower must violate house-group-b2-cu nonbasic ban");
+    assert!(
+        !bad_eval.validation.meets_house_profile,
+        "Command Tower must violate house-group-b2-cu nonbasic ban"
+    );
 
     // Check Group B3 static notices cleanly separate verifiable checks from manual/Rule0 notices
     let b3_res = generate_forge_proposals(
@@ -1160,8 +1253,8 @@ fn test_m3_13_14_house_rule_b2_commons_uncommons_and_b3_static_notices() {
             target_deck_size: Some(100),
             offline_only: true,
             seed: Some(12),
-                    ..Default::default()
-},
+            ..Default::default()
+        },
         &cancel,
     )
     .unwrap();
@@ -1264,8 +1357,8 @@ fn test_m3_15_basic_lands_and_seven_dwarves_singleton_exception() {
             target_deck_size: Some(100),
             offline_only: true,
             seed: Some(33),
-                    ..Default::default()
-},
+            ..Default::default()
+        },
         &cancel,
     )
     .unwrap();
@@ -1277,8 +1370,14 @@ fn test_m3_15_basic_lands_and_seven_dwarves_singleton_exception() {
         .filter(|c| c.name == "Seven Dwarves")
         .map(|c| c.quantity)
         .sum();
-    assert!(dwarves_qty <= 7, "Seven Dwarves must cap at 7, got {dwarves_qty}");
-    assert!(p.validation.is_commander_legal, "deck with up to 7 Seven Dwarves & multiple Mountains must be legal");
+    assert!(
+        dwarves_qty <= 7,
+        "Seven Dwarves must cap at 7, got {dwarves_qty}"
+    );
+    assert!(
+        p.validation.is_commander_legal,
+        "deck with up to 7 Seven Dwarves & multiple Mountains must be legal"
+    );
 }
 
 #[test]
@@ -1297,7 +1396,9 @@ fn test_m3_16_17_manual_single_card_edit_and_draft_save_preserves_inventory_and_
     )
     .unwrap();
     let inv_count_before: i64 = conn
-        .query_row("SELECT SUM(quantity) FROM inventory_items", [], |r| r.get(0))
+        .query_row("SELECT SUM(quantity) FROM inventory_items", [], |r| {
+            r.get(0)
+        })
         .unwrap();
 
     let cancel = AtomicBool::new(false);
@@ -1314,8 +1415,8 @@ fn test_m3_16_17_manual_single_card_edit_and_draft_save_preserves_inventory_and_
             target_deck_size: Some(100),
             offline_only: true,
             seed: Some(4),
-                    ..Default::default()
-},
+            ..Default::default()
+        },
         &cancel,
     )
     .unwrap();
@@ -1334,7 +1435,10 @@ fn test_m3_16_17_manual_single_card_edit_and_draft_save_preserves_inventory_and_
         .collect();
 
     // Manually add 1 off-pool card "Sol Ring" and adjust 1 Island
-    if let Some(island) = entries.iter_mut().find(|e| e.name == "Island" && e.quantity > 1) {
+    if let Some(island) = entries
+        .iter_mut()
+        .find(|e| e.name == "Island" && e.quantity > 1)
+    {
         island.quantity -= 1;
     }
     entries.push(DeckCheckInputCard {
@@ -1342,8 +1446,8 @@ fn test_m3_16_17_manual_single_card_edit_and_draft_save_preserves_inventory_and_
         oracle_id: None,
         quantity: 1,
         commander: false,
-                    companion: false,
-                    sideboard: false,
+        companion: false,
+        sideboard: false,
     });
 
     let evaluated = evaluate_forge_deck(
@@ -1357,13 +1461,16 @@ fn test_m3_16_17_manual_single_card_edit_and_draft_save_preserves_inventory_and_
             availability_policy: ForgeAvailabilityPolicy::PhysicallyFreeOnly,
             profile_id: Some("bracket-3".into()),
             preferred_strategy: None,
-                    ..Default::default()
-},
+            ..Default::default()
+        },
     )
     .unwrap();
 
     assert_eq!(total_deck_cards(&evaluated), 100);
-    assert!(evaluated.cards.iter().any(|c| c.name == "Arcane Signet" && c.availability_status == "missing"));
+    assert!(evaluated
+        .cards
+        .iter()
+        .any(|c| c.name == "Arcane Signet" && c.availability_status == "missing"));
 
     // Save draft into decks using standard schema
     let new_deck_id = Uuid::new_v4().to_string();
@@ -1385,10 +1492,16 @@ fn test_m3_16_17_manual_single_card_edit_and_draft_save_preserves_inventory_and_
     .unwrap();
 
     let inv_count_after: i64 = conn
-        .query_row("SELECT SUM(quantity) FROM inventory_items", [], |r| r.get(0))
+        .query_row("SELECT SUM(quantity) FROM inventory_items", [], |r| {
+            r.get(0)
+        })
         .unwrap();
     let prior_name: String = conn
-        .query_row("SELECT name FROM decks WHERE id = ?1", params![prior_deck_id], |r| r.get(0))
+        .query_row(
+            "SELECT name FROM decks WHERE id = ?1",
+            params![prior_deck_id],
+            |r| r.get(0),
+        )
         .unwrap();
     assert_eq!(inv_count_before, inv_count_after);
     assert_eq!(prior_name, "Mazzo Esistente");
@@ -1408,7 +1521,13 @@ fn test_m3_18_mode_b_design_new_builds_100_cards_and_tracks_known_eur_prices_onl
         .execute_batch("CREATE TABLE oracle_cards (name TEXT, oracle_id TEXT, json TEXT);")
         .unwrap();
 
-    let insert_oracle = |name: &str, typ: &str, cost: &str, text: &str, ci: &[&str], cmc: f64, eur: Option<&str>| {
+    let insert_oracle = |name: &str,
+                         typ: &str,
+                         cost: &str,
+                         text: &str,
+                         ci: &[&str],
+                         cmc: f64,
+                         eur: Option<&str>| {
         let oid = Uuid::new_v4().to_string();
         let sc_json = serde_json::json!({
             "id": Uuid::new_v4().to_string(),
@@ -1475,8 +1594,8 @@ fn test_m3_18_mode_b_design_new_builds_100_cards_and_tracks_known_eur_prices_onl
             target_deck_size: Some(100),
             offline_only: true,
             seed: Some(77),
-                    ..Default::default()
-},
+            ..Default::default()
+        },
         &cancel,
     )
     .unwrap();
@@ -1485,14 +1604,15 @@ fn test_m3_18_mode_b_design_new_builds_100_cards_and_tracks_known_eur_prices_onl
     assert!(
         p.is_complete,
         "Mode B should fill 100 cards including basic lands (total={}, errors={:?}, reasons={:?})",
-        p.stats.total_cards,
-        p.validation.official_errors,
-        p.incompleteness_reasons
+        p.stats.total_cards, p.validation.official_errors, p.incompleteness_reasons
     );
     assert_eq!(total_deck_cards(p), 100);
     assert!(p.stats.missing_cards_count > 50);
     assert!(p.stats.missing_known_cost_eur_cents > 0);
-    assert!(p.stats.missing_unpriced_entries > 0, "must track unpriced cards instead of inventing 0.00");
+    assert!(
+        p.stats.missing_unpriced_entries > 0,
+        "must track unpriced cards instead of inventing 0.00"
+    );
 }
 
 #[test]
@@ -1576,17 +1696,23 @@ fn test_m3_19_grimorio_linkage_keeps_3_tier_truth_without_inventing_combos() {
             availability_policy: ForgeAvailabilityPolicy::PhysicallyFreeOnly,
             profile_id: Some("bracket-3".into()),
             preferred_strategy: None,
-                    ..Default::default()
-},
+            ..Default::default()
+        },
     )
     .unwrap();
 
     assert!(eval.synergies.iter().any(|s| {
         s.verification_tier == VerificationTier::DocumentedCombo
-            && s.id.contains("sb-kinnan-basalt") || s.source_url.as_deref().unwrap_or("").contains("sb-kinnan-basalt")
+            && s.id.contains("sb-kinnan-basalt")
+            || s.source_url
+                .as_deref()
+                .unwrap_or("")
+                .contains("sb-kinnan-basalt")
     }));
     assert!(eval.synergies.iter().all(|s| {
-        s.verification_tier != VerificationTier::DocumentedCombo || s.source_url.is_some() || !s.source_label.is_empty()
+        s.verification_tier != VerificationTier::DocumentedCombo
+            || s.source_url.is_some()
+            || !s.source_label.is_empty()
     }));
 }
 
@@ -1665,9 +1791,17 @@ fn test_m3_20_cancel_and_large_inventory_reproducibility_benchmark() {
                 set_code: "bmk",
                 collector: &format!("{i}"),
                 rarity: if i % 5 == 0 { "rare" } else { "common" },
-                type_line: if i % 3 == 0 { "Creature — Elf" } else { "Instant" },
+                type_line: if i % 3 == 0 {
+                    "Creature — Elf"
+                } else {
+                    "Instant"
+                },
                 mana_cost: "{1}{G}",
-                oracle_text: if i % 2 == 0 { "{T}: Add {G}." } else { "Draw a card." },
+                oracle_text: if i % 2 == 0 {
+                    "{T}: Add {G}."
+                } else {
+                    "Draw a card."
+                },
                 colors: ci,
                 color_identity: ci,
                 cmc: f64::from((i % 6) + 1),
@@ -1691,8 +1825,8 @@ fn test_m3_20_cancel_and_large_inventory_reproducibility_benchmark() {
             target_deck_size: Some(100),
             offline_only: true,
             seed: Some(1337),
-                    ..Default::default()
-},
+            ..Default::default()
+        },
         &cancel_true,
     );
     assert!(aborted.is_err(), "pre-cancelled run must abort cleanly");
@@ -1709,17 +1843,28 @@ fn test_m3_20_cancel_and_large_inventory_reproducibility_benchmark() {
         target_deck_size: Some(100),
         offline_only: true,
         seed: Some(1337),
-            ..Default::default()
-};
+        ..Default::default()
+    };
     let r1 = generate_forge_proposals(&conn, None, &req, &cancel_false).unwrap();
     let r2 = generate_forge_proposals(&conn, None, &req, &cancel_false).unwrap();
 
     assert_eq!(r1.proposals.len(), 3);
     assert_eq!(r2.proposals.len(), 3);
     for idx in 0..3 {
-        let names1: Vec<_> = r1.proposals[idx].cards.iter().map(|c| (&c.name, c.quantity)).collect();
-        let names2: Vec<_> = r2.proposals[idx].cards.iter().map(|c| (&c.name, c.quantity)).collect();
-        assert_eq!(names1, names2, "identical seed must be 100% deterministic for variant {idx}");
+        let names1: Vec<_> = r1.proposals[idx]
+            .cards
+            .iter()
+            .map(|c| (&c.name, c.quantity))
+            .collect();
+        let names2: Vec<_> = r2.proposals[idx]
+            .cards
+            .iter()
+            .map(|c| (&c.name, c.quantity))
+            .collect();
+        assert_eq!(
+            names1, names2,
+            "identical seed must be 100% deterministic for variant {idx}"
+        );
     }
     assert!(
         r1.pool_report.elapsed_ms < 5000,

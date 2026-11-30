@@ -150,7 +150,9 @@ fn matches_target(
             is_planeswalker && target_controller == effect_controller
         }
         TargetFilter::OtherPlaneswalkersYouControl => {
-            is_planeswalker && target_controller == effect_controller && Some(target_id) != source_id
+            is_planeswalker
+                && target_controller == effect_controller
+                && Some(target_id) != source_id
         }
         TargetFilter::LandsYouControl => is_land && target_controller == effect_controller,
         TargetFilter::BasicLands => is_land && is_basic_land,

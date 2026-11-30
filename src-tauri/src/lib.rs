@@ -25,7 +25,9 @@ pub fn run() {
 
     let mut builder = tauri::Builder::default();
     #[cfg(desktop)]
-    if !(cfg!(debug_assertions) && std::env::var("MANATECA_ISOLATED_TEST_MODE").as_deref() == Ok("1")) {
+    if !(cfg!(debug_assertions)
+        && std::env::var("MANATECA_ISOLATED_TEST_MODE").as_deref() == Ok("1"))
+    {
         builder = builder.plugin(tauri_plugin_single_instance::init(|app, _, _| {
             if let Some(window) = app.get_webview_window("main") {
                 let _ = window.unminimize();

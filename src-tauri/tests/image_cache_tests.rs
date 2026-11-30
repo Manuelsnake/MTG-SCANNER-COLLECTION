@@ -94,10 +94,17 @@ async fn cache_only_respects_face_and_returns_existing_thumbnail() {
     let id = "b20301a3-426e-41c2-948f-422e616756b3";
     let back = format!("https://cards.scryfall.io/normal/back/b/2/{id}.jpg");
     cache.save_image_bytes(id, "normal", b"front").unwrap();
-    assert!(cache.get_image_with_access(id, Some(&back), "normal", false).await.unwrap().is_none());
+    assert!(cache
+        .get_image_with_access(id, Some(&back), "normal", false)
+        .await
+        .unwrap()
+        .is_none());
     let back_id = format!("{id}-back");
     cache.save_image_bytes(&back_id, "small", b"back").unwrap();
-    let image = cache.get_image_with_access(id, Some(&back), "normal", false).await.unwrap();
+    let image = cache
+        .get_image_with_access(id, Some(&back), "normal", false)
+        .await
+        .unwrap();
     assert_eq!(image, cache.get_base64(&back_id, "small"));
 }
 

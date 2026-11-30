@@ -5,13 +5,12 @@ use mtg_collection_manager_lib::db::migrations::ALL_MIGRATIONS;
 use mtg_collection_manager_lib::db::schema::CREATE_MIGRATIONS_TABLE;
 use mtg_collection_manager_lib::labs::catalog::CardCatalogRepository;
 use mtg_collection_manager_lib::labs::scenario::{
-    analyze_scenario_interactions, builtin_scenario_presets, delete_scenario,
-    export_scenario_json, import_scenario_json, inspect_m5_readiness, list_scenarios,
-    load_scenario, save_scenario, validate_scenario, CommanderDamageEntry, CounterEntry,
-    ManaPoolState, ScenarioAnalysisRequest, ScenarioCardFace, ScenarioCardRef, ScenarioObject,
-    ScenarioPlayerState, ScenarioStackItem, ScenarioV1, ScenarioValidationMetadata, ScenarioZone,
-    StackItemKind, StackTargetRef, TokenCharacteristics, TurnPhase, TurnStep,
-    NON_SIMULATED_DISCLAIMER, SCENARIO_SCHEMA_VERSION,
+    analyze_scenario_interactions, builtin_scenario_presets, delete_scenario, export_scenario_json,
+    import_scenario_json, inspect_m5_readiness, list_scenarios, load_scenario, save_scenario,
+    validate_scenario, CommanderDamageEntry, CounterEntry, ManaPoolState, ScenarioAnalysisRequest,
+    ScenarioCardFace, ScenarioCardRef, ScenarioObject, ScenarioPlayerState, ScenarioStackItem,
+    ScenarioV1, ScenarioValidationMetadata, ScenarioZone, StackItemKind, StackTargetRef,
+    TokenCharacteristics, TurnPhase, TurnStep, NON_SIMULATED_DISCLAIMER, SCENARIO_SCHEMA_VERSION,
 };
 use mtg_collection_manager_lib::labs::synergy::SpellbookClient;
 use rusqlite::{params, Connection};
@@ -211,15 +210,61 @@ fn test_m4_01_multiplayer_counts_2_3_4_and_zones_save_reopen_delete() {
     for count in [2u8, 3u8, 4u8] {
         let mut s = base_scenario(count);
         // Place objects across every required zone
-        s.objects.push(make_card_obj("obj-lib", "Opt", None, "p1", "p1", ScenarioZone::Library));
-        s.objects.push(make_card_obj("obj-hand", "Brainstorm", None, "p1", "p1", ScenarioZone::Hand));
-        s.objects.push(make_card_obj("obj-bf", "Llanowar Elves", None, "p1", "p2", ScenarioZone::Battlefield));
-        s.objects.push(make_card_obj("obj-gy", "Counterspell", None, "p2", "p2", ScenarioZone::Graveyard));
-        s.objects.push(make_card_obj("obj-ex", "Swords to Plowshares", None, "p2", "p2", ScenarioZone::Exile));
-        s.objects.push(make_card_obj("obj-cmd", "Krenko, Mob Boss", None, "p1", "p1", ScenarioZone::Command));
+        s.objects.push(make_card_obj(
+            "obj-lib",
+            "Opt",
+            None,
+            "p1",
+            "p1",
+            ScenarioZone::Library,
+        ));
+        s.objects.push(make_card_obj(
+            "obj-hand",
+            "Brainstorm",
+            None,
+            "p1",
+            "p1",
+            ScenarioZone::Hand,
+        ));
+        s.objects.push(make_card_obj(
+            "obj-bf",
+            "Llanowar Elves",
+            None,
+            "p1",
+            "p2",
+            ScenarioZone::Battlefield,
+        ));
+        s.objects.push(make_card_obj(
+            "obj-gy",
+            "Counterspell",
+            None,
+            "p2",
+            "p2",
+            ScenarioZone::Graveyard,
+        ));
+        s.objects.push(make_card_obj(
+            "obj-ex",
+            "Swords to Plowshares",
+            None,
+            "p2",
+            "p2",
+            ScenarioZone::Exile,
+        ));
+        s.objects.push(make_card_obj(
+            "obj-cmd",
+            "Krenko, Mob Boss",
+            None,
+            "p1",
+            "p1",
+            ScenarioZone::Command,
+        ));
 
         let rep = validate_scenario(&s);
-        assert!(rep.is_structurally_valid, "{count}P should be structurally valid: {:?}", rep.structural_errors);
+        assert!(
+            rep.is_structurally_valid,
+            "{count}P should be structurally valid: {:?}",
+            rep.structural_errors
+        );
 
         let saved = save_scenario(&conn, &s).expect("save scenario");
         let loaded = load_scenario(&conn, &saved.scenario.id).expect("reload scenario");
@@ -236,7 +281,9 @@ fn test_m4_01_multiplayer_counts_2_3_4_and_zones_save_reopen_delete() {
 
     // Inventory & decks untouched
     let inv_qty: i64 = conn
-        .query_row("SELECT SUM(quantity) FROM inventory_items", [], |r| r.get(0))
+        .query_row("SELECT SUM(quantity) FROM inventory_items", [], |r| {
+            r.get(0)
+        })
         .unwrap();
     assert_eq!(inv_qty, 2);
     let deck_cnt: i64 = conn
@@ -249,10 +296,27 @@ fn test_m4_01_multiplayer_counts_2_3_4_and_zones_save_reopen_delete() {
 fn test_m4_02_multiple_copies_distinct_instance_ids_and_oracle_collision_rejection() {
     let mut s = base_scenario(2);
     let shared_oracle = "aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa";
-    let mut c1 = make_card_obj("inst-copy-1", "Relentless Rats", Some(shared_oracle), "p1", "p1", ScenarioZone::Battlefield);
-    let mut c2 = make_card_obj("inst-copy-2", "Relentless Rats", Some(shared_oracle), "p1", "p1", ScenarioZone::Battlefield);
+    let mut c1 = make_card_obj(
+        "inst-copy-1",
+        "Relentless Rats",
+        Some(shared_oracle),
+        "p1",
+        "p1",
+        ScenarioZone::Battlefield,
+    );
+    let mut c2 = make_card_obj(
+        "inst-copy-2",
+        "Relentless Rats",
+        Some(shared_oracle),
+        "p1",
+        "p1",
+        ScenarioZone::Battlefield,
+    );
     c1.tapped = true;
-    c2.counters.push(CounterEntry { kind: "+1/+1".to_string(), amount: 2 });
+    c2.counters.push(CounterEntry {
+        kind: "+1/+1".to_string(),
+        amount: 2,
+    });
     s.objects.push(c1);
     s.objects.push(c2);
 
@@ -260,7 +324,14 @@ fn test_m4_02_multiple_copies_distinct_instance_ids_and_oracle_collision_rejecti
     assert!(rep.is_structurally_valid);
 
     // Collision between instance_id and oracle_id must be flagged as structural error
-    let c_bad = make_card_obj(shared_oracle, "Relentless Rats", Some(shared_oracle), "p1", "p1", ScenarioZone::Battlefield);
+    let c_bad = make_card_obj(
+        shared_oracle,
+        "Relentless Rats",
+        Some(shared_oracle),
+        "p1",
+        "p1",
+        ScenarioZone::Battlefield,
+    );
     s.objects.push(c_bad);
     let rep_bad = validate_scenario(&s);
     assert!(!rep_bad.is_structurally_valid);
@@ -273,14 +344,34 @@ fn test_m4_02_multiple_copies_distinct_instance_ids_and_oracle_collision_rejecti
 #[test]
 fn test_m4_03_tokens_dfc_tapped_counters_attachments_and_structural_errors() {
     let mut s = base_scenario(2);
-    let mut bear = make_card_obj("inst-bear", "Grizzly Bears", None, "p1", "p1", ScenarioZone::Battlefield);
-    bear.counters.push(CounterEntry { kind: "+1/+1".to_string(), amount: 2 });
-    bear.counters.push(CounterEntry { kind: "-1/-1".to_string(), amount: 1 });
+    let mut bear = make_card_obj(
+        "inst-bear",
+        "Grizzly Bears",
+        None,
+        "p1",
+        "p1",
+        ScenarioZone::Battlefield,
+    );
+    bear.counters.push(CounterEntry {
+        kind: "+1/+1".to_string(),
+        amount: 2,
+    });
+    bear.counters.push(CounterEntry {
+        kind: "-1/-1".to_string(),
+        amount: 1,
+    });
     bear.tapped = true;
     bear.marked_damage = 1;
 
     // Aura attached to bear
-    let mut aura = make_card_obj("inst-aura", "Rancor", None, "p2", "p2", ScenarioZone::Battlefield);
+    let mut aura = make_card_obj(
+        "inst-aura",
+        "Rancor",
+        None,
+        "p2",
+        "p2",
+        ScenarioZone::Battlefield,
+    );
     if let Some(ref mut cr) = aura.card_ref {
         cr.type_line = "Enchantment — Aura".to_string();
     }
@@ -321,7 +412,14 @@ fn test_m4_03_tokens_dfc_tapped_counters_attachments_and_structural_errors() {
     };
 
     // Double-faced card flipped to back face
-    let mut dfc = make_card_obj("inst-dfc", "Delver of Secrets // Insectile Aberration", None, "p2", "p2", ScenarioZone::Battlefield);
+    let mut dfc = make_card_obj(
+        "inst-dfc",
+        "Delver of Secrets // Insectile Aberration",
+        None,
+        "p2",
+        "p2",
+        ScenarioZone::Battlefield,
+    );
     if let Some(ref mut cr) = dfc.card_ref {
         cr.faces = vec![
             ScenarioCardFace {
@@ -357,7 +455,10 @@ fn test_m4_03_tokens_dfc_tapped_counters_attachments_and_structural_errors() {
     s.objects.extend([bear, aura, token, dfc]);
     let rep = validate_scenario(&s);
     assert!(rep.is_structurally_valid);
-    assert!(rep.regulatory_warnings.iter().any(|w| w.code == "SBA_PLUS_MINUS_COUNTERS"));
+    assert!(rep
+        .regulatory_warnings
+        .iter()
+        .any(|w| w.code == "SBA_PLUS_MINUS_COUNTERS"));
 
     // Break attachment target -> structural error must trigger
     s.objects[1].attached_to_instance_id = Some("nonexistent-id".to_string());
@@ -375,20 +476,31 @@ fn test_m4_04_commander_damage_per_source_stack_and_free_configuration_save() {
     let mut s = base_scenario(3);
     s.is_free_configuration = true;
     s.step = TurnStep::Untap;
-    s.players[0].commander_damage_received.push(CommanderDamageEntry {
-        source_player_id: "p2".to_string(),
-        source_object_id: None,
-        commander_name: "Atraxa".to_string(),
-        damage: 21,
-    });
-    s.players[0].commander_damage_received.push(CommanderDamageEntry {
-        source_player_id: "p3".to_string(),
-        source_object_id: None,
-        commander_name: "Krenko".to_string(),
-        damage: 14,
-    });
+    s.players[0]
+        .commander_damage_received
+        .push(CommanderDamageEntry {
+            source_player_id: "p2".to_string(),
+            source_object_id: None,
+            commander_name: "Atraxa".to_string(),
+            damage: 21,
+        });
+    s.players[0]
+        .commander_damage_received
+        .push(CommanderDamageEntry {
+            source_player_id: "p3".to_string(),
+            source_object_id: None,
+            commander_name: "Krenko".to_string(),
+            damage: 14,
+        });
 
-    let spell = make_card_obj("inst-bolt", "Lightning Bolt", None, "p2", "p2", ScenarioZone::Stack);
+    let spell = make_card_obj(
+        "inst-bolt",
+        "Lightning Bolt",
+        None,
+        "p2",
+        "p2",
+        ScenarioZone::Stack,
+    );
     s.objects.push(spell);
     s.stack.push(ScenarioStackItem {
         stack_item_id: "stk-1".to_string(),
@@ -407,8 +519,14 @@ fn test_m4_04_commander_damage_per_source_stack_and_free_configuration_save() {
 
     let rep = validate_scenario(&s);
     assert!(rep.is_structurally_valid);
-    assert!(rep.regulatory_warnings.iter().any(|w| w.code == "SBA_COMMANDER_DAMAGE_21"));
-    assert!(rep.regulatory_warnings.iter().any(|w| w.code == "STACK_IN_NO_PRIORITY_STEP"));
+    assert!(rep
+        .regulatory_warnings
+        .iter()
+        .any(|w| w.code == "SBA_COMMANDER_DAMAGE_21"));
+    assert!(rep
+        .regulatory_warnings
+        .iter()
+        .any(|w| w.code == "STACK_IN_NO_PRIORITY_STEP"));
     assert!(!rep.free_configuration_notes.is_empty());
 
     // Must still save cleanly under Configurazione Libera!
@@ -451,10 +569,19 @@ fn test_m4_06_offline_printings_interaction_analysis_scale_and_m5_readiness() {
     let (oid, _) = seed_sample_catalog_and_inventory(&conn);
 
     // Offline printings lookup
-    let printings =
-        CardCatalogRepository::list_printings_offline(&conn, None, Some(&oid), "Hardened Scales", 10)
-            .expect("list printings");
-    assert_eq!(printings.len(), 2, "Must find both inventory + cached printings");
+    let printings = CardCatalogRepository::list_printings_offline(
+        &conn,
+        None,
+        Some(&oid),
+        "Hardened Scales",
+        10,
+    )
+    .expect("list printings");
+    assert_eq!(
+        printings.len(),
+        2,
+        "Must find both inventory + cached printings"
+    );
 
     // 450-object stress scenario offline analysis + M5 readiness check
     let mut large = base_scenario(4);
@@ -495,7 +622,10 @@ fn test_m4_06_offline_printings_interaction_analysis_scale_and_m5_readiness() {
     .expect("analyze interactions offline");
 
     let elapsed_ms = started.elapsed().as_millis();
-    assert!(elapsed_ms < 2000, "450-object validation+analysis took {elapsed_ms}ms");
+    assert!(
+        elapsed_ms < 2000,
+        "450-object validation+analysis took {elapsed_ms}ms"
+    );
     assert_eq!(report.simulation_disclaimer, NON_SIMULATED_DISCLAIMER);
     assert_eq!(report.selected_cards.len(), 1);
     assert!(!report.selected_cards[0].replacement_clauses.is_empty());

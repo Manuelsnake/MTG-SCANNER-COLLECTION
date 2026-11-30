@@ -214,7 +214,10 @@ pub struct Card {
 
 #[allow(dead_code)]
 impl Card {
-    pub fn is_creature(&self, eval_chars: Option<&crate::duels::rules::EvaluatedCardCharacteristics>) -> bool {
+    pub fn is_creature(
+        &self,
+        eval_chars: Option<&crate::duels::rules::EvaluatedCardCharacteristics>,
+    ) -> bool {
         if let Some(ec) = eval_chars {
             if ec.kinds.contains(&crate::duels::rules::CardKind::Creature) {
                 return true;
@@ -239,17 +242,25 @@ impl Card {
         false
     }
 
-    pub fn has_haste(&self, eval_chars: Option<&crate::duels::rules::EvaluatedCardCharacteristics>) -> bool {
+    pub fn has_haste(
+        &self,
+        eval_chars: Option<&crate::duels::rules::EvaluatedCardCharacteristics>,
+    ) -> bool {
         if let Some(ec) = eval_chars {
             if ec.has_keyword(crate::duels::rules::KeywordAbility::Haste) {
                 return true;
             }
         }
         let oracle = self.info.oracle.as_deref().unwrap_or("").to_lowercase();
-        oracle.contains("haste") || oracle.contains("rapidità") || self.counters.get("haste").is_some_and(|&v| v > 0)
+        oracle.contains("haste")
+            || oracle.contains("rapidità")
+            || self.counters.get("haste").is_some_and(|&v| v > 0)
     }
 
-    pub fn has_defender(&self, eval_chars: Option<&crate::duels::rules::EvaluatedCardCharacteristics>) -> bool {
+    pub fn has_defender(
+        &self,
+        eval_chars: Option<&crate::duels::rules::EvaluatedCardCharacteristics>,
+    ) -> bool {
         if let Some(ec) = eval_chars {
             if ec.has_keyword(crate::duels::rules::KeywordAbility::Defender) {
                 return true;
@@ -261,58 +272,89 @@ impl Card {
 
     pub fn has_trample(&self) -> bool {
         let oracle = self.info.oracle.as_deref().unwrap_or("").to_lowercase();
-        oracle.contains("trample") || oracle.contains("travolgere") || self.counters.get("trample").is_some_and(|&v| v > 0)
+        oracle.contains("trample")
+            || oracle.contains("travolgere")
+            || self.counters.get("trample").is_some_and(|&v| v > 0)
     }
 
-    pub fn has_flying(&self, eval_chars: Option<&crate::duels::rules::EvaluatedCardCharacteristics>) -> bool {
+    pub fn has_flying(
+        &self,
+        eval_chars: Option<&crate::duels::rules::EvaluatedCardCharacteristics>,
+    ) -> bool {
         if let Some(ec) = eval_chars {
             if ec.has_keyword(crate::duels::rules::KeywordAbility::Flying) {
                 return true;
             }
         }
         let oracle = self.info.oracle.as_deref().unwrap_or("").to_lowercase();
-        oracle.contains("flying") || oracle.contains("volare") || self.counters.get("flying").is_some_and(|&v| v > 0)
+        oracle.contains("flying")
+            || oracle.contains("volare")
+            || self.counters.get("flying").is_some_and(|&v| v > 0)
     }
 
-    pub fn has_reach(&self, eval_chars: Option<&crate::duels::rules::EvaluatedCardCharacteristics>) -> bool {
+    pub fn has_reach(
+        &self,
+        eval_chars: Option<&crate::duels::rules::EvaluatedCardCharacteristics>,
+    ) -> bool {
         if let Some(ec) = eval_chars {
             if ec.has_keyword(crate::duels::rules::KeywordAbility::Reach) {
                 return true;
             }
         }
         let oracle = self.info.oracle.as_deref().unwrap_or("").to_lowercase();
-        oracle.contains("reach") || oracle.contains("raggiungere") || self.counters.get("reach").is_some_and(|&v| v > 0)
+        oracle.contains("reach")
+            || oracle.contains("raggiungere")
+            || self.counters.get("reach").is_some_and(|&v| v > 0)
     }
 
     pub fn has_deathtouch(&self) -> bool {
         let oracle = self.info.oracle.as_deref().unwrap_or("").to_lowercase();
-        oracle.contains("deathtouch") || oracle.contains("tocco letale") || self.counters.get("deathtouch").is_some_and(|&v| v > 0)
+        oracle.contains("deathtouch")
+            || oracle.contains("tocco letale")
+            || self.counters.get("deathtouch").is_some_and(|&v| v > 0)
     }
 
     pub fn has_lifelink(&self) -> bool {
         let oracle = self.info.oracle.as_deref().unwrap_or("").to_lowercase();
-        oracle.contains("lifelink") || oracle.contains("legame vitale") || self.counters.get("lifelink").is_some_and(|&v| v > 0)
+        oracle.contains("lifelink")
+            || oracle.contains("legame vitale")
+            || self.counters.get("lifelink").is_some_and(|&v| v > 0)
     }
 
     pub fn has_first_strike(&self) -> bool {
         let oracle = self.info.oracle.as_deref().unwrap_or("").to_lowercase();
-        oracle.contains("first strike") || oracle.contains("attacco improvviso") || self.counters.get("first_strike").is_some_and(|&v| v > 0)
+        oracle.contains("first strike")
+            || oracle.contains("attacco improvviso")
+            || self.counters.get("first_strike").is_some_and(|&v| v > 0)
     }
 
     pub fn has_double_strike(&self) -> bool {
         let oracle = self.info.oracle.as_deref().unwrap_or("").to_lowercase();
-        oracle.contains("double strike") || oracle.contains("doppio attacco") || self.counters.get("double_strike").is_some_and(|&v| v > 0)
+        oracle.contains("double strike")
+            || oracle.contains("doppio attacco")
+            || self.counters.get("double_strike").is_some_and(|&v| v > 0)
     }
 
     pub fn effective_power(&self) -> i16 {
-        let base = self.info.power.as_deref().and_then(|p| p.parse::<i16>().ok()).unwrap_or(0);
-        let plus = self.counters.get("+1/+1").copied().unwrap_or(0) + self.counters.get("+1/+0").copied().unwrap_or(0);
+        let base = self
+            .info
+            .power
+            .as_deref()
+            .and_then(|p| p.parse::<i16>().ok())
+            .unwrap_or(0);
+        let plus = self.counters.get("+1/+1").copied().unwrap_or(0)
+            + self.counters.get("+1/+0").copied().unwrap_or(0);
         let minus = self.counters.get("-1/-1").copied().unwrap_or(0);
         (base + plus - minus).max(0)
     }
 
     pub fn effective_toughness(&self) -> i16 {
-        let base = self.info.toughness.as_deref().and_then(|t| t.parse::<i16>().ok()).unwrap_or(0);
+        let base = self
+            .info
+            .toughness
+            .as_deref()
+            .and_then(|t| t.parse::<i16>().ok())
+            .unwrap_or(0);
         let plus = self.counters.get("+1/+1").copied().unwrap_or(0);
         let minus = self.counters.get("-1/-1").copied().unwrap_or(0);
         base + plus - minus
@@ -664,13 +706,17 @@ fn label(text: &str, max: usize) -> bool {
 
 fn card_image(value: &Option<String>) -> bool {
     value.as_ref().is_none_or(|url| {
-        url.len() <= 700 && reqwest::Url::parse(url).is_ok_and(|url| {
-            url.scheme() == "https" && url.host_str().map_or(false, |h| h.ends_with("scryfall.io") || h.ends_with("scryfall.com"))
-                && url.username().is_empty() && url.password().is_none()
-        })
+        url.len() <= 700
+            && reqwest::Url::parse(url).is_ok_and(|url| {
+                url.scheme() == "https"
+                    && url.host_str().map_or(false, |h| {
+                        h.ends_with("scryfall.io") || h.ends_with("scryfall.com")
+                    })
+                    && url.username().is_empty()
+                    && url.password().is_none()
+            })
     })
 }
-
 
 pub fn is_land(info: &CardInfo) -> bool {
     let type_l = info.type_line.as_deref().unwrap_or("").to_lowercase();
@@ -720,27 +766,39 @@ pub fn is_basic_land(info: &CardInfo) -> bool {
 
 pub fn is_passage_or_fetch(info: &CardInfo) -> bool {
     let name_l = info.name.to_lowercase();
-    name_l.contains("fabled passage") || name_l.contains("passaggio leggendario")
-        || name_l.contains("evolving wilds") || name_l.contains("distese sconfinate")
-        || name_l.contains("terramorphic expanse") || name_l.contains("distese terramorfiche")
-        || name_l.contains("cabaretti courtyard") || name_l.contains("riveteers overlook")
-        || name_l.contains("maestros theater") || name_l.contains("obscura storefront")
+    name_l.contains("fabled passage")
+        || name_l.contains("passaggio leggendario")
+        || name_l.contains("evolving wilds")
+        || name_l.contains("distese sconfinate")
+        || name_l.contains("terramorphic expanse")
+        || name_l.contains("distese terramorfiche")
+        || name_l.contains("cabaretti courtyard")
+        || name_l.contains("riveteers overlook")
+        || name_l.contains("maestros theater")
+        || name_l.contains("obscura storefront")
         || name_l.contains("brokers hideout")
 }
 
 pub fn is_mana_source(info: &CardInfo) -> bool {
     let name_l = info.name.to_lowercase();
     let oracle_l = info.oracle.as_deref().unwrap_or("").to_lowercase();
-    name_l.contains("sol ring") || name_l.contains("anello solare")
-        || name_l.contains("signet") || name_l.contains("sigillo")
-        || name_l.contains("llanowar") || name_l.contains("talisman")
-        || name_l.contains("taliesmano") || name_l.contains("command tower")
+    name_l.contains("sol ring")
+        || name_l.contains("anello solare")
+        || name_l.contains("signet")
+        || name_l.contains("sigillo")
+        || name_l.contains("llanowar")
+        || name_l.contains("talisman")
+        || name_l.contains("taliesmano")
+        || name_l.contains("command tower")
         || name_l.contains("torre del comando")
-        || oracle_l.contains("{t}: add") || oracle_l.contains("{t}: aggiungi")
+        || oracle_l.contains("{t}: add")
+        || oracle_l.contains("{t}: aggiungi")
 }
 
 pub fn parse_mana_cost_cmc(cost: &str) -> usize {
-    if cost.is_empty() { return 0; }
+    if cost.is_empty() {
+        return 0;
+    }
     let mut cmc = 0;
     for token in cost.split('{').filter(|s| !s.is_empty()) {
         let inside = token.trim_end_matches('}');
@@ -751,7 +809,10 @@ pub fn parse_mana_cost_cmc(cost: &str) -> usize {
         }
     }
     if cmc == 0 && !cost.is_empty() {
-        cmc = cost.chars().filter(|c| c.is_alphanumeric() && *c != '{' && *c != '}').count();
+        cmc = cost
+            .chars()
+            .filter(|c| c.is_alphanumeric() && *c != '{' && *c != '}')
+            .count();
     }
     cmc
 }
@@ -833,11 +894,16 @@ impl Game {
                         .is_none_or(|value| value.len() <= 6000)
                     && card_image(&card.info.image)
                     && card.info.edition.as_ref().is_none_or(|edition| {
-                        label(&edition.name, 300) && label(&edition.set, 12)
-                            && label(&edition.number, 32) && label(&edition.lang, 10)
+                        label(&edition.name, 300)
+                            && label(&edition.set, 12)
+                            && label(&edition.number, 32)
+                            && label(&edition.lang, 10)
                             && edition.faces.len() <= 2
-                            && edition.faces.iter().all(|face| label(&face.name, 300) && card_image(&face.image)
-                                && face.oracle.as_ref().is_none_or(|value| value.len() <= 6000))
+                            && edition.faces.iter().all(|face| {
+                                label(&face.name, 300)
+                                    && card_image(&face.image)
+                                    && face.oracle.as_ref().is_none_or(|value| value.len() <= 6000)
+                            })
                     }),
                 "Il mazzo contiene una carta non valida.",
             )?;
@@ -897,7 +963,12 @@ impl Game {
         self.order += 1;
         let mut counters = BTreeMap::new();
         if zone == Zone::Battlefield {
-            let def = get_card_definition(&info.name, info.type_line.as_deref(), info.oracle.as_deref(), info.mana_cost.as_deref());
+            let def = get_card_definition(
+                &info.name,
+                info.type_line.as_deref(),
+                info.oracle.as_deref(),
+                info.mana_cost.as_deref(),
+            );
             if let Some(starting) = def.starting_loyalty {
                 counters.insert("loyalty".into(), starting as i16);
             } else if let Some(ref loyalty_str) = info.loyalty {
@@ -936,11 +1007,19 @@ impl Game {
     }
 
     fn automatic_position(&self, player: Id) -> Position {
-        let occupied: BTreeSet<_> = self.cards.values().filter(|card| card.controller == player && card.zone == Zone::Battlefield)
-            .filter_map(|card| card.position.map(|position| (position.x, position.y))).collect();
-        let slot = (0..50).find(|slot| !occupied.contains(&(slot % 10 * 110, slot / 10 * 245)))
+        let occupied: BTreeSet<_> = self
+            .cards
+            .values()
+            .filter(|card| card.controller == player && card.zone == Zone::Battlefield)
+            .filter_map(|card| card.position.map(|position| (position.x, position.y)))
+            .collect();
+        let slot = (0..50)
+            .find(|slot| !occupied.contains(&(slot % 10 * 110, slot / 10 * 245)))
             .unwrap_or((occupied.len() % 50) as u16);
-        Position { x: slot % 10 * 110, y: slot / 10 * 245 }
+        Position {
+            x: slot % 10 * 110,
+            y: slot / 10 * 245,
+        }
     }
 
     fn log(&mut self, text: String) {
@@ -1056,9 +1135,22 @@ impl Game {
         let previous = card.zone;
         let token = card.token;
         let card_name = card.info.name.clone();
-        let was_creature = card.info.type_line.as_deref().unwrap_or("").to_lowercase().contains("creature")
+        let was_creature = card
+            .info
+            .type_line
+            .as_deref()
+            .unwrap_or("")
+            .to_lowercase()
+            .contains("creature")
             || card.info.power.is_some()
-            || get_card_definition(&card.info.name, card.info.type_line.as_deref(), card.info.oracle.as_deref(), card.info.mana_cost.as_deref()).kinds.contains(&crate::duels::rules::CardKind::Creature);
+            || get_card_definition(
+                &card.info.name,
+                card.info.type_line.as_deref(),
+                card.info.oracle.as_deref(),
+                card.info.mana_cost.as_deref(),
+            )
+            .kinds
+            .contains(&crate::duels::rules::CardKind::Creature);
         let controller = card.controller;
         let was_battlefield = previous == Zone::Battlefield;
 
@@ -1115,7 +1207,13 @@ impl Game {
             }
         }
         self.order += 1;
-        let (is_entering_battlefield, entering_ctrl, entering_name, entering_is_cr, entering_is_land) = {
+        let (
+            is_entering_battlefield,
+            entering_ctrl,
+            entering_name,
+            entering_is_cr,
+            entering_is_land,
+        ) = {
             let card = self.cards.get_mut(&id).expect("existing card");
             card.order = self.order;
             if zone != previous {
@@ -1134,7 +1232,12 @@ impl Game {
                 card.loyalty_activated_turn = None;
 
                 if zone == Zone::Battlefield {
-                    let def = get_card_definition(&card.info.name, card.info.type_line.as_deref(), card.info.oracle.as_deref(), card.info.mana_cost.as_deref());
+                    let def = get_card_definition(
+                        &card.info.name,
+                        card.info.type_line.as_deref(),
+                        card.info.oracle.as_deref(),
+                        card.info.mana_cost.as_deref(),
+                    );
                     if let Some(starting) = def.starting_loyalty {
                         card.counters.insert("loyalty".into(), starting as i16);
                     } else if let Some(ref loyalty_str) = card.info.loyalty {
@@ -1159,7 +1262,9 @@ impl Game {
                         .unwrap_or("")
                         .to_lowercase()
                         .contains("planeswalker")
-                        || def.kinds.contains(&crate::duels::rules::CardKind::Planeswalker);
+                        || def
+                            .kinds
+                            .contains(&crate::duels::rules::CardKind::Planeswalker);
                     let is_tok = card.token;
 
                     let is_land_c = card
@@ -1189,7 +1294,8 @@ impl Game {
                         &self.replacement_effects,
                     );
 
-                    if etb_mods.tapped || def.static_abilities.iter().any(|s| s == "enters_tapped") {
+                    if etb_mods.tapped || def.static_abilities.iter().any(|s| s == "enters_tapped")
+                    {
                         card.tapped = true;
                     }
                     for (c_name, c_count) in etb_mods.starting_counters {
@@ -1205,7 +1311,13 @@ impl Game {
                         .contains("land")
                         || is_land(&card.info);
 
-                    (true, card.controller, card.info.name.clone(), is_cr, is_land_c)
+                    (
+                        true,
+                        card.controller,
+                        card.info.name.clone(),
+                        is_cr,
+                        is_land_c,
+                    )
                 } else {
                     (false, card.controller, card.info.name.clone(), false, false)
                 }
@@ -1298,7 +1410,8 @@ impl Game {
             }
         };
         if self.phase == Phase::SecondMain {
-            self.continuous_effects.retain(|e| e.duration != crate::duels::rules::EffectDuration::UntilEndOfCombat);
+            self.continuous_effects
+                .retain(|e| e.duration != crate::duels::rules::EffectDuration::UntilEndOfCombat);
             for card in self.cards.values_mut() {
                 card.attacking = None;
                 card.blocking = None;
@@ -1307,10 +1420,16 @@ impl Game {
             }
         }
         if self.phase == Phase::Upkeep {
-            self.trigger_phase_event(crate::duels::rules::TriggerCondition::AtBeginningOfUpkeep, active);
+            self.trigger_phase_event(
+                crate::duels::rules::TriggerCondition::AtBeginningOfUpkeep,
+                active,
+            );
         }
         if self.phase == Phase::Draw {
-            self.trigger_phase_event(crate::duels::rules::TriggerCondition::AtBeginningOfDrawStep, active);
+            self.trigger_phase_event(
+                crate::duels::rules::TriggerCondition::AtBeginningOfDrawStep,
+                active,
+            );
             let seat = self.seat(active).expect("active seat");
             let count = self.draw(seat, 1, Zone::Hand);
             self.log(format!(
@@ -1319,10 +1438,16 @@ impl Game {
             ));
         }
         if self.phase == Phase::Combat {
-            self.trigger_phase_event(crate::duels::rules::TriggerCondition::AtBeginningOfCombat, active);
+            self.trigger_phase_event(
+                crate::duels::rules::TriggerCondition::AtBeginningOfCombat,
+                active,
+            );
         }
         if self.phase == Phase::End {
-            self.trigger_phase_event(crate::duels::rules::TriggerCondition::AtBeginningOfEndStep, active);
+            self.trigger_phase_event(
+                crate::duels::rules::TriggerCondition::AtBeginningOfEndStep,
+                active,
+            );
             // CR 603.7: Fire delayed triggers targeting the end step
             let mut end_delayed = Vec::new();
             self.delayed_triggers.retain(|dt| {
@@ -1369,7 +1494,9 @@ impl Game {
     }
 
     pub fn should_auto_pass(&self, actor: Id) -> bool {
-        let Ok(seat_idx) = self.seat(actor) else { return false; };
+        let Ok(seat_idx) = self.seat(actor) else {
+            return false;
+        };
         let seat = &self.players[seat_idx];
         if seat.public.conceded {
             return true;
@@ -1529,7 +1656,11 @@ impl Game {
         let attacking_ids: Vec<Id> = self
             .cards
             .iter()
-            .filter(|(_, c)| c.controller == active_player && c.zone == Zone::Battlefield && c.attacking.is_some())
+            .filter(|(_, c)| {
+                c.controller == active_player
+                    && c.zone == Zone::Battlefield
+                    && c.attacking.is_some()
+            })
             .map(|(id, _)| *id)
             .collect();
 
@@ -1538,16 +1669,23 @@ impl Game {
         }
 
         let has_first_strike_combatant = attacking_ids.iter().any(|&aid| {
-            self.cards.get(&aid).map_or(false, |c| c.has_first_strike() || c.has_double_strike())
+            self.cards
+                .get(&aid)
+                .map_or(false, |c| c.has_first_strike() || c.has_double_strike())
                 || self.cards.get(&aid).map_or(false, |c| {
                     c.blockers.iter().any(|bid| {
-                        self.cards.get(bid).map_or(false, |b| b.has_first_strike() || b.has_double_strike())
+                        self.cards
+                            .get(bid)
+                            .map_or(false, |b| b.has_first_strike() || b.has_double_strike())
                     })
                 })
         });
 
         if has_first_strike_combatant {
-            self.log("⚔️⚡ Fase di Danno da Combattimento: Primo Impatto (CR 702.4 / CR 702.7)...".into());
+            self.log(
+                "⚔️⚡ Fase di Danno da Combattimento: Primo Impatto (CR 702.4 / CR 702.7)..."
+                    .into(),
+            );
             self.execute_combat_damage_pass(&attacking_ids, true, false);
             self.check_state_based_actions();
 
@@ -1632,7 +1770,9 @@ impl Game {
                 true
             };
 
-            let Some(target) = target_id else { continue; };
+            let Some(target) = target_id else {
+                continue;
+            };
 
             if !att_blocked {
                 // UNBLOCKED ATTACKER
@@ -1648,8 +1788,10 @@ impl Game {
                             target,
                             crate::duels::rules::AppliedReplacementOrder::Default,
                         );
-                        self.players[target_seat].public.life =
-                            self.players[target_seat].public.life.saturating_sub(eff_dmg as i32);
+                        self.players[target_seat].public.life = self.players[target_seat]
+                            .public
+                            .life
+                            .saturating_sub(eff_dmg as i32);
                         if is_commander {
                             self.damage.push(Damage {
                                 commander: att_id,
@@ -1666,18 +1808,24 @@ impl Game {
                         });
                         if att_lifelink {
                             if let Ok(att_seat) = self.seat(active_player) {
-                                self.players[att_seat].public.life =
-                                    self.players[att_seat].public.life.saturating_add(eff_dmg as i32);
+                                self.players[att_seat].public.life = self.players[att_seat]
+                                    .public
+                                    .life
+                                    .saturating_add(eff_dmg as i32);
                                 self.on_life_gained(active_player, eff_dmg);
                             }
                         }
                         self.log(format!(
                             "💥 {att_name} infligge {eff_dmg} danni da combattimento a {target_name}."
                         ));
-                    } else if let Some((pw_ctrl, pw_name, cur_loyalty)) = self
-                        .cards
-                        .get(&target)
-                        .map(|c| (c.controller, c.info.name.clone(), c.counters.get("loyalty").copied().unwrap_or(0)))
+                    } else if let Some((pw_ctrl, pw_name, cur_loyalty)) =
+                        self.cards.get(&target).map(|c| {
+                            (
+                                c.controller,
+                                c.info.name.clone(),
+                                c.counters.get("loyalty").copied().unwrap_or(0),
+                            )
+                        })
                     {
                         let eff_dmg = self.calculate_effective_damage(
                             att_power,
@@ -1694,8 +1842,10 @@ impl Game {
                         }
                         if att_lifelink {
                             if let Ok(att_seat) = self.seat(active_player) {
-                                self.players[att_seat].public.life =
-                                    self.players[att_seat].public.life.saturating_add(eff_dmg as i32);
+                                self.players[att_seat].public.life = self.players[att_seat]
+                                    .public
+                                    .life
+                                    .saturating_add(eff_dmg as i32);
                             }
                         }
                         self.log(format!(
@@ -1707,7 +1857,11 @@ impl Game {
                 // BLOCKED ATTACKER (CR 509.1h & CR 510.1c)
                 let active_blockers: Vec<Id> = att_blocker_ids
                     .into_iter()
-                    .filter(|bid| self.cards.get(bid).is_some_and(|c| c.zone == Zone::Battlefield))
+                    .filter(|bid| {
+                        self.cards
+                            .get(bid)
+                            .is_some_and(|c| c.zone == Zone::Battlefield)
+                    })
                     .collect();
 
                 if active_blockers.is_empty() {
@@ -1726,8 +1880,10 @@ impl Game {
                                     target,
                                     crate::duels::rules::AppliedReplacementOrder::Default,
                                 );
-                                self.players[target_seat].public.life =
-                                    self.players[target_seat].public.life.saturating_sub(eff_trample as i32);
+                                self.players[target_seat].public.life = self.players[target_seat]
+                                    .public
+                                    .life
+                                    .saturating_sub(eff_trample as i32);
                                 if is_commander {
                                     self.damage.push(Damage {
                                         commander: att_id,
@@ -1738,17 +1894,23 @@ impl Game {
                                 }
                                 if att_lifelink {
                                     if let Ok(att_seat) = self.seat(active_player) {
-                                        self.players[att_seat].public.life =
-                                            self.players[att_seat].public.life.saturating_add(eff_trample as i32);
+                                        self.players[att_seat].public.life = self.players[att_seat]
+                                            .public
+                                            .life
+                                            .saturating_add(eff_trample as i32);
                                     }
                                 }
                                 self.log(format!(
                                     "🌪️ {att_name} ha travolgere e tutti i bloccanti hanno lasciato il campo: infligge {eff_trample} danni a {target_name}!"
                                 ));
-                            } else if let Some((pw_ctrl, pw_name, cur_loyalty)) = self
-                                .cards
-                                .get(&target)
-                                .map(|c| (c.controller, c.info.name.clone(), c.counters.get("loyalty").copied().unwrap_or(0)))
+                            } else if let Some((pw_ctrl, pw_name, cur_loyalty)) =
+                                self.cards.get(&target).map(|c| {
+                                    (
+                                        c.controller,
+                                        c.info.name.clone(),
+                                        c.counters.get("loyalty").copied().unwrap_or(0),
+                                    )
+                                })
                             {
                                 let eff_trample = self.calculate_effective_damage(
                                     att_power,
@@ -1765,8 +1927,10 @@ impl Game {
                                 }
                                 if att_lifelink {
                                     if let Ok(att_seat) = self.seat(active_player) {
-                                        self.players[att_seat].public.life =
-                                            self.players[att_seat].public.life.saturating_add(eff_trample as i32);
+                                        self.players[att_seat].public.life = self.players[att_seat]
+                                            .public
+                                            .life
+                                            .saturating_add(eff_trample as i32);
                                     }
                                 }
                                 self.log(format!(
@@ -1786,7 +1950,15 @@ impl Game {
                     let mut total_att_damage_dealt: i16 = 0;
 
                     for b_id in &active_blockers {
-                        let (b_name, b_toughness, b_power, b_lifelink, b_first_strike, b_double_strike, b_controller) = {
+                        let (
+                            b_name,
+                            b_toughness,
+                            b_power,
+                            b_lifelink,
+                            b_first_strike,
+                            b_double_strike,
+                            b_controller,
+                        ) = {
                             let b = self.cards.get(b_id).unwrap();
                             let bec = eval_chars.get(b_id);
                             (
@@ -1807,7 +1979,11 @@ impl Game {
                         };
 
                         if att_participates && remaining_power > 0 {
-                            let lethal_needed = if att_deathtouch { 1 } else { b_toughness.max(1) };
+                            let lethal_needed = if att_deathtouch {
+                                1
+                            } else {
+                                b_toughness.max(1)
+                            };
                             let assign = remaining_power.min(lethal_needed);
                             remaining_power -= assign;
                             total_att_damage_dealt += assign;
@@ -1824,7 +2000,9 @@ impl Game {
 
                             if let Some(b_card) = self.cards.get_mut(b_id) {
                                 b_card.damage_marked += eff_assign;
-                                self.log(format!("⚔️ {att_name} assegna {eff_assign} danni a {b_name}."));
+                                self.log(format!(
+                                    "⚔️ {att_name} assegna {eff_assign} danni a {b_name}."
+                                ));
                             }
                         }
 
@@ -1855,8 +2033,10 @@ impl Game {
                             }
                             if b_lifelink {
                                 if let Ok(b_seat) = self.seat(b_controller) {
-                                    self.players[b_seat].public.life =
-                                        self.players[b_seat].public.life.saturating_add(eff_counter as i32);
+                                    self.players[b_seat].public.life = self.players[b_seat]
+                                        .public
+                                        .life
+                                        .saturating_add(eff_counter as i32);
                                     self.on_life_gained(b_controller, eff_counter);
                                 }
                             }
@@ -1877,8 +2057,10 @@ impl Game {
                                 target,
                                 crate::duels::rules::AppliedReplacementOrder::Default,
                             );
-                            self.players[target_seat].public.life =
-                                self.players[target_seat].public.life.saturating_sub(eff_excess as i32);
+                            self.players[target_seat].public.life = self.players[target_seat]
+                                .public
+                                .life
+                                .saturating_sub(eff_excess as i32);
                             self.emit_event(crate::duels::rules::GameEvent::CombatDamageDealt {
                                 source: att_id,
                                 target_player: Some(target),
@@ -1893,8 +2075,10 @@ impl Game {
 
                     if att_participates && att_lifelink && total_att_damage_dealt > 0 {
                         if let Ok(att_seat) = self.seat(active_player) {
-                            self.players[att_seat].public.life =
-                                self.players[att_seat].public.life.saturating_add(total_att_damage_dealt as i32);
+                            self.players[att_seat].public.life = self.players[att_seat]
+                                .public
+                                .life
+                                .saturating_add(total_att_damage_dealt as i32);
                             self.on_life_gained(active_player, total_att_damage_dealt);
                         }
                     }
@@ -1912,16 +2096,24 @@ impl Game {
                 let name = self.players[i].public.name.clone();
 
                 if self.players[i].public.life <= 0 {
-                    self.log(format!("CR 704.5a: {name} ha 0 o meno punti vita ed esce dalla partita."));
+                    self.log(format!(
+                        "CR 704.5a: {name} ha 0 o meno punti vita ed esce dalla partita."
+                    ));
                     self.players[i].public.conceded = true;
                     self.cleanup_eliminated_player(id);
                     action_taken = true;
                 } else if self.players[i].public.poison >= 10 {
-                    self.log(format!("CR 704.5c: {name} ha 10 o più segnalini veleno ed esce dalla partita."));
+                    self.log(format!(
+                        "CR 704.5c: {name} ha 10 o più segnalini veleno ed esce dalla partita."
+                    ));
                     self.players[i].public.conceded = true;
                     self.cleanup_eliminated_player(id);
                     action_taken = true;
-                } else if self.damage.iter().any(|d| d.receiver == id && d.amount >= 21) {
+                } else if self
+                    .damage
+                    .iter()
+                    .any(|d| d.receiver == id && d.amount >= 21)
+                {
                     self.log(format!("CR 704.6c: {name} ha subito 21 o più danni da comandante ed esce dalla partita."));
                     self.players[i].public.conceded = true;
                     self.cleanup_eliminated_player(id);
@@ -1954,9 +2146,9 @@ impl Game {
                     .get(&id)
                     .map(|ec| ec.toughness)
                     .unwrap_or_else(|| c.effective_toughness());
-                let ind = eval_chars
-                    .get(&id)
-                    .map_or(false, |ec| ec.has_keyword(crate::duels::rules::KeywordAbility::Indestructible));
+                let ind = eval_chars.get(&id).map_or(false, |ec| {
+                    ec.has_keyword(crate::duels::rules::KeywordAbility::Indestructible)
+                });
                 if t <= 0 {
                     true
                 } else if !ind && c.damage_marked > 0 && c.damage_marked >= t {
@@ -1969,30 +2161,51 @@ impl Game {
             .collect();
 
         for (id, name) in dead_creatures {
-            self.log(format!("💀 CR 704.5g: {name} subisce danno letale e viene distrutta."));
+            self.log(format!(
+                "💀 CR 704.5g: {name} subisce danno letale e viene distrutta."
+            ));
             self.relocate(id, To::Graveyard);
             action_taken = true;
         }
 
         // CR 704.5i: If a planeswalker has loyalty 0 or less, it's put into its owner's graveyard.
-        let dead_planeswalkers: Vec<(Id, String)> = self.cards.iter()
+        let dead_planeswalkers: Vec<(Id, String)> = self
+            .cards
+            .iter()
             .filter(|(_, c)| {
-                c.zone == Zone::Battlefield &&
-                (c.info.type_line.as_deref().unwrap_or("").to_lowercase().contains("planeswalker")
-                 || get_card_definition(&c.info.name, c.info.type_line.as_deref(), c.info.oracle.as_deref(), c.info.mana_cost.as_deref()).kinds.contains(&CardKind::Planeswalker))
-                && *c.counters.get("loyalty").unwrap_or(&0) <= 0
+                c.zone == Zone::Battlefield
+                    && (c
+                        .info
+                        .type_line
+                        .as_deref()
+                        .unwrap_or("")
+                        .to_lowercase()
+                        .contains("planeswalker")
+                        || get_card_definition(
+                            &c.info.name,
+                            c.info.type_line.as_deref(),
+                            c.info.oracle.as_deref(),
+                            c.info.mana_cost.as_deref(),
+                        )
+                        .kinds
+                        .contains(&CardKind::Planeswalker))
+                    && *c.counters.get("loyalty").unwrap_or(&0) <= 0
             })
             .map(|(id, c)| (*id, c.info.name.clone()))
             .collect();
 
         for (id, name) in dead_planeswalkers {
-            self.log(format!("CR 704.5i: {name} ha 0 o meno segnalini fedeltà e viene messo nel cimitero."));
+            self.log(format!(
+                "CR 704.5i: {name} ha 0 o meno segnalini fedeltà e viene messo nel cimitero."
+            ));
             self.relocate(id, To::Graveyard);
             action_taken = true;
         }
 
         // CR 704.5d: Tokens in zones other than the battlefield cease to exist
-        let dead_tokens: Vec<Id> = self.cards.iter()
+        let dead_tokens: Vec<Id> = self
+            .cards
+            .iter()
             .filter(|(_, c)| c.token && c.zone != Zone::Battlefield)
             .map(|(id, _)| *id)
             .collect();
@@ -2003,7 +2216,9 @@ impl Game {
         }
 
         // CR 704.5q: +1/+1 and -1/-1 counter annihilation
-        let annihilations: Vec<(Id, i16, String)> = self.cards.iter()
+        let annihilations: Vec<(Id, i16, String)> = self
+            .cards
+            .iter()
             .filter(|(_, c)| c.zone == Zone::Battlefield)
             .filter_map(|(id, c)| {
                 let p = c.counters.get("+1/+1").copied().unwrap_or(0);
@@ -2044,17 +2259,20 @@ impl Game {
         for ((ctrl, name), ids) in legend_groups {
             if ids.len() > 1 {
                 if self.pending_decision.is_none() {
-                    let dup_cards: Vec<(Id, String)> = ids.iter()
+                    let dup_cards: Vec<(Id, String)> = ids
+                        .iter()
                         .filter_map(|&cid| self.cards.get(&cid).map(|c| (cid, c.info.name.clone())))
                         .collect();
                     self.enqueue_decision(crate::duels::rules::create_legend_rule_decision(
-                        ctrl,
-                        &name,
-                        &dup_cards,
+                        ctrl, &name, &dup_cards,
                     ));
                     self.log(format!("👑 CR 704.5j: Regola delle Leggende per '{name}' — controllore deve scegliere una copia."));
                     action_taken = true;
-                } else if self.pending_decision.as_ref().map_or(false, |d| d.kind != DecisionKind::LegendRuleChoice) {
+                } else if self
+                    .pending_decision
+                    .as_ref()
+                    .map_or(false, |d| d.kind != DecisionKind::LegendRuleChoice)
+                {
                     for extra_id in ids.into_iter().skip(1) {
                         self.log(format!("👑 CR 704.5j: Regola delle Leggende applicata su '{name}' (copia al cimitero)."));
                         self.relocate(extra_id, To::Graveyard);
@@ -2068,7 +2286,10 @@ impl Game {
             self.stage = Stage::Finished;
             self.priority = None;
             if let Some(winner) = self.players.iter().find(|p| !p.public.conceded) {
-                self.log(format!("🏆 Partita conclusa! Vittoria per {}.", winner.public.name));
+                self.log(format!(
+                    "🏆 Partita conclusa! Vittoria per {}.",
+                    winner.public.name
+                ));
             }
         }
         action_taken
@@ -2078,9 +2299,12 @@ impl Game {
         // CR 800.4a: When a player leaves the game, all objects owned by that player leave the game
         self.cards.retain(|_, c| c.owner != eliminated);
         self.stack.retain(|item| item.actor != eliminated);
-        self.continuous_effects.retain(|e| e.controller != eliminated);
-        self.replacement_effects.retain(|e| e.controller != eliminated);
-        self.delayed_triggers.retain(|dt| dt.controller != eliminated);
+        self.continuous_effects
+            .retain(|e| e.controller != eliminated);
+        self.replacement_effects
+            .retain(|e| e.controller != eliminated);
+        self.delayed_triggers
+            .retain(|dt| dt.controller != eliminated);
         if self.priority == Some(eliminated) {
             let next = self.next(eliminated);
             self.priority = Some(next);
@@ -2294,7 +2518,7 @@ impl Game {
     }
 
     pub fn emit_event(&mut self, event: crate::duels::rules::GameEvent) {
-        use crate::duels::rules::{GameEvent, TriggerCondition, TriggeredAbility, Effect};
+        use crate::duels::rules::{Effect, GameEvent, TriggerCondition, TriggeredAbility};
 
         let _active = self.active.unwrap_or(self.host);
 
@@ -2322,7 +2546,13 @@ impl Game {
                             );
                             if let Some((c_cond, desc, effs, _)) = def.static_trigger {
                                 if c_cond == cond {
-                                    return Some((c.id, c.info.name.clone(), c.controller, effs, desc));
+                                    return Some((
+                                        c.id,
+                                        c.info.name.clone(),
+                                        c.controller,
+                                        effs,
+                                        desc,
+                                    ));
                                 }
                             }
                             None
@@ -2342,10 +2572,19 @@ impl Game {
                     self.flush_pending_triggers();
                 }
             }
-            GameEvent::CreatureDied { card_id, controller, name } => {
+            GameEvent::CreatureDied {
+                card_id,
+                controller,
+                name,
+            } => {
                 // 1. The dying creature itself (LKI - its own death trigger, CR 603.6c)
                 let def = if let Some(c) = self.cards.get(card_id) {
-                    get_card_definition(&c.info.name, c.info.type_line.as_deref(), c.info.oracle.as_deref(), c.info.mana_cost.as_deref())
+                    get_card_definition(
+                        &c.info.name,
+                        c.info.type_line.as_deref(),
+                        c.info.oracle.as_deref(),
+                        c.info.mana_cost.as_deref(),
+                    )
                 } else {
                     get_card_definition(name, None, None, None)
                 };
@@ -2368,7 +2607,12 @@ impl Game {
                     .values()
                     .filter(|c| c.zone == Zone::Battlefield && c.id != *card_id)
                     .filter_map(|c| {
-                        let c_def = get_card_definition(&c.info.name, c.info.type_line.as_deref(), c.info.oracle.as_deref(), c.info.mana_cost.as_deref());
+                        let c_def = get_card_definition(
+                            &c.info.name,
+                            c.info.type_line.as_deref(),
+                            c.info.oracle.as_deref(),
+                            c.info.mana_cost.as_deref(),
+                        );
                         if let Some((cond, desc, effs, _)) = c_def.static_trigger {
                             if cond == TriggerCondition::WheneverCreatureDies {
                                 return Some((c.id, c.info.name.clone(), c.controller, effs, desc));
@@ -2390,10 +2634,19 @@ impl Game {
                 }
                 self.flush_pending_triggers();
             }
-            GameEvent::AttackDeclared { attacker_id, controller, .. } => {
+            GameEvent::AttackDeclared {
+                attacker_id,
+                controller,
+                ..
+            } => {
                 // Attacking creature itself (e.g. Hero of Bladehold)
                 if let Some(att_card) = self.cards.get(attacker_id) {
-                    let def = get_card_definition(&att_card.info.name, att_card.info.type_line.as_deref(), att_card.info.oracle.as_deref(), att_card.info.mana_cost.as_deref());
+                    let def = get_card_definition(
+                        &att_card.info.name,
+                        att_card.info.type_line.as_deref(),
+                        att_card.info.oracle.as_deref(),
+                        att_card.info.mana_cost.as_deref(),
+                    );
                     if let Some((cond, desc, effs, _)) = def.static_trigger {
                         if cond == TriggerCondition::WheneverAttacks {
                             self.queue_trigger(TriggeredAbility::new(
@@ -2414,7 +2667,12 @@ impl Game {
                     .values()
                     .filter(|c| c.zone == Zone::Battlefield && c.id != *attacker_id)
                     .filter_map(|c| {
-                        let c_def = get_card_definition(&c.info.name, c.info.type_line.as_deref(), c.info.oracle.as_deref(), c.info.mana_cost.as_deref());
+                        let c_def = get_card_definition(
+                            &c.info.name,
+                            c.info.type_line.as_deref(),
+                            c.info.oracle.as_deref(),
+                            c.info.mana_cost.as_deref(),
+                        );
                         if let Some((cond, desc, effs, _)) = c_def.static_trigger {
                             if cond == TriggerCondition::WheneverAttacks {
                                 return Some((c.id, c.info.name.clone(), c.controller, effs, desc));
@@ -2436,7 +2694,13 @@ impl Game {
                 }
                 self.flush_pending_triggers();
             }
-            GameEvent::PermanentEntered { card_id, controller, name, is_creature, .. } => {
+            GameEvent::PermanentEntered {
+                card_id,
+                controller,
+                name,
+                is_creature,
+                ..
+            } => {
                 // 1. ETB effects of the entering permanent itself (e.g. Mulldrifter, Tranquil Cove, Emry)
                 let (c_type, c_oracle, c_cost) = self
                     .cards
@@ -2485,10 +2749,21 @@ impl Game {
                         .values()
                         .filter(|c| c.zone == Zone::Battlefield && c.id != *card_id)
                         .filter_map(|c| {
-                            let c_def = get_card_definition(&c.info.name, c.info.type_line.as_deref(), c.info.oracle.as_deref(), c.info.mana_cost.as_deref());
+                            let c_def = get_card_definition(
+                                &c.info.name,
+                                c.info.type_line.as_deref(),
+                                c.info.oracle.as_deref(),
+                                c.info.mana_cost.as_deref(),
+                            );
                             if let Some((cond, desc, effs, _)) = c_def.static_trigger {
                                 if cond == TriggerCondition::WheneverAnotherCreatureEnters {
-                                    return Some((c.id, c.info.name.clone(), c.controller, effs, desc));
+                                    return Some((
+                                        c.id,
+                                        c.info.name.clone(),
+                                        c.controller,
+                                        effs,
+                                        desc,
+                                    ));
                                 }
                             }
                             None
@@ -2514,7 +2789,12 @@ impl Game {
                     .values()
                     .filter(|c| c.zone == Zone::Battlefield && c.controller == *player)
                     .filter_map(|c| {
-                        let c_def = get_card_definition(&c.info.name, c.info.type_line.as_deref(), c.info.oracle.as_deref(), c.info.mana_cost.as_deref());
+                        let c_def = get_card_definition(
+                            &c.info.name,
+                            c.info.type_line.as_deref(),
+                            c.info.oracle.as_deref(),
+                            c.info.mana_cost.as_deref(),
+                        );
                         if let Some((cond, desc, effs, _)) = c_def.static_trigger {
                             if cond == TriggerCondition::WheneverYouDrawCard {
                                 return Some((c.id, c.info.name.clone(), c.controller, effs, desc));
@@ -2544,7 +2824,12 @@ impl Game {
                     .values()
                     .filter(|c| c.zone == Zone::Battlefield && c.controller == *player)
                     .filter_map(|c| {
-                        let c_def = get_card_definition(&c.info.name, c.info.type_line.as_deref(), c.info.oracle.as_deref(), c.info.mana_cost.as_deref());
+                        let c_def = get_card_definition(
+                            &c.info.name,
+                            c.info.type_line.as_deref(),
+                            c.info.oracle.as_deref(),
+                            c.info.mana_cost.as_deref(),
+                        );
                         if let Some((cond, desc, effs, _)) = c_def.static_trigger {
                             if cond == TriggerCondition::WheneverLifeGained {
                                 return Some((c.id, c.info.name.clone(), c.controller, effs, desc));
@@ -2572,10 +2857,22 @@ impl Game {
                     .values()
                     .filter(|c| c.zone == Zone::Battlefield && c.controller != *controller)
                     .filter_map(|c| {
-                        let c_def = get_card_definition(&c.info.name, c.info.type_line.as_deref(), c.info.oracle.as_deref(), c.info.mana_cost.as_deref());
+                        let c_def = get_card_definition(
+                            &c.info.name,
+                            c.info.type_line.as_deref(),
+                            c.info.oracle.as_deref(),
+                            c.info.mana_cost.as_deref(),
+                        );
                         if let Some((cond, desc, effs, pay)) = c_def.static_trigger {
                             if cond == TriggerCondition::WheneverOpponentCastsSpell {
-                                return Some((c.id, c.info.name.clone(), c.controller, effs, desc, pay));
+                                return Some((
+                                    c.id,
+                                    c.info.name.clone(),
+                                    c.controller,
+                                    effs,
+                                    desc,
+                                    pay,
+                                ));
                             }
                         }
                         None
@@ -2597,10 +2894,19 @@ impl Game {
                 }
                 self.flush_pending_triggers();
             }
-            GameEvent::CombatDamageDealt { source, target_player, .. } => {
+            GameEvent::CombatDamageDealt {
+                source,
+                target_player,
+                ..
+            } => {
                 if target_player.is_some() {
                     if let Some(src_card) = self.cards.get(source) {
-                        let def = get_card_definition(&src_card.info.name, src_card.info.type_line.as_deref(), src_card.info.oracle.as_deref(), src_card.info.mana_cost.as_deref());
+                        let def = get_card_definition(
+                            &src_card.info.name,
+                            src_card.info.type_line.as_deref(),
+                            src_card.info.oracle.as_deref(),
+                            src_card.info.mana_cost.as_deref(),
+                        );
                         if let Some((cond, desc, effs, _)) = def.static_trigger {
                             if cond == TriggerCondition::WheneverDealsCombatDamage {
                                 self.queue_trigger(TriggeredAbility::new(
@@ -2617,13 +2923,22 @@ impl Game {
                     self.flush_pending_triggers();
                 }
             }
-            GameEvent::AbilityActivated { controller, is_loyalty: true, .. } => {
+            GameEvent::AbilityActivated {
+                controller,
+                is_loyalty: true,
+                ..
+            } => {
                 let loyalty_triggers: Vec<(Id, String, Id, Vec<Effect>, String)> = self
                     .cards
                     .values()
                     .filter(|c| c.zone == Zone::Battlefield && c.controller == *controller)
                     .filter_map(|c| {
-                        let c_def = get_card_definition(&c.info.name, c.info.type_line.as_deref(), c.info.oracle.as_deref(), c.info.mana_cost.as_deref());
+                        let c_def = get_card_definition(
+                            &c.info.name,
+                            c.info.type_line.as_deref(),
+                            c.info.oracle.as_deref(),
+                            c.info.mana_cost.as_deref(),
+                        );
                         if let Some((cond, desc, effs, _)) = c_def.static_trigger {
                             if cond == TriggerCondition::WheneverYouActivateLoyalty {
                                 return Some((c.id, c.info.name.clone(), c.controller, effs, desc));
@@ -2662,7 +2977,10 @@ impl Game {
         let triggers = std::mem::take(&mut self.pending_triggers);
         let sorted = crate::duels::rules::sort_triggers_apnap(triggers, active, &turn_order);
         for trig in sorted {
-            self.log(format!("⚡ Innescata (APNAP CR 603.3b): {} di {}", trig.description, trig.source_name));
+            self.log(format!(
+                "⚡ Innescata (APNAP CR 603.3b): {} di {}",
+                trig.description, trig.source_name
+            ));
             self.stack.push(StackItem {
                 id: Id::new_v4(),
                 actor: trig.controller,
@@ -2674,7 +2992,10 @@ impl Game {
                 effects: trig.effects,
             });
         }
-        if !self.stack.is_empty() && self.priority.is_none() && !matches!(self.phase, Phase::Untap | Phase::Cleanup) {
+        if !self.stack.is_empty()
+            && self.priority.is_none()
+            && !matches!(self.phase, Phase::Untap | Phase::Cleanup)
+        {
             self.priority = self.active;
         }
     }
@@ -2686,31 +3007,47 @@ impl Game {
         target: &str,
         source_card: Option<Id>,
     ) {
-        let Ok(seat_idx) = self.seat(actor) else { return; };
+        let Ok(seat_idx) = self.seat(actor) else {
+            return;
+        };
         let player_name = self.players[seat_idx].public.name.clone();
 
         match effect {
             Effect::DrawCards { count } => {
                 let drawn = self.draw(seat_idx, *count, Zone::Hand);
-                self.log(format!("🔮 {player_name} pesca {drawn} carte dall'effetto."));
+                self.log(format!(
+                    "🔮 {player_name} pesca {drawn} carte dall'effetto."
+                ));
             }
             Effect::GainLife { amount } => {
-                self.players[seat_idx].public.life =
-                    self.players[seat_idx].public.life.saturating_add(*amount as i32);
+                self.players[seat_idx].public.life = self.players[seat_idx]
+                    .public
+                    .life
+                    .saturating_add(*amount as i32);
                 let plife = self.players[seat_idx].public.life;
-                self.log(format!("💚 {player_name} guadagna {amount} punti vita (totale: {plife})."));
+                self.log(format!(
+                    "💚 {player_name} guadagna {amount} punti vita (totale: {plife})."
+                ));
                 self.on_life_gained(actor, *amount);
             }
             Effect::LoseLife { amount } => {
-                self.players[seat_idx].public.life =
-                    self.players[seat_idx].public.life.saturating_sub(*amount as i32);
-                self.log(format!("💔 {player_name} perde {amount} punti vita (totale: {}).", self.players[seat_idx].public.life));
+                self.players[seat_idx].public.life = self.players[seat_idx]
+                    .public
+                    .life
+                    .saturating_sub(*amount as i32);
+                self.log(format!(
+                    "💔 {player_name} perde {amount} punti vita (totale: {}).",
+                    self.players[seat_idx].public.life
+                ));
             }
             Effect::DealDamage { amount } => {
                 let mut target_hit = false;
                 let num_players = self.players.len();
                 for i in 0..num_players {
-                    if !self.players[i].public.conceded && (self.players[i].public.name.eq_ignore_ascii_case(target) || target.contains(&self.players[i].public.name)) {
+                    if !self.players[i].public.conceded
+                        && (self.players[i].public.name.eq_ignore_ascii_case(target)
+                            || target.contains(&self.players[i].public.name))
+                    {
                         let target_id = self.players[i].public.id;
                         let effective = self.calculate_effective_damage(
                             *amount,
@@ -2721,22 +3058,44 @@ impl Game {
                             target_id,
                             crate::duels::rules::AppliedReplacementOrder::Default,
                         );
-                        self.players[i].public.life = self.players[i].public.life.saturating_sub(effective as i32);
+                        self.players[i].public.life =
+                            self.players[i].public.life.saturating_sub(effective as i32);
                         let pname = self.players[i].public.name.clone();
                         let plife = self.players[i].public.life;
-                        self.log(format!("⚡ Inflitti {effective} danni a {pname} (vita: {plife})."));
+                        self.log(format!(
+                            "⚡ Inflitti {effective} danni a {pname} (vita: {plife})."
+                        ));
                         target_hit = true;
                         break;
                     }
                 }
                 // Check if target is a planeswalker on the battlefield
                 if !target_hit && !target.trim().is_empty() {
-                    let pw_id = self.cards.iter().find(|(id, c)| {
-                        c.zone == Zone::Battlefield &&
-                        (id.to_string() == target || c.info.name.eq_ignore_ascii_case(target) || target.contains(&c.info.name)) &&
-                        (c.info.type_line.as_deref().unwrap_or("").to_lowercase().contains("planeswalker")
-                         || get_card_definition(&c.info.name, c.info.type_line.as_deref(), c.info.oracle.as_deref(), c.info.mana_cost.as_deref()).kinds.contains(&CardKind::Planeswalker))
-                    }).map(|(&id, _)| id);
+                    let pw_id = self
+                        .cards
+                        .iter()
+                        .find(|(id, c)| {
+                            c.zone == Zone::Battlefield
+                                && (id.to_string() == target
+                                    || c.info.name.eq_ignore_ascii_case(target)
+                                    || target.contains(&c.info.name))
+                                && (c
+                                    .info
+                                    .type_line
+                                    .as_deref()
+                                    .unwrap_or("")
+                                    .to_lowercase()
+                                    .contains("planeswalker")
+                                    || get_card_definition(
+                                        &c.info.name,
+                                        c.info.type_line.as_deref(),
+                                        c.info.oracle.as_deref(),
+                                        c.info.mana_cost.as_deref(),
+                                    )
+                                    .kinds
+                                    .contains(&CardKind::Planeswalker))
+                        })
+                        .map(|(&id, _)| id);
 
                     if let Some(pid) = pw_id {
                         let pw_ctrl = self.cards[&pid].controller;
@@ -2760,11 +3119,24 @@ impl Game {
                 }
                 // Check if target is a creature on the battlefield
                 if !target_hit && !target.trim().is_empty() {
-                    let cr_id = self.cards.iter().find(|(id, c)| {
-                        c.zone == Zone::Battlefield &&
-                        (id.to_string() == target || c.info.name.eq_ignore_ascii_case(target) || target.contains(&c.info.name)) &&
-                        (c.info.type_line.as_deref().unwrap_or("").to_lowercase().contains("creature") || c.info.power.is_some())
-                    }).map(|(&id, _)| id);
+                    let cr_id = self
+                        .cards
+                        .iter()
+                        .find(|(id, c)| {
+                            c.zone == Zone::Battlefield
+                                && (id.to_string() == target
+                                    || c.info.name.eq_ignore_ascii_case(target)
+                                    || target.contains(&c.info.name))
+                                && (c
+                                    .info
+                                    .type_line
+                                    .as_deref()
+                                    .unwrap_or("")
+                                    .to_lowercase()
+                                    .contains("creature")
+                                    || c.info.power.is_some())
+                        })
+                        .map(|(&id, _)| id);
 
                     if let Some(cid) = cr_id {
                         let cr_ctrl = self.cards[&cid].controller;
@@ -2795,7 +3167,10 @@ impl Game {
                     }
                 }
                 if !target_hit {
-                    let opp_idx = self.players.iter().position(|p| p.public.id != actor && !p.public.conceded);
+                    let opp_idx = self
+                        .players
+                        .iter()
+                        .position(|p| p.public.id != actor && !p.public.conceded);
                     if let Some(idx) = opp_idx {
                         let target_id = self.players[idx].public.id;
                         let effective = self.calculate_effective_damage(
@@ -2807,29 +3182,49 @@ impl Game {
                             target_id,
                             crate::duels::rules::AppliedReplacementOrder::Default,
                         );
-                        self.players[idx].public.life = self.players[idx].public.life.saturating_sub(effective as i32);
+                        self.players[idx].public.life = self.players[idx]
+                            .public
+                            .life
+                            .saturating_sub(effective as i32);
                         let pname = self.players[idx].public.name.clone();
                         let plife = self.players[idx].public.life;
-                        self.log(format!("⚡ Inflitti {effective} danni a {pname} (vita: {plife})."));
+                        self.log(format!(
+                            "⚡ Inflitti {effective} danni a {pname} (vita: {plife})."
+                        ));
                     }
                 }
             }
             Effect::AddMana { pool } => {
                 self.players[seat_idx].public.mana_pool.add(*pool);
-                self.log(format!("✨ {player_name} riserva di mana: {}.", self.players[seat_idx].public.mana_pool.total()));
+                self.log(format!(
+                    "✨ {player_name} riserva di mana: {}.",
+                    self.players[seat_idx].public.mana_pool.total()
+                ));
             }
             Effect::TapPermanent => {
-                if let Some(target_card) = self.cards.values_mut().find(|c| c.zone == Zone::Battlefield && c.info.name.eq_ignore_ascii_case(target)) {
+                if let Some(target_card) = self.cards.values_mut().find(|c| {
+                    c.zone == Zone::Battlefield && c.info.name.eq_ignore_ascii_case(target)
+                }) {
                     target_card.tapped = true;
                 }
             }
             Effect::UntapPermanent => {
-                if let Some(target_card) = self.cards.values_mut().find(|c| c.zone == Zone::Battlefield && c.info.name.eq_ignore_ascii_case(target)) {
+                if let Some(target_card) = self.cards.values_mut().find(|c| {
+                    c.zone == Zone::Battlefield && c.info.name.eq_ignore_ascii_case(target)
+                }) {
                     target_card.tapped = false;
                 }
             }
             Effect::DestroyPermanent => {
-                let target_id = self.cards.iter().find(|(_, c)| c.zone == Zone::Battlefield && (c.info.name.eq_ignore_ascii_case(target) || target.contains(&c.info.name))).map(|(&id, _)| id);
+                let target_id = self
+                    .cards
+                    .iter()
+                    .find(|(_, c)| {
+                        c.zone == Zone::Battlefield
+                            && (c.info.name.eq_ignore_ascii_case(target)
+                                || target.contains(&c.info.name))
+                    })
+                    .map(|(&id, _)| id);
                 if let Some(cid) = target_id {
                     let name = self.cards[&cid].info.name.clone();
                     self.relocate(cid, To::Graveyard);
@@ -2837,7 +3232,15 @@ impl Game {
                 }
             }
             Effect::ExilePermanent => {
-                let target_id = self.cards.iter().find(|(_, c)| c.zone == Zone::Battlefield && (c.info.name.eq_ignore_ascii_case(target) || target.contains(&c.info.name))).map(|(&id, _)| id);
+                let target_id = self
+                    .cards
+                    .iter()
+                    .find(|(_, c)| {
+                        c.zone == Zone::Battlefield
+                            && (c.info.name.eq_ignore_ascii_case(target)
+                                || target.contains(&c.info.name))
+                    })
+                    .map(|(&id, _)| id);
                 if let Some(cid) = target_id {
                     let name = self.cards[&cid].info.name.clone();
                     let is_cmd = self.cards[&cid].commander;
@@ -2845,7 +3248,12 @@ impl Game {
                     self.log(format!("🌀 {name} viene esiliato."));
                 }
             }
-            Effect::CreateToken { name, power, toughness, count } => {
+            Effect::CreateToken {
+                name,
+                power,
+                toughness,
+                count,
+            } => {
                 for _ in 0..*count {
                     let tid = self.insert(
                         actor,
@@ -2878,7 +3286,10 @@ impl Game {
             }
             Effect::CounterSpell => {
                 let target_idx = if !target.trim().is_empty() {
-                    self.stack.iter().position(|s| s.card.is_some() && (s.name.eq_ignore_ascii_case(target) || target.contains(&s.name)))
+                    self.stack.iter().position(|s| {
+                        s.card.is_some()
+                            && (s.name.eq_ignore_ascii_case(target) || target.contains(&s.name))
+                    })
                 } else {
                     self.stack.iter().position(|s| s.card.is_some())
                 };
@@ -2892,8 +3303,12 @@ impl Game {
             }
             Effect::RhysticStudy => {
                 let opponent_id = Id::parse_str(target).unwrap_or(actor);
-                let opponent_name = self.players.iter().find(|p| p.public.id == opponent_id)
-                    .map(|p| p.public.name.clone()).unwrap_or_else(|| "Avversario".into());
+                let opponent_name = self
+                    .players
+                    .iter()
+                    .find(|p| p.public.id == opponent_id)
+                    .map(|p| p.public.name.clone())
+                    .unwrap_or_else(|| "Avversario".into());
 
                 self.enqueue_decision(PendingDecision {
                     id: Id::new_v4(),
@@ -2927,16 +3342,41 @@ impl Game {
                 for cid in card_ids {
                     let card = self.cards.get_mut(&cid).unwrap();
                     if card.controller == actor && card.zone == Zone::Battlefield {
-                        let is_creature = card.info.type_line.as_deref().unwrap_or("").to_lowercase().contains("creature")
+                        let is_creature = card
+                            .info
+                            .type_line
+                            .as_deref()
+                            .unwrap_or("")
+                            .to_lowercase()
+                            .contains("creature")
                             || card.info.power.is_some();
-                        let is_planeswalker = card.info.type_line.as_deref().unwrap_or("").to_lowercase().contains("planeswalker")
-                            || get_card_definition(&card.info.name, card.info.type_line.as_deref(), card.info.oracle.as_deref(), card.info.mana_cost.as_deref()).kinds.contains(&CardKind::Planeswalker);
+                        let is_planeswalker = card
+                            .info
+                            .type_line
+                            .as_deref()
+                            .unwrap_or("")
+                            .to_lowercase()
+                            .contains("planeswalker")
+                            || get_card_definition(
+                                &card.info.name,
+                                card.info.type_line.as_deref(),
+                                card.info.oracle.as_deref(),
+                                card.info.mana_cost.as_deref(),
+                            )
+                            .kinds
+                            .contains(&CardKind::Planeswalker);
 
                         if is_creature {
                             *card.counters.entry("+1/+1".into()).or_insert(0) += 1;
                             creatures_buffed += 1;
                         }
-                        if is_planeswalker && !card.info.name.to_lowercase().contains("ajani, the greathearted") {
+                        if is_planeswalker
+                            && !card
+                                .info
+                                .name
+                                .to_lowercase()
+                                .contains("ajani, the greathearted")
+                        {
                             *card.counters.entry("loyalty".into()).or_insert(0) += 1;
                             planeswalkers_buffed += 1;
                         }
@@ -2950,7 +3390,13 @@ impl Game {
                 for cid in card_ids {
                     let card = self.cards.get_mut(&cid).unwrap();
                     if card.controller == actor && card.zone == Zone::Battlefield {
-                        let is_creature = card.info.type_line.as_deref().unwrap_or("").to_lowercase().contains("creature")
+                        let is_creature = card
+                            .info
+                            .type_line
+                            .as_deref()
+                            .unwrap_or("")
+                            .to_lowercase()
+                            .contains("creature")
                             || card.info.power.is_some();
                         if is_creature {
                             *card.counters.entry("+1/+0".into()).or_insert(0) += 1;
@@ -2961,12 +3407,26 @@ impl Game {
                 self.log(format!("🔥 Ajani Unrelenting +1: {count} creature prendono +1/+0 e rapidità fino alla fine del turno."));
             }
             Effect::AjaniUnrelentingMinusTwo => {
-                let creature_count = self.cards.values()
-                    .filter(|c| c.controller == actor && c.zone == Zone::Battlefield &&
-                            (c.info.type_line.as_deref().unwrap_or("").to_lowercase().contains("creature") || c.info.power.is_some()))
+                let creature_count = self
+                    .cards
+                    .values()
+                    .filter(|c| {
+                        c.controller == actor
+                            && c.zone == Zone::Battlefield
+                            && (c
+                                .info
+                                .type_line
+                                .as_deref()
+                                .unwrap_or("")
+                                .to_lowercase()
+                                .contains("creature")
+                                || c.info.power.is_some())
+                    })
                     .count();
 
-                let hand_cards: Vec<Id> = self.cards.iter()
+                let hand_cards: Vec<Id> = self
+                    .cards
+                    .iter()
                     .filter(|(_, c)| c.controller == actor && c.zone == Zone::Hand)
                     .map(|(id, _)| *id)
                     .collect();
@@ -2979,9 +3439,21 @@ impl Game {
                 self.log(format!("🌀 Ajani Unrelenting -2: Scartate {discarded} carte e pescate {drawn} carte ({creature_count} creature controllate)."));
             }
             Effect::AjaniUnrelentingMinusThree => {
-                let target_cards: Vec<Id> = self.cards.iter()
-                    .filter(|(_, c)| c.zone == Zone::Battlefield && !c.token &&
-                            (c.info.type_line.as_deref().unwrap_or("").to_lowercase().contains("creature") || c.info.power.is_some()))
+                let target_cards: Vec<Id> = self
+                    .cards
+                    .iter()
+                    .filter(|(_, c)| {
+                        c.zone == Zone::Battlefield
+                            && !c.token
+                            && (c
+                                .info
+                                .type_line
+                                .as_deref()
+                                .unwrap_or("")
+                                .to_lowercase()
+                                .contains("creature")
+                                || c.info.power.is_some())
+                    })
                     .map(|(id, _)| *id)
                     .collect();
                 for cid in target_cards {
@@ -2989,7 +3461,9 @@ impl Game {
                         card.damage_marked += 4;
                     }
                 }
-                self.log("⚡ Ajani Unrelenting -3: Inflitti 4 danni a ogni creatura non-pedina.".into());
+                self.log(
+                    "⚡ Ajani Unrelenting -3: Inflitti 4 danni a ogni creatura non-pedina.".into(),
+                );
                 self.check_state_based_actions();
             }
             Effect::ChandraTorchOfDefiancePlusOneA => {
@@ -3000,7 +3474,12 @@ impl Game {
                         card.zone = Zone::Exile;
                         card.order = self.order;
                     }
-                    let opp_ids: Vec<Id> = self.players.iter().filter(|p| p.public.id != actor).map(|p| p.public.id).collect();
+                    let opp_ids: Vec<Id> = self
+                        .players
+                        .iter()
+                        .filter(|p| p.public.id != actor)
+                        .map(|p| p.public.id)
+                        .collect();
                     for opp_id in opp_ids {
                         if let Some(p) = self.players.iter_mut().find(|p| p.public.id == opp_id) {
                             p.public.life -= 2;
@@ -3011,17 +3490,37 @@ impl Game {
                 }
             }
             Effect::ChandraTorchOfDefiancePlusOneB => {
-                self.players[seat_idx].public.mana_pool.add(crate::duels::rules::types::ManaPool { red: 2, ..Default::default() });
-                self.log("🔥 Chandra, Torch of Defiance +1: Aggiunto {R}{R} alla riserva di mana.".into());
+                self.players[seat_idx]
+                    .public
+                    .mana_pool
+                    .add(crate::duels::rules::types::ManaPool {
+                        red: 2,
+                        ..Default::default()
+                    });
+                self.log(
+                    "🔥 Chandra, Torch of Defiance +1: Aggiunto {R}{R} alla riserva di mana."
+                        .into(),
+                );
             }
             Effect::ChandraTorchOfDefianceMinusThree => {
                 let target_cid = Id::parse_str(target).ok();
                 let cid_to_damage = if let Some(cid) = target_cid {
                     Some(cid)
                 } else {
-                    self.cards.iter()
-                        .filter(|(_, c)| c.controller != actor && c.zone == Zone::Battlefield &&
-                                (c.info.type_line.as_deref().unwrap_or("").to_lowercase().contains("creature") || c.info.power.is_some()))
+                    self.cards
+                        .iter()
+                        .filter(|(_, c)| {
+                            c.controller != actor
+                                && c.zone == Zone::Battlefield
+                                && (c
+                                    .info
+                                    .type_line
+                                    .as_deref()
+                                    .unwrap_or("")
+                                    .to_lowercase()
+                                    .contains("creature")
+                                    || c.info.power.is_some())
+                        })
                         .map(|(id, _)| *id)
                         .next()
                 };
@@ -3032,7 +3531,9 @@ impl Game {
                     } else {
                         "creatura".into()
                     };
-                    self.log(format!("🔥 Chandra, Torch of Defiance -3: Inflitti 4 danni a {card_name}."));
+                    self.log(format!(
+                        "🔥 Chandra, Torch of Defiance -3: Inflitti 4 danni a {card_name}."
+                    ));
                     self.check_state_based_actions();
                 }
             }
@@ -3040,7 +3541,9 @@ impl Game {
                 self.log("🔥 Chandra, Torch of Defiance -7: Ottenuto emblema: 'Ogniqualvolta lanci una magia, questo emblema infligge 5 danni a un qualsiasi bersaglio.'".into());
             }
             Effect::DiscardHand => {
-                let hand_cards: Vec<Id> = self.cards.iter()
+                let hand_cards: Vec<Id> = self
+                    .cards
+                    .iter()
                     .filter(|(_, c)| c.controller == actor && c.zone == Zone::Hand)
                     .map(|(id, _)| *id)
                     .collect();
@@ -3048,20 +3551,48 @@ impl Game {
                 for hid in hand_cards {
                     self.relocate(hid, To::Graveyard);
                 }
-                self.log(format!("🌀 {player_name} scarta la propria mano ({count} carte)."));
+                self.log(format!(
+                    "🌀 {player_name} scarta la propria mano ({count} carte)."
+                ));
             }
             Effect::DrawPerCreatureControlled => {
-                let creature_count = self.cards.values()
-                    .filter(|c| c.controller == actor && c.zone == Zone::Battlefield &&
-                            (c.info.type_line.as_deref().unwrap_or("").to_lowercase().contains("creature") || c.info.power.is_some()))
+                let creature_count = self
+                    .cards
+                    .values()
+                    .filter(|c| {
+                        c.controller == actor
+                            && c.zone == Zone::Battlefield
+                            && (c
+                                .info
+                                .type_line
+                                .as_deref()
+                                .unwrap_or("")
+                                .to_lowercase()
+                                .contains("creature")
+                                || c.info.power.is_some())
+                    })
                     .count();
                 let drawn = self.draw(seat_idx, creature_count, Zone::Hand);
-                self.log(format!("🔮 {player_name} pesca {drawn} carte per le creature controllate."));
+                self.log(format!(
+                    "🔮 {player_name} pesca {drawn} carte per le creature controllate."
+                ));
             }
             Effect::DamageAllExceptTokens { amount } => {
-                let target_cards: Vec<Id> = self.cards.iter()
-                    .filter(|(_, c)| c.zone == Zone::Battlefield && !c.token &&
-                            (c.info.type_line.as_deref().unwrap_or("").to_lowercase().contains("creature") || c.info.power.is_some()))
+                let target_cards: Vec<Id> = self
+                    .cards
+                    .iter()
+                    .filter(|(_, c)| {
+                        c.zone == Zone::Battlefield
+                            && !c.token
+                            && (c
+                                .info
+                                .type_line
+                                .as_deref()
+                                .unwrap_or("")
+                                .to_lowercase()
+                                .contains("creature")
+                                || c.info.power.is_some())
+                    })
                     .map(|(id, _)| *id)
                     .collect();
                 for cid in target_cards {
@@ -3069,16 +3600,28 @@ impl Game {
                         card.damage_marked += *amount;
                     }
                 }
-                self.log(format!("⚡ Inflitti {amount} danni a ogni creatura non-pedina."));
+                self.log(format!(
+                    "⚡ Inflitti {amount} danni a ogni creatura non-pedina."
+                ));
                 self.check_state_based_actions();
             }
-            Effect::ModifyPowerToughnessUntilEndOfTurn { power, toughness, grant_haste } => {
+            Effect::ModifyPowerToughnessUntilEndOfTurn {
+                power,
+                toughness,
+                grant_haste,
+            } => {
                 let mut count = 0;
                 let card_ids: Vec<Id> = self.cards.keys().copied().collect();
                 for cid in card_ids {
                     let card = self.cards.get_mut(&cid).unwrap();
                     if card.controller == actor && card.zone == Zone::Battlefield {
-                        let is_creature = card.info.type_line.as_deref().unwrap_or("").to_lowercase().contains("creature")
+                        let is_creature = card
+                            .info
+                            .type_line
+                            .as_deref()
+                            .unwrap_or("")
+                            .to_lowercase()
+                            .contains("creature")
                             || card.info.power.is_some();
                         if is_creature {
                             if *power > 0 {
@@ -3088,32 +3631,34 @@ impl Game {
                         }
                     }
                 }
-                self.continuous_effects.push(crate::duels::rules::ContinuousEffect {
-                    id: Uuid::new_v4(),
-                    source_id: None,
-                    controller: actor,
-                    layer: crate::duels::rules::Layer::Layer7cModifyPT,
-                    duration: crate::duels::rules::EffectDuration::UntilEndOfTurn,
-                    timestamp: self.order,
-                    modifier: crate::duels::rules::ContinuousModifier::ModifyPowerToughness {
-                        power: *power,
-                        toughness: *toughness,
-                        filter: crate::duels::rules::TargetFilter::CreaturesYouControl,
-                    },
-                });
-                if *grant_haste {
-                    self.continuous_effects.push(crate::duels::rules::ContinuousEffect {
+                self.continuous_effects
+                    .push(crate::duels::rules::ContinuousEffect {
                         id: Uuid::new_v4(),
                         source_id: None,
                         controller: actor,
-                        layer: crate::duels::rules::Layer::Layer6Abilities,
+                        layer: crate::duels::rules::Layer::Layer7cModifyPT,
                         duration: crate::duels::rules::EffectDuration::UntilEndOfTurn,
                         timestamp: self.order,
-                        modifier: crate::duels::rules::ContinuousModifier::GrantKeyword {
-                            keyword: crate::duels::rules::KeywordAbility::Haste,
+                        modifier: crate::duels::rules::ContinuousModifier::ModifyPowerToughness {
+                            power: *power,
+                            toughness: *toughness,
                             filter: crate::duels::rules::TargetFilter::CreaturesYouControl,
                         },
                     });
+                if *grant_haste {
+                    self.continuous_effects
+                        .push(crate::duels::rules::ContinuousEffect {
+                            id: Uuid::new_v4(),
+                            source_id: None,
+                            controller: actor,
+                            layer: crate::duels::rules::Layer::Layer6Abilities,
+                            duration: crate::duels::rules::EffectDuration::UntilEndOfTurn,
+                            timestamp: self.order,
+                            modifier: crate::duels::rules::ContinuousModifier::GrantKeyword {
+                                keyword: crate::duels::rules::KeywordAbility::Haste,
+                                filter: crate::duels::rules::TargetFilter::CreaturesYouControl,
+                            },
+                        });
                 }
                 self.log(format!("✨ Potenziamento fine turno applicato a {count} creature (+{power}/+{toughness}, rapidità: {grant_haste})."));
             }
@@ -3134,7 +3679,9 @@ impl Game {
                 if let Some(s) = target_seat {
                     let milled = self.draw(s, *count, Zone::Graveyard);
                     let target_name = self.players[s].public.name.clone();
-                    self.log(format!("💀 {target_name} macina {milled} carte nel cimitero."));
+                    self.log(format!(
+                        "💀 {target_name} macina {milled} carte nel cimitero."
+                    ));
                 }
             }
             Effect::MillSelf { count } => {
@@ -3144,30 +3691,40 @@ impl Game {
                 ));
             }
             Effect::PreventDamage { amount } => {
-                self.replacement_effects.push(crate::duels::rules::ReplacementEffect {
-                    id: Id::new_v4(),
-                    source_id: None,
-                    controller: actor,
-                    kind: crate::duels::rules::ReplacementKind::PreventDamage {
-                        amount: *amount,
+                self.replacement_effects
+                    .push(crate::duels::rules::ReplacementEffect {
+                        id: Id::new_v4(),
                         source_id: None,
-                        target_id: Some(actor),
-                    },
-                });
+                        controller: actor,
+                        kind: crate::duels::rules::ReplacementKind::PreventDamage {
+                            amount: *amount,
+                            source_id: None,
+                            target_id: Some(actor),
+                        },
+                    });
                 self.log(format!(
                     "🛡️ Scudo di prevenzione: previene fino a {amount} danni inflitti a {player_name}."
                 ));
             }
             Effect::AddCounter { name, count } => {
                 let target_id = source_card.or_else(|| {
-                    self.cards.iter().find(|(_, c)| c.zone == Zone::Battlefield && (c.info.name.eq_ignore_ascii_case(target) || target.contains(&c.info.name))).map(|(&id, _)| id)
+                    self.cards
+                        .iter()
+                        .find(|(_, c)| {
+                            c.zone == Zone::Battlefield
+                                && (c.info.name.eq_ignore_ascii_case(target)
+                                    || target.contains(&c.info.name))
+                        })
+                        .map(|(&id, _)| id)
                 });
                 if let Some(cid) = target_id {
                     if let Some(c) = self.cards.get_mut(&cid) {
                         *c.counters.entry(name.clone()).or_insert(0) += *count;
                         let total = c.counters[name];
                         let cname = c.info.name.clone();
-                        self.log(format!("✨ Assegnato {count} segnalino {name} a {cname} (totale: {total})."));
+                        self.log(format!(
+                            "✨ Assegnato {count} segnalino {name} a {cname} (totale: {total})."
+                        ));
                     }
                 }
             }
@@ -3176,13 +3733,20 @@ impl Game {
     }
 
     pub fn on_life_gained(&mut self, player: Id, amount: i16) {
-        let player_name = self.seat(player).map(|s| self.players[s].public.name.clone()).unwrap_or_default();
-        self.log(format!("💚 Evento guadagno vita: {player_name} ha guadagnato {amount} punti vita."));
+        let player_name = self
+            .seat(player)
+            .map(|s| self.players[s].public.name.clone())
+            .unwrap_or_default();
+        self.log(format!(
+            "💚 Evento guadagno vita: {player_name} ha guadagnato {amount} punti vita."
+        ));
         self.emit_event(crate::duels::rules::GameEvent::LifeGained { player, amount });
     }
 
     pub fn on_permanent_entered(&mut self, card_id: Id, is_creature: bool, is_land: bool) {
-        let Some(card) = self.cards.get(&card_id).cloned() else { return; };
+        let Some(card) = self.cards.get(&card_id).cloned() else {
+            return;
+        };
         self.emit_event(crate::duels::rules::GameEvent::PermanentEntered {
             card_id,
             controller: card.controller,
@@ -3227,11 +3791,22 @@ impl Game {
                 None
             }
             Action::SetMaxPlayers { count } if self.stage == Stage::Lobby => {
-                check(actor == self.host, "Soltanto l'host può modificare il numero di partecipanti.")?;
-                check((2..=4).contains(&count), "I partecipanti devono essere tra 2 e 4.")?;
-                check(count >= self.players.len(), "Ci sono già più giocatori connessi di questo limite.")?;
+                check(
+                    actor == self.host,
+                    "Soltanto l'host può modificare il numero di partecipanti.",
+                )?;
+                check(
+                    (2..=4).contains(&count),
+                    "I partecipanti devono essere tra 2 e 4.",
+                )?;
+                check(
+                    count >= self.players.len(),
+                    "Ci sono già più giocatori connessi di questo limite.",
+                )?;
                 self.max_players = count;
-                Some(format!("{name} imposta il tavolo per {count} partecipanti."))
+                Some(format!(
+                    "{name} imposta il tavolo per {count} partecipanti."
+                ))
             }
             Action::Mulligan
                 if self.stage == Stage::Opening && !self.players[index].public.kept =>
@@ -3331,7 +3906,10 @@ impl Game {
             }
             Action::Scry { top, bottom } => {
                 let total = top.len() + bottom.len();
-                check((1..=20).contains(&total), "Numero di carte per profetizzare non valido.")?;
+                check(
+                    (1..=20).contains(&total),
+                    "Numero di carte per profetizzare non valido.",
+                )?;
                 let mut all_scry_cards = top.clone();
                 all_scry_cards.extend_from_slice(&bottom);
                 self.verify_ids(actor, &all_scry_cards, |card| card.zone == Zone::Library)?;
@@ -3360,12 +3938,17 @@ impl Game {
             }
             Action::Surveil { to_graveyard, top } => {
                 let total = to_graveyard.len() + top.len();
-                check((1..=20).contains(&total), "Numero di carte per sorvegliare non valido.")?;
+                check(
+                    (1..=20).contains(&total),
+                    "Numero di carte per sorvegliare non valido.",
+                )?;
                 let mut all_surveil_cards = to_graveyard.clone();
                 all_surveil_cards.extend_from_slice(&top);
                 self.verify_ids(actor, &all_surveil_cards, |card| card.zone == Zone::Library)?;
 
-                self.players[index].library.retain(|c| !all_surveil_cards.contains(c));
+                self.players[index]
+                    .library
+                    .retain(|c| !all_surveil_cards.contains(c));
 
                 // Move to_graveyard cards to graveyard
                 for id in &to_graveyard {
@@ -3438,11 +4021,19 @@ impl Game {
                     if shuffle { " e mescola" } else { "" }
                 ))
             }
-            Action::Place { cards, position, pile } => {
-                check(position.x <= MAT_LIMIT && position.y <= MAT_LIMIT, "Posizione fuori dal tavolo.")?;
+            Action::Place {
+                cards,
+                position,
+                pile,
+            } => {
+                check(
+                    position.x <= MAT_LIMIT && position.y <= MAT_LIMIT,
+                    "Posizione fuori dal tavolo.",
+                )?;
                 self.verify_ids(actor, &cards, |card| {
-                    card.zone != Zone::Stack && (card.zone != Zone::Library
-                        || self.players[index].viewed.contains(&card.id))
+                    card.zone != Zone::Stack
+                        && (card.zone != Zone::Library
+                            || self.players[index].viewed.contains(&card.id))
                 })?;
                 let anchor = self.cards[&cards[0]].position;
                 for (number, id) in cards.iter().copied().enumerate() {
@@ -3460,7 +4051,10 @@ impl Game {
                         let step = (number % 10) as i32;
                         (step * 12, step * 20)
                     } else if let (Some(anchor), Some(previous)) = (anchor, previous) {
-                        (i32::from(previous.x) - i32::from(anchor.x), i32::from(previous.y) - i32::from(anchor.y))
+                        (
+                            i32::from(previous.x) - i32::from(anchor.x),
+                            i32::from(previous.y) - i32::from(anchor.y),
+                        )
                     } else {
                         ((number % 6) as i32 * 75, (number / 6) as i32 * 145)
                     };
@@ -3471,7 +4065,13 @@ impl Game {
             Action::Flip { card } => {
                 self.board_ids(actor, &[card])?;
                 let card = self.cards.get_mut(&card).unwrap();
-                check(card.info.edition.as_ref().is_some_and(|edition| edition.faces.len() == 2), "Questa carta non ha un’altra faccia.")?;
+                check(
+                    card.info
+                        .edition
+                        .as_ref()
+                        .is_some_and(|edition| edition.faces.len() == 2),
+                    "Questa carta non ha un’altra faccia.",
+                )?;
                 card.face = 1 - card.face;
                 Some(format!("{name} gira {}.", card.info.name))
             }
@@ -3582,11 +4182,27 @@ impl Game {
                     "Dichiara gli attacchi durante il tuo combattimento.",
                 )?;
                 if let Some(target_id) = player {
-                    let is_player = self.seat(target_id).is_ok_and(|s| target_id != actor && !self.players[s].public.conceded);
+                    let is_player = self
+                        .seat(target_id)
+                        .is_ok_and(|s| target_id != actor && !self.players[s].public.conceded);
                     let is_planeswalker = self.cards.get(&target_id).is_some_and(|c| {
-                        c.zone == Zone::Battlefield && c.controller != actor &&
-                        (c.info.type_line.as_deref().unwrap_or("").to_lowercase().contains("planeswalker")
-                         || get_card_definition(&c.info.name, c.info.type_line.as_deref(), c.info.oracle.as_deref(), c.info.mana_cost.as_deref()).kinds.contains(&CardKind::Planeswalker))
+                        c.zone == Zone::Battlefield
+                            && c.controller != actor
+                            && (c
+                                .info
+                                .type_line
+                                .as_deref()
+                                .unwrap_or("")
+                                .to_lowercase()
+                                .contains("planeswalker")
+                                || get_card_definition(
+                                    &c.info.name,
+                                    c.info.type_line.as_deref(),
+                                    c.info.oracle.as_deref(),
+                                    c.info.mana_cost.as_deref(),
+                                )
+                                .kinds
+                                .contains(&CardKind::Planeswalker))
                     });
                     check(
                         is_player || is_planeswalker,
@@ -3617,9 +4233,25 @@ impl Game {
                 let army_has_vigilance = self.cards.values().any(|c| {
                     c.controller == actor
                         && c.zone == Zone::Battlefield
-                        && (get_card_definition(&c.info.name, c.info.type_line.as_deref(), c.info.oracle.as_deref(), c.info.mana_cost.as_deref()).static_vigilance
-                            || c.info.oracle.as_deref().unwrap_or("").to_lowercase().contains("creatures you control have vigilance")
-                            || c.info.oracle.as_deref().unwrap_or("").to_lowercase().contains("hanno cautela"))
+                        && (get_card_definition(
+                            &c.info.name,
+                            c.info.type_line.as_deref(),
+                            c.info.oracle.as_deref(),
+                            c.info.mana_cost.as_deref(),
+                        )
+                        .static_vigilance
+                            || c.info
+                                .oracle
+                                .as_deref()
+                                .unwrap_or("")
+                                .to_lowercase()
+                                .contains("creatures you control have vigilance")
+                            || c.info
+                                .oracle
+                                .as_deref()
+                                .unwrap_or("")
+                                .to_lowercase()
+                                .contains("hanno cautela"))
                 });
 
                 for id in &cards {
@@ -3628,8 +4260,20 @@ impl Game {
                     card.blocked = false;
                     card.blockers.clear();
                     if player.is_some() {
-                        let self_vigilance = card.info.oracle.as_deref().unwrap_or("").to_lowercase().contains("vigilance")
-                            || card.info.oracle.as_deref().unwrap_or("").to_lowercase().contains("cautela");
+                        let self_vigilance = card
+                            .info
+                            .oracle
+                            .as_deref()
+                            .unwrap_or("")
+                            .to_lowercase()
+                            .contains("vigilance")
+                            || card
+                                .info
+                                .oracle
+                                .as_deref()
+                                .unwrap_or("")
+                                .to_lowercase()
+                                .contains("cautela");
                         if !army_has_vigilance && !self_vigilance {
                             card.tapped = true;
                         }
@@ -3675,7 +4319,10 @@ impl Game {
                         )?;
                         check(
                             !card.tapped,
-                            &format!("Blocco illegale: {} è TAPpata e non può bloccare (CR 509.1a).", card.info.name),
+                            &format!(
+                                "Blocco illegale: {} è TAPpata e non può bloccare (CR 509.1a).",
+                                card.info.name
+                            ),
                         )?;
                         if att_flying {
                             check(
@@ -3712,7 +4359,10 @@ impl Game {
                     let left = token[..slash_idx].split_whitespace().last();
                     let right = token[slash_idx + 1..].split_whitespace().next();
                     match (left, right) {
-                        (Some(l), Some(r)) if l.chars().all(|c| c.is_ascii_digit()) && r.chars().all(|c| c.is_ascii_digit()) => {
+                        (Some(l), Some(r))
+                            if l.chars().all(|c| c.is_ascii_digit())
+                                && r.chars().all(|c| c.is_ascii_digit()) =>
+                        {
                             (Some(l.to_string()), Some(r.to_string()))
                         }
                         _ => (None, None),
@@ -3796,11 +4446,24 @@ impl Game {
 
                 // Timing check (CR 307.1 / CR 304.1)
                 let _is_instant = def.kinds.contains(&CardKind::Instant)
-                    || card_type_line.as_deref().unwrap_or("").to_lowercase().contains("instant")
-                    || card_type_line.as_deref().unwrap_or("").to_lowercase().contains("istantaneo");
+                    || card_type_line
+                        .as_deref()
+                        .unwrap_or("")
+                        .to_lowercase()
+                        .contains("instant")
+                    || card_type_line
+                        .as_deref()
+                        .unwrap_or("")
+                        .to_lowercase()
+                        .contains("istantaneo");
 
                 let is_strictly_sorcery = def.kinds.contains(&CardKind::Sorcery)
-                    || (def.kinds.contains(&CardKind::Creature) && !card_type_line.as_deref().unwrap_or("").to_lowercase().contains("flash"));
+                    || (def.kinds.contains(&CardKind::Creature)
+                        && !card_type_line
+                            .as_deref()
+                            .unwrap_or("")
+                            .to_lowercase()
+                            .contains("flash"));
 
                 if is_strictly_sorcery {
                     check(
@@ -3822,13 +4485,23 @@ impl Game {
                     let total_cmc = cost.cmc() + if from_command { tax as u16 } else { 0 };
                     let pool = self.players[index].public.mana_pool;
 
-                    let untapped_sources = self.cards.values()
-                        .filter(|c| c.controller == actor && c.zone == Zone::Battlefield && !c.tapped && (is_land(&c.info) || is_mana_source(&c.info)))
+                    let untapped_sources = self
+                        .cards
+                        .values()
+                        .filter(|c| {
+                            c.controller == actor
+                                && c.zone == Zone::Battlefield
+                                && !c.tapped
+                                && (is_land(&c.info) || is_mana_source(&c.info))
+                        })
                         .count() as u16;
 
                     check(
                         pool.total() + untapped_sources >= total_cmc,
-                        &format!("Mana insufficiente: serve {total_cmc} mana, ma ne hai solo {}.", pool.total() + untapped_sources),
+                        &format!(
+                            "Mana insufficiente: serve {total_cmc} mana, ma ne hai solo {}.",
+                            pool.total() + untapped_sources
+                        ),
                     )?;
 
                     if pool.can_pay(cost) {
@@ -3837,8 +4510,14 @@ impl Game {
                         // Auto-tap delle terre e fonti di mana se la riserva è insufficiente
                         let mut needed = total_cmc.saturating_sub(pool.total()) as usize;
                         for c in self.cards.values_mut() {
-                            if needed == 0 { break; }
-                            if c.controller == actor && c.zone == Zone::Battlefield && !c.tapped && (is_land(&c.info) || is_mana_source(&c.info)) {
+                            if needed == 0 {
+                                break;
+                            }
+                            if c.controller == actor
+                                && c.zone == Zone::Battlefield
+                                && !c.tapped
+                                && (is_land(&c.info) || is_mana_source(&c.info))
+                            {
                                 c.tapped = true;
                                 needed -= 1;
                             }
@@ -3852,10 +4531,21 @@ impl Game {
 
                 // Target selection prompt if target is empty
                 if target_to_store.trim().is_empty() {
-                    let needs_target = def.spell_effects.iter().any(|e| matches!(e, Effect::DealDamage { .. } | Effect::CounterSpell | Effect::ExilePermanent));
+                    let needs_target = def.spell_effects.iter().any(|e| {
+                        matches!(
+                            e,
+                            Effect::DealDamage { .. }
+                                | Effect::CounterSpell
+                                | Effect::ExilePermanent
+                        )
+                    });
                     if needs_target {
                         let mut options = Vec::new();
-                        if def.spell_effects.iter().any(|e| matches!(e, Effect::CounterSpell)) {
+                        if def
+                            .spell_effects
+                            .iter()
+                            .any(|e| matches!(e, Effect::CounterSpell))
+                        {
                             for s in &self.stack {
                                 if s.card.is_some() {
                                     options.push(DecisionOption {
@@ -3865,7 +4555,11 @@ impl Game {
                                     });
                                 }
                             }
-                        } else if def.spell_effects.iter().any(|e| matches!(e, Effect::ExilePermanent)) {
+                        } else if def
+                            .spell_effects
+                            .iter()
+                            .any(|e| matches!(e, Effect::ExilePermanent))
+                        {
                             for c in self.cards.values() {
                                 if c.zone == Zone::Battlefield {
                                     options.push(DecisionOption {
@@ -3881,13 +4575,23 @@ impl Game {
                                 if p.public.id != actor && !p.public.conceded {
                                     options.push(DecisionOption {
                                         id: p.public.name.clone(),
-                                        label: format!("Giocatore: {} ({} PV)", p.public.name, p.public.life),
+                                        label: format!(
+                                            "Giocatore: {} ({} PV)",
+                                            p.public.name, p.public.life
+                                        ),
                                         description: None,
                                     });
                                 }
                             }
                             for c in self.cards.values() {
-                                if c.zone == Zone::Battlefield && c.info.type_line.as_deref().unwrap_or("").to_lowercase().contains("creature") {
+                                if c.zone == Zone::Battlefield
+                                    && c.info
+                                        .type_line
+                                        .as_deref()
+                                        .unwrap_or("")
+                                        .to_lowercase()
+                                        .contains("creature")
+                                {
                                     options.push(DecisionOption {
                                         id: c.info.name.clone(),
                                         label: format!("Creatura: {}", c.info.name),
@@ -3998,9 +4702,7 @@ impl Game {
             }
             Action::Advance => {
                 check(
-                    self.active == Some(actor)
-                        && !self.resolving
-                        && self.stack.is_empty(),
+                    self.active == Some(actor) && !self.resolving && self.stack.is_empty(),
                     "La fase avanza quando tutti passano a pila vuota.",
                 )?;
                 self.advance();
@@ -4039,8 +4741,13 @@ impl Game {
                 } else {
                     if !item.is_trigger && item.card.is_some() {
                         let card_id = item.card.unwrap();
-                        let card_info = self.cards.get(&card_id).map(|c| c.info.clone()).unwrap_or_default();
-                        let kinds = CardKind::from_type_line(card_info.type_line.as_deref().unwrap_or(""));
+                        let card_info = self
+                            .cards
+                            .get(&card_id)
+                            .map(|c| c.info.clone())
+                            .unwrap_or_default();
+                        let kinds =
+                            CardKind::from_type_line(card_info.type_line.as_deref().unwrap_or(""));
 
                         // CR 608.3: Resolving permanent spells enter the battlefield
                         let is_permanent_spell = kinds.contains(&CardKind::Creature)
@@ -4068,13 +4775,23 @@ impl Game {
                         } else {
                             // Esecuzione automatica degli effetti della magia
                             for effect in &item_effects {
-                                self.execute_effect(item_actor, effect, &item_target, item.card.or(item.source_card));
+                                self.execute_effect(
+                                    item_actor,
+                                    effect,
+                                    &item_target,
+                                    item.card.or(item.source_card),
+                                );
                             }
                         }
                     } else {
                         // Risoluzione abilità innescata o attivata
                         for effect in &item_effects {
-                            self.execute_effect(item_actor, effect, &item_target, item.source_card.or(item.card));
+                            self.execute_effect(
+                                item_actor,
+                                effect,
+                                &item_target,
+                                item.source_card.or(item.card),
+                            );
                         }
                     }
                 }
@@ -4232,15 +4949,23 @@ impl Game {
                 };
                 if to_command {
                     self.relocate(card, To::Command);
-                    Some(format!("{name} sposta il comandante {card_name} nella zona di comando (CR 903.9)."))
+                    Some(format!(
+                        "{name} sposta il comandante {card_name} nella zona di comando (CR 903.9)."
+                    ))
                 } else {
-                    Some(format!("{name} sceglie di lasciare il comandante {card_name} in {zone_desc}."))
+                    Some(format!(
+                        "{name} sceglie di lasciare il comandante {card_name} in {zone_desc}."
+                    ))
                 }
             }
-            
+
             Action::ActivatePassage { card: card_id } => {
                 self.expect_priority(actor)?;
-                let target_card = self.cards.get(&card_id).ok_or("Carta non trovata.")?.clone();
+                let target_card = self
+                    .cards
+                    .get(&card_id)
+                    .ok_or("Carta non trovata.")?
+                    .clone();
                 check(
                     target_card.controller == actor
                         && target_card.zone == Zone::Battlefield
@@ -4269,7 +4994,9 @@ impl Game {
                     self.pass_one(actor)?;
                     self.process_auto_pass();
                 }
-                Some(format!("{name} TAPpa e sacrifica {card_name} mettendo l'abilità in pila."))
+                Some(format!(
+                    "{name} TAPpa e sacrifica {card_name} mettendo l'abilità in pila."
+                ))
             }
             Action::ResolvePassage { basic_land } => {
                 let item = self.stack.last().cloned().ok_or("Pila vuota.")?;
@@ -4278,7 +5005,10 @@ impl Game {
                     "Solo il controllore dell'abilità può risolverla.",
                 )?;
                 let source_card = item.card.and_then(|cid| self.cards.get(&cid).cloned());
-                let source_name = source_card.as_ref().map(|c| c.info.name.as_str()).unwrap_or("Abilità");
+                let source_name = source_card
+                    .as_ref()
+                    .map(|c| c.info.name.as_str())
+                    .unwrap_or("Abilità");
                 let is_fabled = source_card.as_ref().map_or(true, |c| {
                     let n = c.info.name.to_lowercase();
                     n.contains("fabled passage")
@@ -4297,7 +5027,11 @@ impl Game {
                         self.players[index].library.contains(&land_id),
                         "La carta scelta deve essere nel grimorio.",
                     )?;
-                    let land_card = self.cards.get(&land_id).ok_or("Carta non trovata.")?.clone();
+                    let land_card = self
+                        .cards
+                        .get(&land_id)
+                        .ok_or("Carta non trovata.")?
+                        .clone();
                     check(
                         is_land(&land_card.info),
                         "La carta cercata deve essere una terra.",
@@ -4308,8 +5042,12 @@ impl Game {
                     self.cards.get_mut(&land_id).unwrap().tapped = true;
                     self.shuffle(index);
 
-                    let total_lands = self.cards.values()
-                        .filter(|c| c.controller == actor && c.zone == Zone::Battlefield && is_land(&c.info))
+                    let total_lands = self
+                        .cards
+                        .values()
+                        .filter(|c| {
+                            c.controller == actor && c.zone == Zone::Battlefield && is_land(&c.info)
+                        })
                         .count();
 
                     if is_fabled && total_lands >= 4 {
@@ -4327,7 +5065,11 @@ impl Game {
                 }
             }
             Action::ActivateMana { card: card_id } => {
-                let target_card = self.cards.get(&card_id).ok_or("Carta non trovata.")?.clone();
+                let target_card = self
+                    .cards
+                    .get(&card_id)
+                    .ok_or("Carta non trovata.")?
+                    .clone();
                 check(
                     target_card.controller == actor
                         && target_card.zone == Zone::Battlefield
@@ -4363,9 +5105,16 @@ impl Game {
                     }
                 }
 
-                Some(format!("{name} TAPpa {card_name} per attingere mana (riserva: {}).", self.players[index].public.mana_pool.total()))
+                Some(format!(
+                    "{name} TAPpa {card_name} per attingere mana (riserva: {}).",
+                    self.players[index].public.mana_pool.total()
+                ))
             }
-            Action::ActivateLoyalty { card: card_id, ability_index, target } => {
+            Action::ActivateLoyalty {
+                card: card_id,
+                ability_index,
+                target,
+            } => {
                 self.expect_priority(actor)?;
                 // CR 606.2: Loyalty abilities can only be activated at sorcery speed (main phase of controller's turn, stack empty)
                 check(
@@ -4381,7 +5130,11 @@ impl Game {
                     "Puoi attivare un'abilità di fedeltà solo quando la pila è vuota (CR 606.2).",
                 )?;
 
-                let target_card = self.cards.get(&card_id).ok_or("Carta non trovata.")?.clone();
+                let target_card = self
+                    .cards
+                    .get(&card_id)
+                    .ok_or("Carta non trovata.")?
+                    .clone();
                 check(
                     target_card.controller == actor && target_card.zone == Zone::Battlefield,
                     "Il planeswalker deve essere sotto il tuo controllo sul campo di battaglia.",
@@ -4395,7 +5148,13 @@ impl Game {
                 );
                 check(
                     def.kinds.contains(&CardKind::Planeswalker)
-                        || target_card.info.type_line.as_deref().unwrap_or("").to_lowercase().contains("planeswalker"),
+                        || target_card
+                            .info
+                            .type_line
+                            .as_deref()
+                            .unwrap_or("")
+                            .to_lowercase()
+                            .contains("planeswalker"),
                     "Questa carta non è un planeswalker.",
                 )?;
 
@@ -4444,10 +5203,17 @@ impl Game {
                 });
 
                 // Check for TriggerCondition::WheneverYouActivateLoyalty (e.g. Ajani Unrelenting Cadet token)
-                let loyalty_triggers: Vec<(Id, String, Vec<Effect>)> = self.cards.iter()
+                let loyalty_triggers: Vec<(Id, String, Vec<Effect>)> = self
+                    .cards
+                    .iter()
                     .filter(|(_, c)| c.controller == actor && c.zone == Zone::Battlefield)
                     .filter_map(|(id, c)| {
-                        let def = get_card_definition(&c.info.name, c.info.type_line.as_deref(), c.info.oracle.as_deref(), c.info.mana_cost.as_deref());
+                        let def = get_card_definition(
+                            &c.info.name,
+                            c.info.type_line.as_deref(),
+                            c.info.oracle.as_deref(),
+                            c.info.mana_cost.as_deref(),
+                        );
                         if let Some((cond, desc, effs, _)) = def.static_trigger {
                             if cond == TriggerCondition::WheneverYouActivateLoyalty {
                                 return Some((*id, desc, effs));
@@ -4468,7 +5234,9 @@ impl Game {
                         source_card: Some(src_id),
                         effects: effs,
                     });
-                    self.log(format!("⚡ Innescata di fedeltà aggiunta alla pila: {desc}"));
+                    self.log(format!(
+                        "⚡ Innescata di fedeltà aggiunta alla pila: {desc}"
+                    ));
                 }
 
                 self.passes = 0;
@@ -4488,12 +5256,27 @@ impl Game {
                 } else {
                     format!("{}", ability.cost)
                 };
-                Some(format!("{name} attiva [{cost_str}] di {card_name} (fedeltà: {new_loyalty}): {}", ability.text))
+                Some(format!(
+                    "{name} attiva [{cost_str}] di {card_name} (fedeltà: {new_loyalty}): {}",
+                    ability.text
+                ))
             }
-            Action::DecisionChoice { decision_id, choice } => {
-                let decision = self.pending_decision.clone().ok_or("Nessuna decisione in attesa.")?;
-                check(decision.id == decision_id, "Identificativo decisione non valido.")?;
-                check(decision.player == actor, "Non hai titolo per effettuare questa scelta.")?;
+            Action::DecisionChoice {
+                decision_id,
+                choice,
+            } => {
+                let decision = self
+                    .pending_decision
+                    .clone()
+                    .ok_or("Nessuna decisione in attesa.")?;
+                check(
+                    decision.id == decision_id,
+                    "Identificativo decisione non valido.",
+                )?;
+                check(
+                    decision.player == actor,
+                    "Non hai titolo per effettuare questa scelta.",
+                )?;
 
                 if decision.context.starts_with("rhystic_pay:") {
                     let study_ctrl = Id::parse_str(&decision.context["rhystic_pay:".len()..])
@@ -4501,19 +5284,33 @@ impl Game {
                     if choice == "pay_1" {
                         let pool = &mut self.players[index].public.mana_pool;
                         if pool.total() > 0 {
-                            if pool.colorless > 0 { pool.colorless -= 1; }
-                            else if pool.white > 0 { pool.white -= 1; }
-                            else if pool.blue > 0 { pool.blue -= 1; }
-                            else if pool.black > 0 { pool.black -= 1; }
-                            else if pool.red > 0 { pool.red -= 1; }
-                            else if pool.green > 0 { pool.green -= 1; }
+                            if pool.colorless > 0 {
+                                pool.colorless -= 1;
+                            } else if pool.white > 0 {
+                                pool.white -= 1;
+                            } else if pool.blue > 0 {
+                                pool.blue -= 1;
+                            } else if pool.black > 0 {
+                                pool.black -= 1;
+                            } else if pool.red > 0 {
+                                pool.red -= 1;
+                            } else if pool.green > 0 {
+                                pool.green -= 1;
+                            }
                         } else {
-                            if let Some(land) = self.cards.values_mut().find(|c| c.controller == actor && c.zone == Zone::Battlefield && !c.tapped && is_land(&c.info)) {
+                            if let Some(land) = self.cards.values_mut().find(|c| {
+                                c.controller == actor
+                                    && c.zone == Zone::Battlefield
+                                    && !c.tapped
+                                    && is_land(&c.info)
+                            }) {
                                 land.tapped = true;
                             }
                         }
                         self.pop_decision();
-                        Some(format!("{name} paga {{1}} per Studio Ristico. Nessuna carta viene pescata."))
+                        Some(format!(
+                            "{name} paga {{1}} per Studio Ristico. Nessuna carta viene pescata."
+                        ))
                     } else {
                         // Opponent declined to pay {1}. Now prompt Rhystic Study controller to draw or not!
                         let opp_name = name.to_string();
@@ -4522,7 +5319,9 @@ impl Game {
                             id: Id::new_v4(),
                             player: study_ctrl,
                             title: "Studio Ristico (Rhystic Study)".into(),
-                            description: format!("{opp_name} ha scelto di non pagare {{1}}. Vuoi pescare una carta?"),
+                            description: format!(
+                                "{opp_name} ha scelto di non pagare {{1}}. Vuoi pescare una carta?"
+                            ),
                             kind: DecisionKind::OptionalAbility,
                             options: vec![
                                 DecisionOption {
@@ -4541,7 +5340,9 @@ impl Game {
                             stack_item_id: None,
                             context: format!("rhystic_draw:{}", study_ctrl),
                         });
-                        Some(format!("{name} sceglie di non pagare {{1}} per Studio Ristico."))
+                        Some(format!(
+                            "{name} sceglie di non pagare {{1}} per Studio Ristico."
+                        ))
                     }
                 } else if decision.context.starts_with("rhystic_draw:") {
                     if choice == "draw" {
@@ -4553,8 +5354,11 @@ impl Game {
                         Some(format!("{name} sceglie di non pescare con Studio Ristico."))
                     }
                 } else if decision.context == "legend_rule" {
-                    let chosen_card_id = Id::parse_str(&choice).map_err(|_| "Carta scelta non valida.")?;
-                    let duplicate_ids: Vec<Id> = decision.options.iter()
+                    let chosen_card_id =
+                        Id::parse_str(&choice).map_err(|_| "Carta scelta non valida.")?;
+                    let duplicate_ids: Vec<Id> = decision
+                        .options
+                        .iter()
                         .filter_map(|opt| Id::parse_str(&opt.id).ok())
                         .filter(|&cid| cid != chosen_card_id)
                         .collect();
@@ -4564,10 +5368,14 @@ impl Game {
                     }
                     self.pop_decision();
                     self.check_state_based_actions();
-                    Some(format!("{name} sceglie quale copia leggendaria mantenere sul campo (CR 704.5j)."))
+                    Some(format!(
+                        "{name} sceglie quale copia leggendaria mantenere sul campo (CR 704.5j)."
+                    ))
                 } else if decision.context == "concurrent_replacement" {
                     self.pop_decision();
-                    Some(format!("{name} sceglie l'ordine degli effetti sostitutivi (CR 616): {choice}."))
+                    Some(format!(
+                        "{name} sceglie l'ordine degli effetti sostitutivi (CR 616): {choice}."
+                    ))
                 } else if decision.context.starts_with("target:") {
                     if let Some(stack_id) = decision.stack_item_id {
                         if let Some(item) = self.stack.iter_mut().find(|s| s.id == stack_id) {

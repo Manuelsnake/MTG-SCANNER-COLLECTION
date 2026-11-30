@@ -131,14 +131,21 @@ impl ScryfallClient<ReqwestTransport> {
         }
     }
 
-    pub async fn market_printings(&self, printings: &[(String, String)]) -> AppResult<Vec<ScryfallCard>> {
-        let identifiers: Vec<_> = printings.iter().map(|(set, number)| {
-            serde_json::json!({"set": set, "collector_number": number})
-        }).collect();
+    pub async fn market_printings(
+        &self,
+        printings: &[(String, String)],
+    ) -> AppResult<Vec<ScryfallCard>> {
+        let identifiers: Vec<_> = printings
+            .iter()
+            .map(|(set, number)| serde_json::json!({"set": set, "collector_number": number}))
+            .collect();
         self.card_collection(&identifiers).await
     }
 
-    pub async fn card_collection(&self, identifiers: &[serde_json::Value]) -> AppResult<Vec<ScryfallCard>> {
+    pub async fn card_collection(
+        &self,
+        identifiers: &[serde_json::Value],
+    ) -> AppResult<Vec<ScryfallCard>> {
         let url = format!("{BASE_URL}/cards/collection");
         let payload = serde_json::json!({"identifiers": identifiers});
         let body = self.transport.send_coordinated_post(&url, &payload).await?;
@@ -276,11 +283,20 @@ impl<T: ScryfallTransport> ScryfallClient<T> {
     ) -> AppResult<Vec<ScryfallCard>> {
         let query = uri
             .and_then(|uri| reqwest::Url::parse(uri).ok())
-            .filter(|url| url.scheme() == "https" && url.host_str() == Some("api.scryfall.com")
-                && url.path() == "/cards/search")
-            .and_then(|url| url.query_pairs().find(|(key, _)| key == "q").map(|(_, value)| value.into_owned()))
-            .filter(|query| query.eq_ignore_ascii_case(&format!("oracleid:{oracle_id}"))
-                || query.eq_ignore_ascii_case(&format!("oracle_id:{oracle_id}")));
+            .filter(|url| {
+                url.scheme() == "https"
+                    && url.host_str() == Some("api.scryfall.com")
+                    && url.path() == "/cards/search"
+            })
+            .and_then(|url| {
+                url.query_pairs()
+                    .find(|(key, _)| key == "q")
+                    .map(|(_, value)| value.into_owned())
+            })
+            .filter(|query| {
+                query.eq_ignore_ascii_case(&format!("oracleid:{oracle_id}"))
+                    || query.eq_ignore_ascii_case(&format!("oracle_id:{oracle_id}"))
+            });
         match query {
             Some(query) => self.get_printings_by_query(&query).await,
             None => self.get_printings(oracle_id).await,

@@ -189,13 +189,22 @@ pub fn string_similarity(a: &str, b: &str) -> f64 {
     // Token subset / coverage ratio:
     // If all or most significant words of a (e.g. "Zhao", "Spietato" or "Nomadi", "dell") are present in b (or vice versa),
     // boost the score so partial OCR title matches or 1-char OCR typos aren't crushed by missing words.
-    let words_1: Vec<&str> = s1.split(|c: char| !c.is_alphanumeric()).filter(|w| w.len() >= 2).collect();
-    let words_2: Vec<&str> = s2.split(|c: char| !c.is_alphanumeric()).filter(|w| w.len() >= 2).collect();
+    let words_1: Vec<&str> = s1
+        .split(|c: char| !c.is_alphanumeric())
+        .filter(|w| w.len() >= 2)
+        .collect();
+    let words_2: Vec<&str> = s2
+        .split(|c: char| !c.is_alphanumeric())
+        .filter(|w| w.len() >= 2)
+        .collect();
 
     if !words_1.is_empty() && !words_2.is_empty() {
         let mut weighted_matches = 0.0f64;
         for w in &words_1 {
-            if words_2.iter().any(|w2| w2 == w || w2.starts_with(w) || w.starts_with(w2)) {
+            if words_2
+                .iter()
+                .any(|w2| w2 == w || w2.starts_with(w) || w.starts_with(w2))
+            {
                 weighted_matches += 1.0;
             } else if w.chars().count() >= 4 {
                 // Check 1-char edit distance on word tokens >= 4 chars (e.g. "combartenti" vs "combattenti")
@@ -205,7 +214,8 @@ pub fn string_similarity(a: &str, b: &str) -> f64 {
                     if w2.chars().count() >= 4 {
                         let w2_chars: Vec<char> = w2.chars().collect();
                         if w_chars.len().abs_diff(w2_chars.len()) <= 1 {
-                            let mut w_dp = vec![vec![0usize; w2_chars.len() + 1]; w_chars.len() + 1];
+                            let mut w_dp =
+                                vec![vec![0usize; w2_chars.len() + 1]; w_chars.len() + 1];
                             for (i, r) in w_dp.iter_mut().enumerate() {
                                 r[0] = i;
                             }
@@ -214,7 +224,11 @@ pub fn string_similarity(a: &str, b: &str) -> f64 {
                             }
                             for i in 1..=w_chars.len() {
                                 for j in 1..=w2_chars.len() {
-                                    let cost = if w_chars[i - 1] == w2_chars[j - 1] { 0 } else { 1 };
+                                    let cost = if w_chars[i - 1] == w2_chars[j - 1] {
+                                        0
+                                    } else {
+                                        1
+                                    };
                                     w_dp[i][j] = (w_dp[i - 1][j] + 1)
                                         .min(w_dp[i][j - 1] + 1)
                                         .min(w_dp[i - 1][j - 1] + cost);
@@ -244,7 +258,9 @@ pub fn string_similarity(a: &str, b: &str) -> f64 {
 
 /// Extracts (set_code, collector_number) from MTG bottom collector footer text when present
 /// (e.g. "217/361 M\nCMR • EN SVETLIN VELINOV" -> Some(("cmr", "217"))).
-pub(crate) fn extract_set_and_collector_from_bottom_info(bottom_info: &str) -> Option<(String, String)> {
+pub(crate) fn extract_set_and_collector_from_bottom_info(
+    bottom_info: &str,
+) -> Option<(String, String)> {
     let text = bottom_info.to_uppercase();
     if text.trim().is_empty() {
         return None;
@@ -270,7 +286,11 @@ pub(crate) fn extract_set_and_collector_from_bottom_info(bottom_info: &str) -> O
             if (1..=4).contains(&num_len) && (2..=4).contains(&den_len) {
                 let raw_num: String = chars[start..i].iter().collect();
                 let trimmed_num = raw_num.trim_start_matches('0');
-                let final_num = if trimmed_num.is_empty() { "0" } else { trimmed_num };
+                let final_num = if trimmed_num.is_empty() {
+                    "0"
+                } else {
+                    trimmed_num
+                };
                 collector_num = Some(final_num.to_string());
                 break;
             }
@@ -301,8 +321,8 @@ pub(crate) fn extract_set_and_collector_from_bottom_info(bottom_info: &str) -> O
 
     // 2. Extract 3-character set code (typically precedes language code EN/IT/FR/DE/ES/JP/PT)
     let ignored_words = [
-        "THE", "AND", "FOR", "NOT", "LLC", "INC", "TM", "WOT", "ILL", "EN", "IT", "FR", "DE",
-        "ES", "PT", "JA", "JP", "KO", "ZHS", "ZHT", "RU",
+        "THE", "AND", "FOR", "NOT", "LLC", "INC", "TM", "WOT", "ILL", "EN", "IT", "FR", "DE", "ES",
+        "PT", "JA", "JP", "KO", "ZHS", "ZHT", "RU",
     ];
     let lang_codes = ["EN", "IT", "FR", "DE", "ES", "PT", "JA", "JP"];
     let tokens: Vec<&str> = text
@@ -418,10 +438,7 @@ fn find_python_executable() -> Option<PythonRunner> {
     // Priority 4: Check standard paths with cv2 only
     for p in &standard_paths {
         if p.exists() {
-            if let Ok(output) = create_hidden_command(p)
-                .args(["-c", "import cv2"])
-                .output()
-            {
+            if let Ok(output) = create_hidden_command(p).args(["-c", "import cv2"]).output() {
                 if output.status.success() {
                     return Some(PythonRunner {
                         program: p.clone(),
@@ -507,7 +524,12 @@ pub fn find_detection_worker() -> Option<PathBuf> {
     if let Ok(exe) = std::env::current_exe() {
         if let Some(dir) = exe.parent() {
             candidates.push(dir.join("bin").join("manateca-worker").join(worker_name));
-            candidates.push(dir.join("resources").join("bin").join("manateca-worker").join(worker_name));
+            candidates.push(
+                dir.join("resources")
+                    .join("bin")
+                    .join("manateca-worker")
+                    .join(worker_name),
+            );
             candidates.push(dir.join(worker_name));
             candidates.push(dir.join("resources").join(worker_name));
         }
@@ -519,8 +541,19 @@ pub fn find_detection_worker() -> Option<PathBuf> {
     ]);
 
     if let Ok(appdata) = std::env::var("APPDATA") {
-        candidates.push(PathBuf::from(&appdata).join("com.mtgcollectionmanager.desktop").join("bin").join("manateca-worker").join(worker_name));
-        candidates.push(PathBuf::from(&appdata).join("com.mtgcollectionmanager.desktop").join("runtime").join(worker_name));
+        candidates.push(
+            PathBuf::from(&appdata)
+                .join("com.mtgcollectionmanager.desktop")
+                .join("bin")
+                .join("manateca-worker")
+                .join(worker_name),
+        );
+        candidates.push(
+            PathBuf::from(&appdata)
+                .join("com.mtgcollectionmanager.desktop")
+                .join("runtime")
+                .join(worker_name),
+        );
     }
 
     candidates.into_iter().find(|path| path.exists())
@@ -565,15 +598,14 @@ impl RecognitionEngine {
         source_image_path: Option<String>,
         settings: &ScanSettingsDto,
     ) -> DetectedCardCropDto {
-        let source = settings
-            .acquisition_source
-            .as_deref()
-            .unwrap_or("webcam");
+        let source = settings.acquisition_source.as_deref().unwrap_or("webcam");
 
         if source == "flatbed" || source == "file" {
-            self.process_flatbed_detection(raw, crop_id, source_image_path, settings).await
+            self.process_flatbed_detection(raw, crop_id, source_image_path, settings)
+                .await
         } else {
-            self.process_webcam_detection(raw, crop_id, source_image_path, settings).await
+            self.process_webcam_detection(raw, crop_id, source_image_path, settings)
+                .await
         }
     }
 
@@ -616,23 +648,31 @@ impl RecognitionEngine {
 
         let ocr_title = raw.ocr_cleaned_title.clone().unwrap_or_default();
         let target_phash = raw.phash_64.as_deref().and_then(|s| s.parse::<u64>().ok());
-        let target_dh_h = raw.dhash_h_64.as_deref().and_then(|s| s.parse::<u64>().ok());
-        let target_dh_v = raw.dhash_v_64.as_deref().and_then(|s| s.parse::<u64>().ok());
+        let target_dh_h = raw
+            .dhash_h_64
+            .as_deref()
+            .and_then(|s| s.parse::<u64>().ok());
+        let target_dh_v = raw
+            .dhash_v_64
+            .as_deref()
+            .and_then(|s| s.parse::<u64>().ok());
 
         // Optional secondary artwork signal (never blocks or degrades flatbed OCR pipeline)
         let mut best_art_match: Option<crate::scryfall::ArtworkMatchCandidateDto> = None;
         let mut visual_sim = 0.0;
         if let (Some(ph), Some(db)) = (target_phash, &self.db) {
             if let Ok(conn) = db.get_conn().lock() {
-                if let Ok(matches) = crate::scryfall::ScryfallArtworkIndexService::find_artwork_matches(
-                    &conn,
-                    ph,
-                    target_dh_h,
-                    target_dh_v,
-                    raw.neural_embedding.as_deref(),
-                    raw.ocr_cleaned_title.as_deref(),
-                    5,
-                ) {
+                if let Ok(matches) =
+                    crate::scryfall::ScryfallArtworkIndexService::find_artwork_matches(
+                        &conn,
+                        ph,
+                        target_dh_h,
+                        target_dh_v,
+                        raw.neural_embedding.as_deref(),
+                        raw.ocr_cleaned_title.as_deref(),
+                        5,
+                    )
+                {
                     if let Some(top_art) = matches.first() {
                         visual_sim = top_art.visual_similarity;
                         best_art_match = Some(top_art.clone());
@@ -658,26 +698,52 @@ impl RecognitionEngine {
         let mut scryfall_rate_limited = false;
         if let Some(footer) = raw.ocr_bottom_info.as_deref() {
             if let Some((set_code, number)) = extract_set_and_collector_from_bottom_info(footer) {
-                let tokens: Vec<&str> = footer.split(|c: char| !c.is_ascii_alphanumeric())
-                    .filter(|word| !word.is_empty()).collect();
-                let language = tokens.windows(2)
-                    .find(|pair| pair[0].eq_ignore_ascii_case(&set_code)
-                        && matches!(pair[1].to_ascii_lowercase().as_str(),
-                            "en" | "it" | "fr" | "de" | "es" | "pt" | "ja" | "ko" | "ru" | "zhs" | "zht"))
+                let tokens: Vec<&str> = footer
+                    .split(|c: char| !c.is_ascii_alphanumeric())
+                    .filter(|word| !word.is_empty())
+                    .collect();
+                let language = tokens
+                    .windows(2)
+                    .find(|pair| {
+                        pair[0].eq_ignore_ascii_case(&set_code)
+                            && matches!(
+                                pair[1].to_ascii_lowercase().as_str(),
+                                "en" | "it"
+                                    | "fr"
+                                    | "de"
+                                    | "es"
+                                    | "pt"
+                                    | "ja"
+                                    | "ko"
+                                    | "ru"
+                                    | "zhs"
+                                    | "zht"
+                            )
+                    })
                     .map(|pair| pair[1].to_ascii_lowercase());
                 if let Some(language) = language {
-                    if set_lock.as_ref().is_none_or(|lock| lock.eq_ignore_ascii_case(&set_code)) {
-                        match self.card_service.identify_by_set_and_number_lang(&set_code, &number, Some(&language)).await {
+                    if set_lock
+                        .as_ref()
+                        .is_none_or(|lock| lock.eq_ignore_ascii_case(&set_code))
+                    {
+                        match self
+                            .card_service
+                            .identify_by_set_and_number_lang(&set_code, &number, Some(&language))
+                            .await
+                        {
                             Ok(card) => {
                                 let name = card.printed_name.as_deref().unwrap_or(&card.name);
-                                let agreement = string_similarity(&ocr_title, name).max(string_similarity(&ocr_title, &card.name));
+                                let agreement = string_similarity(&ocr_title, name)
+                                    .max(string_similarity(&ocr_title, &card.name));
                                 if ocr_title.trim().is_empty() || agreement >= 0.68 {
                                     resolved_results.push(card.to_search_result());
                                     verified_footer = true;
                                 }
                             }
                             Err(crate::error::AppError::RateLimit(msg)) => {
-                                log::warn!("Recognition paused Scryfall footer lookup on HTTP 429: {msg}");
+                                log::warn!(
+                                    "Recognition paused Scryfall footer lookup on HTTP 429: {msg}"
+                                );
                                 scryfall_rate_limited = true;
                             }
                             Err(_) => {}
@@ -689,10 +755,16 @@ impl RecognitionEngine {
 
         // 1. Primary OCR Title Search
         if !scryfall_rate_limited && resolved_results.is_empty() && !ocr_title.trim().is_empty() {
-            match self.card_service.search_cards(ocr_title.trim(), 1, Some("any")).await {
+            match self
+                .card_service
+                .search_cards(ocr_title.trim(), 1, Some("any"))
+                .await
+            {
                 Ok(candidates) => resolved_results = candidates,
                 Err(crate::error::AppError::RateLimit(msg)) => {
-                    log::warn!("Recognition aborted further Scryfall fallbacks due to HTTP 429: {msg}");
+                    log::warn!(
+                        "Recognition aborted further Scryfall fallbacks due to HTTP 429: {msg}"
+                    );
                     scryfall_rate_limited = true;
                 }
                 Err(_) => {}
@@ -700,8 +772,8 @@ impl RecognitionEngine {
 
             // Resilient Fallback 1a: Search at most the single longest distinctive word (len >= 4)
             if resolved_results.is_empty() && !scryfall_rate_limited {
-                let cleaned_term = ocr_title
-                    .replace(|c: char| !c.is_alphanumeric() && !c.is_whitespace(), " ");
+                let cleaned_term =
+                    ocr_title.replace(|c: char| !c.is_alphanumeric() && !c.is_whitespace(), " ");
                 let mut words: Vec<&str> = cleaned_term
                     .split_whitespace()
                     .filter(|w| w.len() >= 4)
@@ -712,7 +784,11 @@ impl RecognitionEngine {
                     match self.card_service.search_cards(word, 1, Some("any")).await {
                         Ok(candidates) => {
                             for cand in candidates {
-                                if !resolved_results.iter().any(|existing: &ScryfallSearchResult| existing.scryfall_id == cand.scryfall_id) {
+                                if !resolved_results.iter().any(
+                                    |existing: &ScryfallSearchResult| {
+                                        existing.scryfall_id == cand.scryfall_id
+                                    },
+                                ) {
                                     resolved_results.push(cand);
                                 }
                             }
@@ -730,8 +806,14 @@ impl RecognitionEngine {
         let mut resolved_via_collector_footer = false;
         if resolved_results.is_empty() && !scryfall_rate_limited {
             if let Some(ref bot_info) = raw.ocr_bottom_info {
-                if let Some((set_code, col_num)) = extract_set_and_collector_from_bottom_info(bot_info) {
-                    match self.card_service.identify_by_set_and_number(&set_code, &col_num).await {
+                if let Some((set_code, col_num)) =
+                    extract_set_and_collector_from_bottom_info(bot_info)
+                {
+                    match self
+                        .card_service
+                        .identify_by_set_and_number(&set_code, &col_num)
+                        .await
+                    {
                         Ok(card) => {
                             resolved_results = vec![card.to_search_result()];
                             resolved_via_collector_footer = true;
@@ -757,9 +839,16 @@ impl RecognitionEngine {
                             || c.name.eq_ignore_ascii_case(&art.card_name)
                     });
                     if !already_has_art {
-                        if let Ok(candidates) = self.card_service.search_cards(&art.card_name, 1, Some("any")).await {
+                        if let Ok(candidates) = self
+                            .card_service
+                            .search_cards(&art.card_name, 1, Some("any"))
+                            .await
+                        {
                             for cand in candidates {
-                                if !resolved_results.iter().any(|existing| existing.scryfall_id == cand.scryfall_id) {
+                                if !resolved_results
+                                    .iter()
+                                    .any(|existing| existing.scryfall_id == cand.scryfall_id)
+                                {
                                     resolved_results.push(cand);
                                 }
                             }
@@ -785,12 +874,22 @@ impl RecognitionEngine {
             results.sort_by(|a, b| {
                 let name_a = a.printed_name.as_deref().unwrap_or(&a.name);
                 let name_b = b.printed_name.as_deref().unwrap_or(&b.name);
-                let mut sim_a = string_similarity(&effective_query, name_a).max(string_similarity(&effective_query, &a.name));
-                let mut sim_b = string_similarity(&effective_query, name_b).max(string_similarity(&effective_query, &b.name));
+                let mut sim_a = string_similarity(&effective_query, name_a)
+                    .max(string_similarity(&effective_query, &a.name));
+                let mut sim_b = string_similarity(&effective_query, name_b)
+                    .max(string_similarity(&effective_query, &b.name));
                 if let Some(ref art) = best_art_match {
-                    let a_matches_art = a.oracle_id.as_deref().map(|o| o.eq_ignore_ascii_case(&art.oracle_id)).unwrap_or(false)
+                    let a_matches_art = a
+                        .oracle_id
+                        .as_deref()
+                        .map(|o| o.eq_ignore_ascii_case(&art.oracle_id))
+                        .unwrap_or(false)
                         || a.name.eq_ignore_ascii_case(&art.card_name);
-                    let b_matches_art = b.oracle_id.as_deref().map(|o| o.eq_ignore_ascii_case(&art.oracle_id)).unwrap_or(false)
+                    let b_matches_art = b
+                        .oracle_id
+                        .as_deref()
+                        .map(|o| o.eq_ignore_ascii_case(&art.oracle_id))
+                        .unwrap_or(false)
                         || b.name.eq_ignore_ascii_case(&art.card_name);
                     if a_matches_art && visual_sim >= 0.65 {
                         sim_a = sim_a.max(visual_sim);
@@ -830,119 +929,122 @@ impl RecognitionEngine {
                 confidence_score = (confidence_score + 0.10).min(1.0);
             }
 
-                    if confidence_score >= threshold {
-                        suggested_card = Some(top.clone());
+            if confidence_score >= threshold {
+                suggested_card = Some(top.clone());
 
-                        if verified_footer {
-                            selected_printing = Some(top);
-                            confidence_status = "high".to_string();
-                            candidate_cards = results;
-                        } else if scan_mode == "quick" {
-                            let mut chosen = top.clone();
-                            let same_identity = |candidate: &&ScryfallSearchResult| {
-                                match (&top.oracle_id, &candidate.oracle_id) {
-                                    (Some(a), Some(b)) => a.eq_ignore_ascii_case(b),
-                                    _ => top.name.eq_ignore_ascii_case(&candidate.name),
-                                }
-                            };
-                            if let Some(ref lock) = set_lock {
-                                if let Some(matching_set) = results
-                                    .iter()
-                                    .filter(same_identity)
-                                    .find(|c| c.set_code.eq_ignore_ascii_case(lock))
-                                {
-                                    chosen = matching_set.clone();
-                                }
-                            } else if let Some(ref pref) = preferred_lang {
-                                if let Some(matching_lang) =
-                                    results.iter().filter(same_identity).find(|c| c.lang.eq_ignore_ascii_case(pref))
-                                {
-                                    chosen = matching_lang.clone();
-                                }
-                            }
-                            selected_printing = Some(chosen);
-                            is_auto_selected = true;
-                            confidence_status = "high".to_string();
-                            candidate_cards = results;
-                        } else {
-                            // NORMAL SCAN (Flatbed Default):
-                            // Strict collector number and set identification using bottom info strip
-                            let all_printings = if let Some(oracle_id) = &top.oracle_id {
-                                match self.card_service.get_printings(oracle_id).await {
-                                    Ok(prints) if !prints.is_empty() => prints,
-                                    _ => results.clone(),
-                                }
-                            } else {
-                                results.clone()
-                            };
-
-                            let bottom_info = raw
-                                .ocr_bottom_info
-                                .as_deref()
-                                .unwrap_or_default()
-                                .to_uppercase();
-                            let raw_full = raw
-                                .ocr_raw_text
-                                .as_deref()
-                                .unwrap_or_default()
-                                .to_uppercase();
-
-                            let mut matched_printing: Option<ScryfallSearchResult> = None;
-
-                            if let Some(ref lock) = set_lock {
-                                let set_matches: Vec<_> = all_printings
-                                    .iter()
-                                    .filter(|p| p.set_code.eq_ignore_ascii_case(lock))
-                                    .cloned()
-                                    .collect();
-
-                                if set_matches.len() == 1 {
-                                    matched_printing = Some(set_matches[0].clone());
-                                } else if !set_matches.is_empty() {
-                                    for p in &set_matches {
-                                        if bottom_info.contains(&p.collector_number.to_uppercase())
-                                            || raw_full.contains(&p.collector_number.to_uppercase())
-                                        {
-                                            matched_printing = Some(p.clone());
-                                            break;
-                                        }
-                                    }
-                                }
-                            } else if !bottom_info.is_empty() {
-                                for p in &all_printings {
-                                    let num = p.collector_number.to_uppercase();
-                                    let set = p.set_code.to_uppercase();
-                                    if (bottom_info.contains(&num) || raw_full.contains(&num))
-                                        && (bottom_info.contains(&set) || raw_full.contains(&set))
-                                    {
-                                        matched_printing = Some(p.clone());
-                                        break;
-                                    }
-                                }
-                            }
-
-                            if let Some(matched) = matched_printing {
-                                selected_printing = Some(matched);
-                                is_auto_selected = false;
-                                confidence_status = "high".to_string();
-                            } else {
-                                selected_printing = None;
-                                is_auto_selected = false;
-                                confidence_status = "candidates".to_string();
-                            }
-
-                            candidate_cards = all_printings;
+                if verified_footer {
+                    selected_printing = Some(top);
+                    confidence_status = "high".to_string();
+                    candidate_cards = results;
+                } else if scan_mode == "quick" {
+                    let mut chosen = top.clone();
+                    let same_identity = |candidate: &&ScryfallSearchResult| match (
+                        &top.oracle_id,
+                        &candidate.oracle_id,
+                    ) {
+                        (Some(a), Some(b)) => a.eq_ignore_ascii_case(b),
+                        _ => top.name.eq_ignore_ascii_case(&candidate.name),
+                    };
+                    if let Some(ref lock) = set_lock {
+                        if let Some(matching_set) = results
+                            .iter()
+                            .filter(same_identity)
+                            .find(|c| c.set_code.eq_ignore_ascii_case(lock))
+                        {
+                            chosen = matching_set.clone();
                         }
-                    } else if confidence_score >= 0.45 {
-                        suggested_card = Some(top);
-                        candidate_cards = results;
+                    } else if let Some(ref pref) = preferred_lang {
+                        if let Some(matching_lang) = results
+                            .iter()
+                            .filter(same_identity)
+                            .find(|c| c.lang.eq_ignore_ascii_case(pref))
+                        {
+                            chosen = matching_lang.clone();
+                        }
+                    }
+                    selected_printing = Some(chosen);
+                    is_auto_selected = true;
+                    confidence_status = "high".to_string();
+                    candidate_cards = results;
+                } else {
+                    // NORMAL SCAN (Flatbed Default):
+                    // Strict collector number and set identification using bottom info strip
+                    let all_printings = if let Some(oracle_id) = &top.oracle_id {
+                        match self.card_service.get_printings(oracle_id).await {
+                            Ok(prints) if !prints.is_empty() => prints,
+                            _ => results.clone(),
+                        }
+                    } else {
+                        results.clone()
+                    };
+
+                    let bottom_info = raw
+                        .ocr_bottom_info
+                        .as_deref()
+                        .unwrap_or_default()
+                        .to_uppercase();
+                    let raw_full = raw
+                        .ocr_raw_text
+                        .as_deref()
+                        .unwrap_or_default()
+                        .to_uppercase();
+
+                    let mut matched_printing: Option<ScryfallSearchResult> = None;
+
+                    if let Some(ref lock) = set_lock {
+                        let set_matches: Vec<_> = all_printings
+                            .iter()
+                            .filter(|p| p.set_code.eq_ignore_ascii_case(lock))
+                            .cloned()
+                            .collect();
+
+                        if set_matches.len() == 1 {
+                            matched_printing = Some(set_matches[0].clone());
+                        } else if !set_matches.is_empty() {
+                            for p in &set_matches {
+                                if bottom_info.contains(&p.collector_number.to_uppercase())
+                                    || raw_full.contains(&p.collector_number.to_uppercase())
+                                {
+                                    matched_printing = Some(p.clone());
+                                    break;
+                                }
+                            }
+                        }
+                    } else if !bottom_info.is_empty() {
+                        for p in &all_printings {
+                            let num = p.collector_number.to_uppercase();
+                            let set = p.set_code.to_uppercase();
+                            if (bottom_info.contains(&num) || raw_full.contains(&num))
+                                && (bottom_info.contains(&set) || raw_full.contains(&set))
+                            {
+                                matched_printing = Some(p.clone());
+                                break;
+                            }
+                        }
+                    }
+
+                    if let Some(matched) = matched_printing {
+                        selected_printing = Some(matched);
+                        is_auto_selected = false;
+                        confidence_status = "high".to_string();
+                    } else {
                         selected_printing = None;
                         is_auto_selected = false;
                         confidence_status = "candidates".to_string();
-                    } else {
-                        confidence_status = "low".to_string();
                     }
+
+                    candidate_cards = all_printings;
                 }
+            } else if confidence_score >= 0.45 {
+                suggested_card = Some(top);
+                candidate_cards = results;
+                selected_printing = None;
+                is_auto_selected = false;
+                confidence_status = "candidates".to_string();
+            } else {
+                confidence_status = "low".to_string();
+            }
+        }
 
         let lang = selected_printing
             .as_ref()
@@ -985,7 +1087,10 @@ impl RecognitionEngine {
         }
 
         let is_accepted = is_auto_selected || confidence_status == "high";
-        let diag_dir = Path::new(&raw.crop_path).parent().unwrap_or_else(|| Path::new(".")).join("diagnostic");
+        let diag_dir = Path::new(&raw.crop_path)
+            .parent()
+            .unwrap_or_else(|| Path::new("."))
+            .join("diagnostic");
         let mut image_paths = Vec::new();
         for stage_name in &[
             "stage_A_raw_frame.png",
@@ -1119,8 +1224,14 @@ impl RecognitionEngine {
         let ocr_title = raw.ocr_cleaned_title.clone().unwrap_or_default();
         let informative_ocr_title = has_informative_ocr_title(&ocr_title);
         let target_phash = raw.phash_64.as_deref().and_then(|s| s.parse::<u64>().ok());
-        let target_dh_h = raw.dhash_h_64.as_deref().and_then(|s| s.parse::<u64>().ok());
-        let target_dh_v = raw.dhash_v_64.as_deref().and_then(|s| s.parse::<u64>().ok());
+        let target_dh_h = raw
+            .dhash_h_64
+            .as_deref()
+            .and_then(|s| s.parse::<u64>().ok());
+        let target_dh_v = raw
+            .dhash_v_64
+            .as_deref()
+            .and_then(|s| s.parse::<u64>().ok());
 
         let mut artwork_calls_count = 0u32;
         let mut ocr_calls_count = 0u32;
@@ -1136,15 +1247,17 @@ impl RecognitionEngine {
 
         if let (Some(ph), Some(db)) = (target_phash, &self.db) {
             if let Ok(conn) = db.get_conn().lock() {
-                if let Ok(matches) = crate::scryfall::ScryfallArtworkIndexService::find_artwork_matches(
-                    &conn,
-                    ph,
-                    target_dh_h,
-                    target_dh_v,
-                    raw.neural_embedding.as_deref(),
-                    informative_ocr_title.then_some(ocr_title.as_str()),
-                    5,
-                ) {
+                if let Ok(matches) =
+                    crate::scryfall::ScryfallArtworkIndexService::find_artwork_matches(
+                        &conn,
+                        ph,
+                        target_dh_h,
+                        target_dh_v,
+                        raw.neural_embedding.as_deref(),
+                        informative_ocr_title.then_some(ocr_title.as_str()),
+                        5,
+                    )
+                {
                     if let Some(top_art) = matches.first() {
                         visual_sim = top_art.visual_similarity;
                         best_art_match = Some(top_art.clone());
@@ -1224,7 +1337,8 @@ impl RecognitionEngine {
                 list.iter()
                     .map(|c| {
                         let pn = c.printed_name.as_deref().unwrap_or(&c.name);
-                        string_similarity(search_term, pn).max(string_similarity(search_term, &c.name))
+                        string_similarity(search_term, pn)
+                            .max(string_similarity(search_term, &c.name))
                     })
                     .fold(0.0f64, f64::max)
             };
@@ -1241,7 +1355,10 @@ impl RecognitionEngine {
                             )
                         {
                             for cand in art_cands {
-                                if !resolved_results.iter().any(|ex| ex.scryfall_id == cand.scryfall_id) {
+                                if !resolved_results
+                                    .iter()
+                                    .any(|ex| ex.scryfall_id == cand.scryfall_id)
+                                {
                                     resolved_results.push(cand);
                                 }
                             }
@@ -1255,8 +1372,8 @@ impl RecognitionEngine {
                 && (resolved_results.is_empty() || best_sim(&resolved_results) < 0.68)
                 && (!ocr_title.trim().is_empty() || stage_produced_identity == "ocr_fallback")
             {
-                let cleaned_term = search_term
-                    .replace(|c: char| !c.is_alphanumeric() && !c.is_whitespace(), " ");
+                let cleaned_term =
+                    search_term.replace(|c: char| !c.is_alphanumeric() && !c.is_whitespace(), " ");
                 let mut words: Vec<&str> = cleaned_term
                     .split_whitespace()
                     .filter(|w| w.chars().count() >= 4)
@@ -1267,7 +1384,10 @@ impl RecognitionEngine {
                     match self.card_service.search_cards(word, 1, Some("any")).await {
                         Ok(candidates) => {
                             for cand in candidates {
-                                if !resolved_results.iter().any(|ex| ex.scryfall_id == cand.scryfall_id) {
+                                if !resolved_results
+                                    .iter()
+                                    .any(|ex| ex.scryfall_id == cand.scryfall_id)
+                                {
                                     resolved_results.push(cand);
                                 }
                             }
@@ -1283,8 +1403,14 @@ impl RecognitionEngine {
             // Resilient Fallback C: Collector number + set code from bottom info strip
             if resolved_results.is_empty() && !scryfall_rate_limited {
                 if let Some(ref bot_info) = raw.ocr_bottom_info {
-                    if let Some((set_code, col_num)) = extract_set_and_collector_from_bottom_info(bot_info) {
-                        if let Ok(card) = self.card_service.identify_by_set_and_number(&set_code, &col_num).await {
+                    if let Some((set_code, col_num)) =
+                        extract_set_and_collector_from_bottom_info(bot_info)
+                    {
+                        if let Ok(card) = self
+                            .card_service
+                            .identify_by_set_and_number(&set_code, &col_num)
+                            .await
+                        {
                             resolved_results.push(card.to_search_result());
                         }
                     }
@@ -1294,191 +1420,205 @@ impl RecognitionEngine {
             if !resolved_results.is_empty() {
                 let mut results = resolved_results;
                 results.sort_by(|a, b| {
-                        let sim_a = string_similarity(search_term, &a.name).max(
-                            a.printed_name.as_deref().map(|pn| string_similarity(search_term, pn)).unwrap_or(0.0)
-                        );
-                        let sim_b = string_similarity(search_term, &b.name).max(
-                            b.printed_name.as_deref().map(|pn| string_similarity(search_term, pn)).unwrap_or(0.0)
-                        );
-                        sim_b
-                            .partial_cmp(&sim_a)
-                            .unwrap_or(std::cmp::Ordering::Equal)
-                    });
+                    let sim_a = string_similarity(search_term, &a.name).max(
+                        a.printed_name
+                            .as_deref()
+                            .map(|pn| string_similarity(search_term, pn))
+                            .unwrap_or(0.0),
+                    );
+                    let sim_b = string_similarity(search_term, &b.name).max(
+                        b.printed_name
+                            .as_deref()
+                            .map(|pn| string_similarity(search_term, pn))
+                            .unwrap_or(0.0),
+                    );
+                    sim_b
+                        .partial_cmp(&sim_a)
+                        .unwrap_or(std::cmp::Ordering::Equal)
+                });
 
-                    let top = results[0].clone();
-                    let ocr_sim = if informative_ocr_title {
-                        let sim_eng = string_similarity(&ocr_title, &top.name);
-                        let sim_printed = top.printed_name.as_deref().map(|pn| string_similarity(&ocr_title, pn)).unwrap_or(0.0);
-                        sim_eng.max(sim_printed)
-                    } else {
-                        0.0
-                    };
+                let top = results[0].clone();
+                let ocr_sim = if informative_ocr_title {
+                    let sim_eng = string_similarity(&ocr_title, &top.name);
+                    let sim_printed = top
+                        .printed_name
+                        .as_deref()
+                        .map(|pn| string_similarity(&ocr_title, pn))
+                        .unwrap_or(0.0);
+                    sim_eng.max(sim_printed)
+                } else {
+                    0.0
+                };
 
-                    if scan_mode == "quick" {
-                        // ==========================================
-                        // QUICK SCAN (WEBCAM):
-                        // Artwork-First, Prioritize Oracle Identity
-                        // ==========================================
-                        if visual_sim >= 0.75 {
-                            // High visual confidence: Oracle identity definitively resolved!
-                            // Minimize unnecessary OCR dependency.
-                            confidence_score = visual_sim;
-                            suggested_card = Some(top.clone());
+                if scan_mode == "quick" {
+                    // ==========================================
+                    // QUICK SCAN (WEBCAM):
+                    // Artwork-First, Prioritize Oracle Identity
+                    // ==========================================
+                    if visual_sim >= 0.75 {
+                        // High visual confidence: Oracle identity definitively resolved!
+                        // Minimize unnecessary OCR dependency.
+                        confidence_score = visual_sim;
+                        suggested_card = Some(top.clone());
 
-                            let mut chosen = top.clone();
-                            if let Some(ref lock) = set_lock {
-                                if let Some(matching_set) = results
-                                    .iter()
-                                    .find(|c| c.set_code.eq_ignore_ascii_case(lock))
-                                {
-                                    chosen = matching_set.clone();
-                                }
-                            } else if let Some(ref pref) = preferred_lang {
-                                if let Some(matching_lang) =
-                                    results.iter().find(|c| c.lang.eq_ignore_ascii_case(pref))
-                                {
-                                    chosen = matching_lang.clone();
-                                }
+                        let mut chosen = top.clone();
+                        if let Some(ref lock) = set_lock {
+                            if let Some(matching_set) = results
+                                .iter()
+                                .find(|c| c.set_code.eq_ignore_ascii_case(lock))
+                            {
+                                chosen = matching_set.clone();
                             }
+                        } else if let Some(ref pref) = preferred_lang {
+                            if let Some(matching_lang) =
+                                results.iter().find(|c| c.lang.eq_ignore_ascii_case(pref))
+                            {
+                                chosen = matching_lang.clone();
+                            }
+                        }
 
-                            selected_printing = Some(chosen);
-                            is_auto_selected = true;
-                            confidence_status = "high".to_string();
-                            candidate_cards = results;
-                        } else if visual_sim >= 0.60 {
-                            // Moderate visual confidence: cross-check with OCR if available
-                            if informative_ocr_title {
-                                if ocr_sim >= 0.60 {
-                                    // Reinforced agreement
-                                    confidence_score = (0.70 * visual_sim + 0.30 * ocr_sim).min(1.0);
-                                    suggested_card = Some(top.clone());
-                                    selected_printing = Some(top.clone());
-                                    is_auto_selected = true;
-                                    confidence_status = "high".to_string();
-                                    candidate_cards = results;
-                                } else if ocr_sim >= 0.40 {
-                                    // Ambiguous / uncertain match
-                                    confidence_score = visual_sim;
-                                    suggested_card = Some(top);
-                                    selected_printing = None;
-                                    is_auto_selected = false;
-                                    confidence_status = "candidates".to_string();
-                                    candidate_cards = results;
-                                } else {
-                                    // Conflict
-                                    confidence_score = visual_sim * 0.70;
-                                    suggested_card = Some(top);
-                                    selected_printing = None;
-                                    is_auto_selected = false;
-                                    confidence_status = "candidates".to_string();
-                                    candidate_cards = results;
-                                }
-                            } else {
-                                // No OCR text readable, but visual similarity moderate
+                        selected_printing = Some(chosen);
+                        is_auto_selected = true;
+                        confidence_status = "high".to_string();
+                        candidate_cards = results;
+                    } else if visual_sim >= 0.60 {
+                        // Moderate visual confidence: cross-check with OCR if available
+                        if informative_ocr_title {
+                            if ocr_sim >= 0.60 {
+                                // Reinforced agreement
+                                confidence_score = (0.70 * visual_sim + 0.30 * ocr_sim).min(1.0);
+                                suggested_card = Some(top.clone());
+                                selected_printing = Some(top.clone());
+                                is_auto_selected = true;
+                                confidence_status = "high".to_string();
+                                candidate_cards = results;
+                            } else if ocr_sim >= 0.40 {
+                                // Ambiguous / uncertain match
                                 confidence_score = visual_sim;
                                 suggested_card = Some(top);
                                 selected_printing = None;
                                 is_auto_selected = false;
                                 confidence_status = "candidates".to_string();
                                 candidate_cards = results;
-                            }
-                        } else if informative_ocr_title && ocr_sim >= threshold {
-                            // Artwork was weak, but OCR text was clearly readable
-                            confidence_score = ocr_sim;
-                            suggested_card = Some(top.clone());
-                            selected_printing = Some(top);
-                            is_auto_selected = ocr_sim >= 0.75;
-                            confidence_status = if ocr_sim >= 0.75 {
-                                "high".to_string()
                             } else {
-                                "candidates".to_string()
-                            };
-                            candidate_cards = results;
+                                // Conflict
+                                confidence_score = visual_sim * 0.70;
+                                suggested_card = Some(top);
+                                selected_printing = None;
+                                is_auto_selected = false;
+                                confidence_status = "candidates".to_string();
+                                candidate_cards = results;
+                            }
                         } else {
-                            // Both visual artwork and OCR were insufficient
-                            confidence_score = visual_sim.max(ocr_sim);
-                            confidence_status = "low".to_string();
+                            // No OCR text readable, but visual similarity moderate
+                            confidence_score = visual_sim;
+                            suggested_card = Some(top);
+                            selected_printing = None;
+                            is_auto_selected = false;
+                            confidence_status = "candidates".to_string();
+                            candidate_cards = results;
+                        }
+                    } else if informative_ocr_title && ocr_sim >= threshold {
+                        // Artwork was weak, but OCR text was clearly readable
+                        confidence_score = ocr_sim;
+                        suggested_card = Some(top.clone());
+                        selected_printing = Some(top);
+                        is_auto_selected = ocr_sim >= 0.75;
+                        confidence_status = if ocr_sim >= 0.75 {
+                            "high".to_string()
+                        } else {
+                            "candidates".to_string()
+                        };
+                        candidate_cards = results;
+                    } else {
+                        // Both visual artwork and OCR were insufficient
+                        confidence_score = visual_sim.max(ocr_sim);
+                        confidence_status = "low".to_string();
+                    }
+                } else {
+                    // ==========================================
+                    // NORMAL SCAN (WEBCAM):
+                    // Artwork-First Candidate Retrieval, OCR-Assisted Verification
+                    // ==========================================
+                    let all_printings = if let Some(oracle_id) = &top.oracle_id {
+                        match self.card_service.get_printings(oracle_id).await {
+                            Ok(prints) if !prints.is_empty() => prints,
+                            _ => results.clone(),
                         }
                     } else {
-                        // ==========================================
-                        // NORMAL SCAN (WEBCAM):
-                        // Artwork-First Candidate Retrieval, OCR-Assisted Verification
-                        // ==========================================
-                        let all_printings = if let Some(oracle_id) = &top.oracle_id {
-                            match self.card_service.get_printings(oracle_id).await {
-                                Ok(prints) if !prints.is_empty() => prints,
-                                _ => results.clone(),
-                            }
-                        } else {
-                            results.clone()
-                        };
+                        results.clone()
+                    };
 
-                        let bottom_info = raw
-                            .ocr_bottom_info
-                            .as_deref()
-                            .unwrap_or_default()
-                            .to_uppercase();
-                        let raw_full = raw
-                            .ocr_raw_text
-                            .as_deref()
-                            .unwrap_or_default()
-                            .to_uppercase();
+                    let bottom_info = raw
+                        .ocr_bottom_info
+                        .as_deref()
+                        .unwrap_or_default()
+                        .to_uppercase();
+                    let raw_full = raw
+                        .ocr_raw_text
+                        .as_deref()
+                        .unwrap_or_default()
+                        .to_uppercase();
 
-                        let mut matched_printing: Option<ScryfallSearchResult> = None;
+                    let mut matched_printing: Option<ScryfallSearchResult> = None;
 
-                        // Check exact collector number & set code
-                        if let Some(ref lock) = set_lock {
-                            let set_matches: Vec<_> = all_printings
-                                .iter()
-                                .filter(|p| p.set_code.eq_ignore_ascii_case(lock))
-                                .cloned()
-                                .collect();
+                    // Check exact collector number & set code
+                    if let Some(ref lock) = set_lock {
+                        let set_matches: Vec<_> = all_printings
+                            .iter()
+                            .filter(|p| p.set_code.eq_ignore_ascii_case(lock))
+                            .cloned()
+                            .collect();
 
-                            if set_matches.len() == 1 {
-                                matched_printing = Some(set_matches[0].clone());
-                            } else if !set_matches.is_empty() {
-                                for p in &set_matches {
-                                    if bottom_info.contains(&p.collector_number.to_uppercase())
-                                        || raw_full.contains(&p.collector_number.to_uppercase())
-                                    {
-                                        matched_printing = Some(p.clone());
-                                        break;
-                                    }
-                                }
-                            }
-                        } else if !bottom_info.is_empty() {
-                            for p in &all_printings {
-                                let num = p.collector_number.to_uppercase();
-                                let set = p.set_code.to_uppercase();
-                                if (bottom_info.contains(&num) || raw_full.contains(&num))
-                                    && (bottom_info.contains(&set) || raw_full.contains(&set))
+                        if set_matches.len() == 1 {
+                            matched_printing = Some(set_matches[0].clone());
+                        } else if !set_matches.is_empty() {
+                            for p in &set_matches {
+                                if bottom_info.contains(&p.collector_number.to_uppercase())
+                                    || raw_full.contains(&p.collector_number.to_uppercase())
                                 {
                                     matched_printing = Some(p.clone());
                                     break;
                                 }
                             }
                         }
-
-                        suggested_card = Some(top);
-
-                        if let Some(matched) = matched_printing {
-                            // Exact physical printing supported by sufficient evidence!
-                            selected_printing = Some(matched);
-                            is_auto_selected = false;
-                            confidence_score = (0.60 * visual_sim + 0.40).min(1.0);
-                            confidence_status = "high".to_string();
-                        } else {
-                            // Multiple printings plausible: request manual confirmation in queue
-                            selected_printing = None;
-                            is_auto_selected = false;
-                            confidence_score = if visual_sim >= 0.60 { visual_sim } else { ocr_sim };
-                            confidence_status = "candidates".to_string();
+                    } else if !bottom_info.is_empty() {
+                        for p in &all_printings {
+                            let num = p.collector_number.to_uppercase();
+                            let set = p.set_code.to_uppercase();
+                            if (bottom_info.contains(&num) || raw_full.contains(&num))
+                                && (bottom_info.contains(&set) || raw_full.contains(&set))
+                            {
+                                matched_printing = Some(p.clone());
+                                break;
+                            }
                         }
-
-                        candidate_cards = all_printings;
                     }
+
+                    suggested_card = Some(top);
+
+                    if let Some(matched) = matched_printing {
+                        // Exact physical printing supported by sufficient evidence!
+                        selected_printing = Some(matched);
+                        is_auto_selected = false;
+                        confidence_score = (0.60 * visual_sim + 0.40).min(1.0);
+                        confidence_status = "high".to_string();
+                    } else {
+                        // Multiple printings plausible: request manual confirmation in queue
+                        selected_printing = None;
+                        is_auto_selected = false;
+                        confidence_score = if visual_sim >= 0.60 {
+                            visual_sim
+                        } else {
+                            ocr_sim
+                        };
+                        confidence_status = "candidates".to_string();
+                    }
+
+                    candidate_cards = all_printings;
                 }
             }
+        }
 
         let lang = selected_printing
             .as_ref()
@@ -1493,7 +1633,10 @@ impl RecognitionEngine {
             .unwrap_or_else(|| "single_card".to_string());
         let seg_performed = ws_mode == "multi_card";
         let is_accepted = is_auto_selected || confidence_status == "high";
-        let diag_dir = Path::new(&raw.crop_path).parent().unwrap_or_else(|| Path::new(".")).join("diagnostic");
+        let diag_dir = Path::new(&raw.crop_path)
+            .parent()
+            .unwrap_or_else(|| Path::new("."))
+            .join("diagnostic");
         let mut image_paths = Vec::new();
         for stage_name in &[
             "stage_A_raw_frame.png",
@@ -1619,7 +1762,8 @@ impl RecognitionEngine {
 
         let mut cmd = if let Some(worker_path) = find_detection_worker() {
             create_hidden_command(&worker_path)
-        } else if let (Some(python), Some(script)) = (get_python_runner(), find_detection_script()) {
+        } else if let (Some(python), Some(script)) = (get_python_runner(), find_detection_script())
+        {
             let mut c = create_hidden_command(&python.program);
             for arg in &python.prefix_args {
                 c.arg(arg);
@@ -1637,7 +1781,10 @@ impl RecognitionEngine {
             .arg("--outdir")
             .arg(output_dir);
 
-        if let Some(ref s) = settings.as_ref().and_then(|st| st.acquisition_source.as_ref()) {
+        if let Some(ref s) = settings
+            .as_ref()
+            .and_then(|st| st.acquisition_source.as_ref())
+        {
             cmd.arg("--source").arg(s);
         }
         if let Some(ref m) = settings.as_ref().and_then(|st| st.scan_mode.as_ref()) {
@@ -1738,7 +1885,8 @@ impl RecognitionEngine {
 
         let mut cmd = if let Some(worker_path) = find_detection_worker() {
             create_hidden_command(&worker_path)
-        } else if let (Some(python), Some(script)) = (get_python_runner(), find_detection_script()) {
+        } else if let (Some(python), Some(script)) = (get_python_runner(), find_detection_script())
+        {
             let mut c = create_hidden_command(&python.program);
             for arg in &python.prefix_args {
                 c.arg(arg);
@@ -1765,7 +1913,10 @@ impl RecognitionEngine {
             cmd.arg("--manual");
         }
 
-        if let Some(ref s) = settings.as_ref().and_then(|st| st.acquisition_source.as_ref()) {
+        if let Some(ref s) = settings
+            .as_ref()
+            .and_then(|st| st.acquisition_source.as_ref())
+        {
             cmd.arg("--source").arg(s);
         }
         if let Some(ref m) = settings.as_ref().and_then(|st| st.scan_mode.as_ref()) {

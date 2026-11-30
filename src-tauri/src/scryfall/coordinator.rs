@@ -198,13 +198,12 @@ static GLOBAL_COORDINATOR: OnceLock<Arc<ScryfallCoordinator>> = OnceLock::new();
 impl ScryfallCoordinator {
     pub fn global() -> &'static Arc<ScryfallCoordinator> {
         GLOBAL_COORDINATOR.get_or_init(|| {
-            let persist_path = if cfg!(test)
-                || std::env::var_os("MANATECA_SCRYFALL_DISABLE_IPC").is_some()
-            {
-                None
-            } else {
-                Some(std::env::temp_dir().join("manateca-scryfall-budget.json"))
-            };
+            let persist_path =
+                if cfg!(test) || std::env::var_os("MANATECA_SCRYFALL_DISABLE_IPC").is_some() {
+                    None
+                } else {
+                    Some(std::env::temp_dir().join("manateca-scryfall-budget.json"))
+                };
             Arc::new(Self::new_with_config(
                 Duration::from_millis(MIN_REQUEST_INTERVAL_MS),
                 persist_path,
@@ -356,7 +355,9 @@ impl ScryfallCoordinator {
         let mut state = self.state.lock().unwrap_or_else(|e| e.into_inner());
         self.sync_from_disk_locked(&mut state);
         if state.blocked_until_epoch_ms > now_ms {
-            let secs = (state.blocked_until_epoch_ms - now_ms).div_ceil(1000).max(1);
+            let secs = (state.blocked_until_epoch_ms - now_ms)
+                .div_ceil(1000)
+                .max(1);
             return Err(AppError::RateLimit(format!(
                 "Limite richieste Scryfall (HTTP 429): attendi {secs}s prima di riprovare"
             )));
@@ -403,7 +404,9 @@ impl ScryfallCoordinator {
                 let now_ms = now_epoch_ms();
 
                 if state.blocked_until_epoch_ms > now_ms {
-                    let secs = (state.blocked_until_epoch_ms - now_ms).div_ceil(1000).max(1);
+                    let secs = (state.blocked_until_epoch_ms - now_ms)
+                        .div_ceil(1000)
+                        .max(1);
                     return Err(AppError::RateLimit(format!(
                         "Limite richieste Scryfall (HTTP 429): attendi {secs}s prima di riprovare"
                     )));
@@ -463,9 +466,7 @@ impl ScryfallCoordinator {
             _ => 150,
         };
         let requested = retry_after_secs.unwrap_or(MIN_429_COOLDOWN_SECS);
-        let pause_secs = requested
-            .max(escalating_floor)
-            .min(MAX_429_COOLDOWN_SECS);
+        let pause_secs = requested.max(escalating_floor).min(MAX_429_COOLDOWN_SECS);
 
         let now_ms = now_epoch_ms();
         let target_ms = now_ms.saturating_add(pause_secs.saturating_mul(1000));
@@ -479,7 +480,11 @@ impl ScryfallCoordinator {
         self.persist_locked(&state);
 
         // Wake all queued waiters so they abort quickly with RateLimit instead of waiting.
-        for waiter in state.interactive_queue.iter().chain(state.background_queue.iter()) {
+        for waiter in state
+            .interactive_queue
+            .iter()
+            .chain(state.background_queue.iter())
+        {
             waiter.notify.notify_one();
         }
 
@@ -531,7 +536,11 @@ struct TicketGuard<'a> {
 
 impl Drop for TicketGuard<'_> {
     fn drop(&mut self) {
-        let mut state = self.coordinator.state.lock().unwrap_or_else(|e| e.into_inner());
+        let mut state = self
+            .coordinator
+            .state
+            .lock()
+            .unwrap_or_else(|e| e.into_inner());
         state.remove_ticket(self.id, self.priority);
         if self.active {
             state.active = false;
@@ -715,11 +724,14 @@ mod tests {
             let c = Arc::clone(&coord);
             let h = Arc::clone(&hits);
             handles.push(tokio::spawn(async move {
-                c.execute_get("https://mock.local/cards/named?exact=Sol+Ring", || async move {
-                    h.fetch_add(1, Ordering::SeqCst);
-                    tokio::time::sleep(Duration::from_millis(40)).await;
-                    Ok(r#"{"name":"Sol Ring"}"#.to_string())
-                })
+                c.execute_get(
+                    "https://mock.local/cards/named?exact=Sol+Ring",
+                    || async move {
+                        h.fetch_add(1, Ordering::SeqCst);
+                        tokio::time::sleep(Duration::from_millis(40)).await;
+                        Ok(r#"{"name":"Sol Ring"}"#.to_string())
+                    },
+                )
                 .await
             }));
         }
@@ -825,10 +837,16 @@ mod tests {
                 let n = sock.read(&mut buf).await.unwrap();
                 let req = String::from_utf8_lossy(&buf[..n]);
                 for line in req.lines() {
-                    if let Some(v) = line.strip_prefix("user-agent:").or_else(|| line.strip_prefix("User-Agent:")) {
+                    if let Some(v) = line
+                        .strip_prefix("user-agent:")
+                        .or_else(|| line.strip_prefix("User-Agent:"))
+                    {
                         *srv_ua.lock().unwrap() = v.trim().to_string();
                     }
-                    if let Some(v) = line.strip_prefix("accept:").or_else(|| line.strip_prefix("Accept:")) {
+                    if let Some(v) = line
+                        .strip_prefix("accept:")
+                        .or_else(|| line.strip_prefix("Accept:"))
+                    {
                         *srv_accept.lock().unwrap() = v.trim().to_string();
                     }
                 }
@@ -847,24 +865,40 @@ mod tests {
         let url = format!("http://{addr}/cards/search?q=krenko");
 
         let first = transport.get(&url).await;
-        assert!(matches!(first, Err(AppError::RateLimit(ref msg)) if msg.contains("75s")), "got {:?}", first);
+        assert!(
+            matches!(first, Err(AppError::RateLimit(ref msg)) if msg.contains("75s")),
+            "got {:?}",
+            first
+        );
 
         // Subsequent call during cooldown must fail fast WITHOUT hitting the mock server again.
-        let second = transport.get(&format!("http://{addr}/cards/search?q=lightning")).await;
+        let second = transport
+            .get(&format!("http://{addr}/cards/search?q=lightning"))
+            .await;
         assert!(matches!(second, Err(AppError::RateLimit(_))));
 
         // Escalating consecutive 429 pause: 2nd >= 90s, 3rd >= 150s
         let second_pause = coord.record_429(Some(10)).await;
         let third_pause = coord.record_429(Some(10)).await;
-        assert!(second_pause >= 90, "expected escalating pause >= 90s, got {second_pause}");
-        assert!(third_pause >= 150, "expected escalating pause >= 150s, got {third_pause}");
+        assert!(
+            second_pause >= 90,
+            "expected escalating pause >= 90s, got {second_pause}"
+        );
+        assert!(
+            third_pause >= 150,
+            "expected escalating pause >= 150s, got {third_pause}"
+        );
 
         let status = coord.status().await;
         assert!(status.blocked);
         assert!(status.retry_after_secs >= 145);
 
         server.await.unwrap();
-        assert_eq!(req_count.load(Ordering::SeqCst), 1, "must NOT auto-retry HTTP 429");
+        assert_eq!(
+            req_count.load(Ordering::SeqCst),
+            1,
+            "must NOT auto-retry HTTP 429"
+        );
         assert!(seen_ua.lock().unwrap().contains("ManaTeca-ScryAndTell/"));
         assert!(seen_accept.lock().unwrap().contains("application/json"));
     }

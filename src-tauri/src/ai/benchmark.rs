@@ -67,7 +67,8 @@ pub fn run_ai_diagnostic_test(
         c
     } else {
         return Err(AppError::Internal(
-            "Né il worker di riconoscimento compilato né il runtime Python sono stati rilevati.".to_string(),
+            "Né il worker di riconoscimento compilato né il runtime Python sono stati rilevati."
+                .to_string(),
         ));
     };
 
@@ -82,7 +83,9 @@ pub fn run_ai_diagnostic_test(
         .arg(db_path);
 
     let output = cmd.output().map_err(|e| {
-        AppError::Internal(format!("Impossibile eseguire il processo di benchmark AI: {e}"))
+        AppError::Internal(format!(
+            "Impossibile eseguire il processo di benchmark AI: {e}"
+        ))
     })?;
 
     let stdout = String::from_utf8_lossy(&output.stdout);
@@ -112,9 +115,12 @@ pub fn run_ai_diagnostic_test(
     // Parse JSON from stdout
     let trimmed = stdout.trim();
     let json_start = trimmed.find('{').unwrap_or(0);
-    let parsed: PythonBenchmarkOutput = serde_json::from_str(&trimmed[json_start..]).map_err(|e| {
-        AppError::Internal(format!("Formato output benchmark non valido ({e}): {stdout}"))
-    })?;
+    let parsed: PythonBenchmarkOutput =
+        serde_json::from_str(&trimmed[json_start..]).map_err(|e| {
+            AppError::Internal(format!(
+                "Formato output benchmark non valido ({e}): {stdout}"
+            ))
+        })?;
 
     if parsed.status != "success" {
         return Ok(AiDiagnosticResult {

@@ -1,5 +1,5 @@
-use std::collections::{BTreeMap, BTreeSet};
 use serde::{Deserialize, Serialize};
+use std::collections::{BTreeMap, BTreeSet};
 use uuid::Uuid;
 
 use super::types::{CardKind, EffectDuration, KeywordAbility, Layer, ManaColor, TargetFilter};
@@ -120,7 +120,9 @@ fn matches_filter(
             is_planeswalker && target_controller == effect_controller
         }
         TargetFilter::OtherPlaneswalkersYouControl => {
-            is_planeswalker && target_controller == effect_controller && Some(target_id) != source_id
+            is_planeswalker
+                && target_controller == effect_controller
+                && Some(target_id) != source_id
         }
         TargetFilter::LandsYouControl => is_land && target_controller == effect_controller,
         TargetFilter::BasicLands => is_land && is_basic,
@@ -183,18 +185,42 @@ pub fn evaluate_continuous_effects(
         for (name, count) in c.counters {
             if *count > 0 {
                 match name.as_str() {
-                    "flying" => { keywords.insert(KeywordAbility::Flying); }
-                    "reach" => { keywords.insert(KeywordAbility::Reach); }
-                    "first_strike" => { keywords.insert(KeywordAbility::FirstStrike); }
-                    "double_strike" => { keywords.insert(KeywordAbility::DoubleStrike); }
-                    "deathtouch" => { keywords.insert(KeywordAbility::Deathtouch); }
-                    "lifelink" => { keywords.insert(KeywordAbility::Lifelink); }
-                    "trample" => { keywords.insert(KeywordAbility::Trample); }
-                    "vigilance" => { keywords.insert(KeywordAbility::Vigilance); }
-                    "haste" => { keywords.insert(KeywordAbility::Haste); }
-                    "hexproof" => { keywords.insert(KeywordAbility::Hexproof); }
-                    "indestructible" => { keywords.insert(KeywordAbility::Indestructible); }
-                    "menace" => { keywords.insert(KeywordAbility::Menace); }
+                    "flying" => {
+                        keywords.insert(KeywordAbility::Flying);
+                    }
+                    "reach" => {
+                        keywords.insert(KeywordAbility::Reach);
+                    }
+                    "first_strike" => {
+                        keywords.insert(KeywordAbility::FirstStrike);
+                    }
+                    "double_strike" => {
+                        keywords.insert(KeywordAbility::DoubleStrike);
+                    }
+                    "deathtouch" => {
+                        keywords.insert(KeywordAbility::Deathtouch);
+                    }
+                    "lifelink" => {
+                        keywords.insert(KeywordAbility::Lifelink);
+                    }
+                    "trample" => {
+                        keywords.insert(KeywordAbility::Trample);
+                    }
+                    "vigilance" => {
+                        keywords.insert(KeywordAbility::Vigilance);
+                    }
+                    "haste" => {
+                        keywords.insert(KeywordAbility::Haste);
+                    }
+                    "hexproof" => {
+                        keywords.insert(KeywordAbility::Hexproof);
+                    }
+                    "indestructible" => {
+                        keywords.insert(KeywordAbility::Indestructible);
+                    }
+                    "menace" => {
+                        keywords.insert(KeywordAbility::Menace);
+                    }
                     _ => {}
                 }
             }
@@ -228,12 +254,18 @@ pub fn evaluate_continuous_effects(
     // Apply layers sequentially
     for eff in &sorted_effects {
         match &eff.modifier {
-            ContinuousModifier::ChangeControl { new_controller, filter } => {
+            ContinuousModifier::ChangeControl {
+                new_controller,
+                filter,
+            } => {
                 for c in cards {
                     if matches_filter(
                         filter,
                         c.id,
-                        state.get(&c.id).map(|s| s.controller).unwrap_or(c.controller),
+                        state
+                            .get(&c.id)
+                            .map(|s| s.controller)
+                            .unwrap_or(c.controller),
                         eff.controller,
                         eff.source_id,
                         c.is_creature,
@@ -252,7 +284,10 @@ pub fn evaluate_continuous_effects(
                     if matches_filter(
                         filter,
                         c.id,
-                        state.get(&c.id).map(|s| s.controller).unwrap_or(c.controller),
+                        state
+                            .get(&c.id)
+                            .map(|s| s.controller)
+                            .unwrap_or(c.controller),
                         eff.controller,
                         eff.source_id,
                         c.is_creature,
@@ -271,7 +306,10 @@ pub fn evaluate_continuous_effects(
                     if matches_filter(
                         filter,
                         c.id,
-                        state.get(&c.id).map(|s| s.controller).unwrap_or(c.controller),
+                        state
+                            .get(&c.id)
+                            .map(|s| s.controller)
+                            .unwrap_or(c.controller),
                         eff.controller,
                         eff.source_id,
                         c.is_creature,
@@ -292,7 +330,10 @@ pub fn evaluate_continuous_effects(
                     if matches_filter(
                         filter,
                         c.id,
-                        state.get(&c.id).map(|s| s.controller).unwrap_or(c.controller),
+                        state
+                            .get(&c.id)
+                            .map(|s| s.controller)
+                            .unwrap_or(c.controller),
                         eff.controller,
                         eff.source_id,
                         c.is_creature,
@@ -311,7 +352,10 @@ pub fn evaluate_continuous_effects(
                     if matches_filter(
                         filter,
                         c.id,
-                        state.get(&c.id).map(|s| s.controller).unwrap_or(c.controller),
+                        state
+                            .get(&c.id)
+                            .map(|s| s.controller)
+                            .unwrap_or(c.controller),
                         eff.controller,
                         eff.source_id,
                         c.is_creature,
@@ -326,12 +370,19 @@ pub fn evaluate_continuous_effects(
                     }
                 }
             }
-            ContinuousModifier::SetPowerToughness { power, toughness, filter } => {
+            ContinuousModifier::SetPowerToughness {
+                power,
+                toughness,
+                filter,
+            } => {
                 for c in cards {
                     if matches_filter(
                         filter,
                         c.id,
-                        state.get(&c.id).map(|s| s.controller).unwrap_or(c.controller),
+                        state
+                            .get(&c.id)
+                            .map(|s| s.controller)
+                            .unwrap_or(c.controller),
                         eff.controller,
                         eff.source_id,
                         c.is_creature,
@@ -346,12 +397,19 @@ pub fn evaluate_continuous_effects(
                     }
                 }
             }
-            ContinuousModifier::ModifyPowerToughness { power, toughness, filter } => {
+            ContinuousModifier::ModifyPowerToughness {
+                power,
+                toughness,
+                filter,
+            } => {
                 for c in cards {
                     if matches_filter(
                         filter,
                         c.id,
-                        state.get(&c.id).map(|s| s.controller).unwrap_or(c.controller),
+                        state
+                            .get(&c.id)
+                            .map(|s| s.controller)
+                            .unwrap_or(c.controller),
                         eff.controller,
                         eff.source_id,
                         c.is_creature,

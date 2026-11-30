@@ -3,7 +3,10 @@ use tauri::State;
 
 use crate::db::Database;
 use crate::error::AppResult;
-use crate::models::{AddScryfallCardInput, AddWishlistInput, InventoryItemDetail, UpdateWishlistInput, WishlistItem, WishlistList};
+use crate::models::{
+    AddScryfallCardInput, AddWishlistInput, InventoryItemDetail, UpdateWishlistInput, WishlistItem,
+    WishlistList,
+};
 
 #[tauri::command]
 pub fn list_wishlists(db: State<'_, Arc<Database>>) -> AppResult<Vec<WishlistList>> {
@@ -11,7 +14,11 @@ pub fn list_wishlists(db: State<'_, Arc<Database>>) -> AppResult<Vec<WishlistLis
 }
 
 #[tauri::command]
-pub fn save_wishlist(id: Option<String>, name: String, db: State<'_, Arc<Database>>) -> AppResult<WishlistList> {
+pub fn save_wishlist(
+    id: Option<String>,
+    name: String,
+    db: State<'_, Arc<Database>>,
+) -> AppResult<WishlistList> {
     db.save_wishlist(id.as_deref(), &name)
 }
 
@@ -35,7 +42,11 @@ pub fn add_to_wishlist(
 }
 
 #[tauri::command]
-pub fn edit_wishlist_item(id: String, input: UpdateWishlistInput, db: State<'_, Arc<Database>>) -> AppResult<()> {
+pub fn edit_wishlist_item(
+    id: String,
+    input: UpdateWishlistInput,
+    db: State<'_, Arc<Database>>,
+) -> AppResult<()> {
     db.edit_wishlist_item(&id, input)
 }
 

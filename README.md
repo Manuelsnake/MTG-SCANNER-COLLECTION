@@ -1,6 +1,6 @@
 # ManaTeca — Scry & Tell
 
-![Windows x64](https://img.shields.io/badge/Windows-x64-263e62) ![Version 0.2.25 RC](https://img.shields.io/badge/version-0.2.25_RC-554783) [![Apache 2.0](https://img.shields.io/badge/original_code-Apache_2.0-263e62)](LICENSE)
+![Windows x64](https://img.shields.io/badge/Windows-x64-263e62) ![Version 0.2.26 RC](https://img.shields.io/badge/version-0.2.26_RC-554783) [![Apache 2.0](https://img.shields.io/badge/original_code-Apache_2.0-263e62)](LICENSE)
 
 **English** · [Italiano](README.it.md)
 
@@ -59,7 +59,7 @@ The following modules are **Experimental / In Development** and are clearly sepa
 - **Scanning (optional):** Compatible webcam or flatbed scanner with a Windows WIA driver
 - **Network (optional):** Required only for initial Scryfall/Spellbook sync, live prices, CardTrader, or downloading optional AI/ONNX models
 
-### Evaluating Release Candidates (`0.2.25 RC`)
+### Evaluating Release Candidates (`0.2.26 RC`)
 
 1. **Back up your database first** if you already have a ManaTeca installation (`%APPDATA%\com.mtgcollectionmanager.desktop\database\collection.db`).
 2. **Use an isolated profile or Beta build** (`collection_beta.db`) when testing release candidates.
@@ -70,7 +70,7 @@ For full source build prerequisites, test commands, and RC installation details,
 
 ## Roadmap & Changelog
 
-- [CHANGELOG.md](CHANGELOG.md) — Release history up to `0.2.25 RC`
+- [CHANGELOG.md](CHANGELOG.md) — Release history up to `0.2.26 RC`
 - [ROADMAP.md](ROADMAP.md) — Current feature status, experimental tracks, and upcoming milestones
 
 ## Community & Support

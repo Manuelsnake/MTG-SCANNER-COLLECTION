@@ -382,15 +382,23 @@ fn test_move_wishlist_to_inventory() {
 }
 #[test]
 fn legacy_wishlist_migrates_and_independent_lists_keep_their_copies() {
-    use mtg_collection_manager_lib::db::{migrations::ALL_MIGRATIONS, schema::CREATE_MIGRATIONS_TABLE};
+    use mtg_collection_manager_lib::db::{
+        migrations::ALL_MIGRATIONS, schema::CREATE_MIGRATIONS_TABLE,
+    };
     let file = tempfile::NamedTempFile::new().unwrap();
     {
         let conn = rusqlite::Connection::open(file.path()).unwrap();
         conn.execute_batch(CREATE_MIGRATIONS_TABLE).unwrap();
-        for migration in ALL_MIGRATIONS.iter().filter(|migration| migration.version < 11) {
+        for migration in ALL_MIGRATIONS
+            .iter()
+            .filter(|migration| migration.version < 11)
+        {
             conn.execute_batch(migration.sql).unwrap();
-            conn.execute("INSERT INTO schema_migrations VALUES (?1, ?2, CURRENT_TIMESTAMP)",
-                rusqlite::params![migration.version, migration.name]).unwrap();
+            conn.execute(
+                "INSERT INTO schema_migrations VALUES (?1, ?2, CURRENT_TIMESTAMP)",
+                rusqlite::params![migration.version, migration.name],
+            )
+            .unwrap();
         }
         conn.execute_batch(
             "INSERT INTO wishlist_items (id, scryfall_id, card_name, set_code, collector_number, set_name,
@@ -414,8 +422,12 @@ fn legacy_wishlist_migrates_and_independent_lists_keep_their_copies() {
     let item = db.add_to_wishlist_list(input, Some(&other.id)).unwrap();
     assert_ne!(item.id, existing.id);
     assert_eq!(item.list_id, other.id);
-    assert_eq!(db.get_wishlist_item_by_id("existing").unwrap().desired_quantity, 2);
+    assert_eq!(
+        db.get_wishlist_item_by_id("existing")
+            .unwrap()
+            .desired_quantity,
+        2
+    );
     db.delete_wishlist(&other.id).unwrap();
     assert_eq!(db.list_wishlist().unwrap(), vec![existing]);
 }
-

@@ -197,7 +197,10 @@ impl CollectionAvailabilityService {
 
                 let canonical_key = if let Some(ref oid) = oracle_clean {
                     format!("oracle:{oid}")
-                } else if let Some(existing) = name_to_key.get(&norm_full).or_else(|| name_to_key.get(&norm_front)) {
+                } else if let Some(existing) = name_to_key
+                    .get(&norm_full)
+                    .or_else(|| name_to_key.get(&norm_front))
+                {
                     existing.clone()
                 } else {
                     format!("name:{norm_full}")
@@ -211,7 +214,11 @@ impl CollectionAvailabilityService {
                     .or_insert_with(|| canonical_key.clone());
                 item_to_key.insert(
                     item_id.clone(),
-                    (canonical_key.clone(), set_code.clone(), collector_number.clone()),
+                    (
+                        canonical_key.clone(),
+                        set_code.clone(),
+                        collector_number.clone(),
+                    ),
                 );
 
                 let item_assigned_raw = assigned_by_item.get(&item_id).copied().unwrap_or(0);
@@ -245,8 +252,18 @@ impl CollectionAvailabilityService {
         }
 
         // Attach individual active assignment breakdowns
-        for (assignment_id, inventory_item_id, active_quantity, assignment_type, recipient, destination) in raw_assignments {
-            if let Some((canonical_key, set_code, collector_number)) = item_to_key.get(&inventory_item_id) {
+        for (
+            assignment_id,
+            inventory_item_id,
+            active_quantity,
+            assignment_type,
+            recipient,
+            destination,
+        ) in raw_assignments
+        {
+            if let Some((canonical_key, set_code, collector_number)) =
+                item_to_key.get(&inventory_item_id)
+            {
                 if let Some(acc) = by_key.get_mut(canonical_key) {
                     acc.assignments.push(AssignmentBreakdown {
                         assignment_id,
@@ -264,7 +281,8 @@ impl CollectionAvailabilityService {
 
         // 3. Read digital decks (NEVER modifies owned or physically_available)
         {
-            let mut stmt = conn.prepare("SELECT id, name, cards_json FROM decks ORDER BY name COLLATE NOCASE")?;
+            let mut stmt = conn
+                .prepare("SELECT id, name, cards_json FROM decks ORDER BY name COLLATE NOCASE")?;
             let rows = stmt.query_map([], |row| {
                 Ok((
                     row.get::<_, String>(0)?,
@@ -275,17 +293,23 @@ impl CollectionAvailabilityService {
 
             for row in rows {
                 let (deck_id, deck_name, cards_json) = row?;
-                let value: serde_json::Value = serde_json::from_str(&cards_json)
-                    .map_err(|e| AppError::Internal(format!("Invalid deck JSON in {deck_id}: {e}")))?;
+                let value: serde_json::Value = serde_json::from_str(&cards_json).map_err(|e| {
+                    AppError::Internal(format!("Invalid deck JSON in {deck_id}: {e}"))
+                })?;
                 let raw_cards = if value.is_array() {
                     value
                 } else {
-                    value.get("cards").cloned().unwrap_or(serde_json::Value::Array(Vec::new()))
+                    value
+                        .get("cards")
+                        .cloned()
+                        .unwrap_or(serde_json::Value::Array(Vec::new()))
                 };
-                let entries: Vec<RawDeckEntry> = serde_json::from_value(raw_cards).unwrap_or_default();
+                let entries: Vec<RawDeckEntry> =
+                    serde_json::from_value(raw_cards).unwrap_or_default();
 
                 // Coalesce entries within the same deck per card
-                let mut per_deck: HashMap<String, (i64, bool, Option<String>, String)> = HashMap::new();
+                let mut per_deck: HashMap<String, (i64, bool, Option<String>, String)> =
+                    HashMap::new();
                 for entry in entries {
                     let qty = entry.quantity.max(0);
                     if qty == 0 || entry.name.trim().is_empty() {
@@ -314,7 +338,9 @@ impl CollectionAvailabilityService {
                             }
                         });
 
-                    let slot = per_deck.entry(key).or_insert((0, false, oracle_clean, entry.name));
+                    let slot = per_deck
+                        .entry(key)
+                        .or_insert((0, false, oracle_clean, entry.name));
                     slot.0 += qty;
                     slot.1 |= entry.commander;
                 }

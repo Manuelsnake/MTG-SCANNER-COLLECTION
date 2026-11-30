@@ -7,7 +7,9 @@ use mtg_collection_manager_lib::labs::forge::{
     ForgeAvailabilityPolicy, ForgeBuildMode, ForgeCommanderSuggestRequest, ForgeEvaluateRequest,
     ForgeGenerateRequest,
 };
-use mtg_collection_manager_lib::labs::legality::{is_card_eligible_as_commander, DeckCheckInputCard};
+use mtg_collection_manager_lib::labs::legality::{
+    is_card_eligible_as_commander, DeckCheckInputCard,
+};
 use mtg_collection_manager_lib::labs::synergy::{
     translate_spellbook_effect_it, translate_spellbook_prerequisite_it, translate_spellbook_step_it,
 };
@@ -136,8 +138,14 @@ fn test_p0_mono_red_one_land_never_fills_land_slots_with_nonlands() {
     )
     .unwrap();
     let p_strict = &res_strict.proposals[0];
-    assert_eq!(p_strict.stats.land_cards, 1, "must keep 1 real land instead of faking 100 spells");
-    assert!(!p_strict.is_complete, "1-land deck must NEVER be certified complete");
+    assert_eq!(
+        p_strict.stats.land_cards, 1,
+        "must keep 1 real land instead of faking 100 spells"
+    );
+    assert!(
+        !p_strict.is_complete,
+        "1-land deck must NEVER be certified complete"
+    );
     assert!(
         p_strict
             .incompleteness_reasons
@@ -335,7 +343,14 @@ fn test_multilingual_italian_classification_and_printing_price_recovery() {
     )
     .unwrap();
     assert_eq!(eval.stats.land_cards, 10);
-    assert_eq!(eval.stats.mana_sources_by_color.get("R").copied().unwrap_or(0), 10);
+    assert_eq!(
+        eval.stats
+            .mana_sources_by_color
+            .get("R")
+            .copied()
+            .unwrap_or(0),
+        10
+    );
 }
 
 #[test]
@@ -417,10 +432,20 @@ fn test_budget_eur_missing_only_and_owned_commanders_suggester() {
         "Haste. Deal 5 damage.",
         Some("15.00"),
     );
-    insert_oracle("Expensive Staple", "Sorcery", "Deal 4 damage.", Some("25.00"));
+    insert_oracle(
+        "Expensive Staple",
+        "Sorcery",
+        "Deal 4 damage.",
+        Some("25.00"),
+    );
     insert_oracle("Unpriced Mystery Card", "Instant", "Draw two cards.", None);
     for i in 0..65 {
-        insert_oracle(&format!("Cheap Red Option {i}"), "Creature — Devil", "Draw a card.", Some("0.50"));
+        insert_oracle(
+            &format!("Cheap Red Option {i}"),
+            "Creature — Devil",
+            "Draw a card.",
+            Some("0.50"),
+        );
     }
 
     // Suggest commanders in DesignNew -> defaults to OWNED commander!
@@ -469,9 +494,17 @@ fn test_budget_eur_missing_only_and_owned_commanders_suggester() {
 
 #[test]
 fn test_m2_grimorio_italian_translation_and_synergy_piece_visual_metadata() {
-    assert_eq!(translate_spellbook_effect_it("Infinite mana"), "Mana infinito");
-    assert_eq!(translate_spellbook_effect_it("Infinite damage"), "Danni infiniti agli avversari");
-    let pre = translate_spellbook_prerequisite_it("All permanents on the battlefield and does not have summoning sickness");
+    assert_eq!(
+        translate_spellbook_effect_it("Infinite mana"),
+        "Mana infinito"
+    );
+    assert_eq!(
+        translate_spellbook_effect_it("Infinite damage"),
+        "Danni infiniti agli avversari"
+    );
+    let pre = translate_spellbook_prerequisite_it(
+        "All permanents on the battlefield and does not have summoning sickness",
+    );
     assert!(pre.contains("sul campo di battaglia") && pre.contains("debolezza da evocazione"));
     let stp = translate_spellbook_step_it("Activate Sol Ring to your mana pool and untap it");
     assert!(stp.contains("Attiva") && stp.contains("STAPpa"));
@@ -507,4 +540,3 @@ fn test_m2_grimorio_italian_translation_and_synergy_piece_visual_metadata() {
     assert_eq!(card.image_normal.as_deref(), Some("https://img/normal.jpg"));
     assert_eq!(card.printed_name.as_deref(), Some("Monolito di Basalto"));
 }
-

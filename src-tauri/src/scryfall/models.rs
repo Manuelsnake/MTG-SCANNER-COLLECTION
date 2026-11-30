@@ -89,14 +89,20 @@ impl ScryfallCard {
     /// Older cached JSON discarded the localized rules fields. Refresh details
     /// when rules exist but their printed version has not been retained.
     pub fn needs_printed_rules(&self) -> bool {
-        if self.lang.as_deref().unwrap_or("en") == "en" { return false; }
+        if self.lang.as_deref().unwrap_or("en") == "en" {
+            return false;
+        }
         let missing = |oracle: &Option<String>, printed: &Option<String>| {
-            oracle.as_deref().is_some_and(|text| !text.trim().is_empty())
+            oracle
+                .as_deref()
+                .is_some_and(|text| !text.trim().is_empty())
                 && printed.as_deref().is_none_or(|text| text.trim().is_empty())
         };
         if let Some(faces) = &self.card_faces {
             if !faces.is_empty() {
-                return faces.iter().any(|face| missing(&face.oracle_text, &face.printed_text));
+                return faces
+                    .iter()
+                    .any(|face| missing(&face.oracle_text, &face.printed_text));
             }
         }
         missing(&self.oracle_text, &self.printed_text)

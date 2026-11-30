@@ -8,9 +8,11 @@ fn minimal_valid_jpeg_2x2() -> Vec<u8> {
     // Valid baseline SOF0 header 2x2x3 followed by EOI (accepted by parse_jpeg_info & PDF DCTDecode viewers)
     vec![
         0xFF, 0xD8, // SOI
-        0xFF, 0xE0, 0x00, 0x10, b'J', b'F', b'I', b'F', 0x00, 0x01, 0x01, 0x00, 0x00, 0x01, 0x00, 0x01, 0x00, 0x00,
-        0xFF, 0xC0, 0x00, 0x11, 0x08, 0x00, 0x02, 0x00, 0x02, 0x03, 0x01, 0x11, 0x00, 0x02, 0x11, 0x00, 0x03, 0x11, 0x00, // SOF0 2x2, 3 components
-        0xFF, 0xDA, 0x00, 0x0C, 0x03, 0x01, 0x00, 0x02, 0x00, 0x03, 0x00, 0x00, 0x3F, 0x00, // SOS
+        0xFF, 0xE0, 0x00, 0x10, b'J', b'F', b'I', b'F', 0x00, 0x01, 0x01, 0x00, 0x00, 0x01, 0x00,
+        0x01, 0x00, 0x00, 0xFF, 0xC0, 0x00, 0x11, 0x08, 0x00, 0x02, 0x00, 0x02, 0x03, 0x01, 0x11,
+        0x00, 0x02, 0x11, 0x00, 0x03, 0x11, 0x00, // SOF0 2x2, 3 components
+        0xFF, 0xDA, 0x00, 0x0C, 0x03, 0x01, 0x00, 0x02, 0x00, 0x03, 0x00, 0x00, 0x3F,
+        0x00, // SOS
         0x00, // minimal entropy byte
         0xFF, 0xD9, // EOI
     ]
@@ -101,7 +103,9 @@ fn test_pdf_builds_multipage_document_with_xobject_deduplication_and_playtest_ma
                 subtitle: None,
                 mana_cost: Some("{R}".to_string()),
                 type_line: Some("Istantaneo".to_string()),
-                oracle_text: Some("Il Fulmine infligge 3 danni a un qualsiasi bersaglio.".to_string()),
+                oracle_text: Some(
+                    "Il Fulmine infligge 3 danni a un qualsiasi bersaglio.".to_string(),
+                ),
                 power_toughness: None,
                 face_label: None,
                 quantity: 4,
@@ -118,7 +122,10 @@ fn test_pdf_builds_multipage_document_with_xobject_deduplication_and_playtest_ma
 
     assert_eq!(grid.total_cards, 24);
     assert_eq!(grid.total_pages, 3); // 9 + 9 + 6
-    assert_eq!(unique_imgs, 1, "20 Mountains must deduplicate to 1 XObject image");
+    assert_eq!(
+        unique_imgs, 1,
+        "20 Mountains must deduplicate to 1 XObject image"
+    );
     assert_eq!(text_fallback_slots, 4);
 
     let pdf_str = String::from_utf8_lossy(&pdf_bytes);

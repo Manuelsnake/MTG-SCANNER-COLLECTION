@@ -656,12 +656,19 @@ fn csv_import_is_atomic_and_retry_is_idempotent() {
         "card_name": "Lightning Bolt", "set_code": "M11", "collector_number": "149",
         "set_name": "Magic 2011", "quantity": 3, "language": "en", "finish": "nonfoil",
         "condition": "NM", "collection_ids": []
-    })).unwrap();
+    }))
+    .unwrap();
     let mut invalid = card.clone();
     invalid.quantity = 0;
-    assert!(db.import_scryfall_cards(receipt, vec![card.clone(), invalid]).is_err());
+    assert!(db
+        .import_scryfall_cards(receipt, vec![card.clone(), invalid])
+        .is_err());
     assert_eq!(db.get_info().unwrap().total_card_quantity, 0);
-    assert_eq!(db.import_scryfall_cards(receipt, vec![card.clone()]).unwrap(), 1);
+    assert_eq!(
+        db.import_scryfall_cards(receipt, vec![card.clone()])
+            .unwrap(),
+        1
+    );
     assert_eq!(db.import_scryfall_cards(receipt, vec![card]).unwrap(), 1);
     assert_eq!(db.get_info().unwrap().total_card_quantity, 3);
 }
@@ -690,7 +697,9 @@ fn test_card_availability_and_assignments_lifecycle() {
         .expect("Add manual card");
 
     // Initially 6 owned, 6 available, 0 assigned
-    let avail = db.get_card_availability(&card.id).expect("Fetch availability");
+    let avail = db
+        .get_card_availability(&card.id)
+        .expect("Fetch availability");
     assert_eq!(avail.total_quantity, 6);
     assert_eq!(avail.available_quantity, 6);
     assert_eq!(avail.assigned_quantity, 0);
@@ -788,7 +797,9 @@ fn test_card_availability_and_assignments_lifecycle() {
     assert_eq!(after_full_return.history.len(), 4);
 
     // Verification of physical inventory integrity: inventory_items.quantity must still be exactly 6
-    let item = db.get_inventory_items(None, None).expect("Get inventory items");
+    let item = db
+        .get_inventory_items(None, None)
+        .expect("Get inventory items");
     let valzer = item.iter().find(|i| i.id == card.id).expect("Find valzer");
     assert_eq!(valzer.quantity, 6);
 }
@@ -832,7 +843,8 @@ fn test_deck_deletion_zero_collateral_impact() {
 
     // 2. Insert a deck into `decks` table
     let deck_id = uuid::Uuid::new_v4().to_string();
-    let deck_json = r#"{"cards":[{"name":"Sol Ring","quantity":1,"commander":false}],"format":"commander"}"#;
+    let deck_json =
+        r#"{"cards":[{"name":"Sol Ring","quantity":1,"commander":false}],"format":"commander"}"#;
     let now = chrono::Utc::now().to_rfc3339();
     {
         let conn = db.get_conn();
@@ -843,7 +855,9 @@ fn test_deck_deletion_zero_collateral_impact() {
         )
         .expect("Failed to insert deck");
 
-        let deck_count: i64 = conn.query_row("SELECT COUNT(*) FROM decks", [], |r| r.get(0)).unwrap();
+        let deck_count: i64 = conn
+            .query_row("SELECT COUNT(*) FROM decks", [], |r| r.get(0))
+            .unwrap();
         assert_eq!(deck_count, 1);
     }
 
@@ -852,11 +866,16 @@ fn test_deck_deletion_zero_collateral_impact() {
         let conn = db.get_conn();
         let conn = conn.lock().unwrap();
         let deleted = conn
-            .execute("DELETE FROM decks WHERE id = ?1", rusqlite::params![deck_id])
+            .execute(
+                "DELETE FROM decks WHERE id = ?1",
+                rusqlite::params![deck_id],
+            )
             .expect("Failed to delete deck");
         assert_eq!(deleted, 1);
 
-        let deck_count_after: i64 = conn.query_row("SELECT COUNT(*) FROM decks", [], |r| r.get(0)).unwrap();
+        let deck_count_after: i64 = conn
+            .query_row("SELECT COUNT(*) FROM decks", [], |r| r.get(0))
+            .unwrap();
         assert_eq!(deck_count_after, 0);
     }
 
@@ -865,7 +884,10 @@ fn test_deck_deletion_zero_collateral_impact() {
     assert_eq!(final_info.cards_count, initial_info.cards_count);
     assert_eq!(final_info.printings_count, initial_info.printings_count);
     assert_eq!(final_info.inventory_count, initial_info.inventory_count);
-    assert_eq!(final_info.total_card_quantity, initial_info.total_card_quantity);
+    assert_eq!(
+        final_info.total_card_quantity,
+        initial_info.total_card_quantity
+    );
     assert_eq!(final_info.collections_count, initial_info.collections_count);
     assert_eq!(final_info.integrity_status, "ok");
 
@@ -875,4 +897,3 @@ fn test_deck_deletion_zero_collateral_impact() {
     assert_eq!(inventory[0].quantity, 2);
     assert_eq!(inventory[0].collection_ids, vec![col.id]);
 }
-

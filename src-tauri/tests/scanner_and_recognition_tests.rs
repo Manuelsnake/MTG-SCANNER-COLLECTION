@@ -139,8 +139,14 @@ fn test_acquisition_source_recognition_routing() {
         workspace_mode: Some("multi_card".to_string()),
         diagnostic_mode: None,
     };
-    assert_eq!(flatbed_settings.acquisition_source.as_deref(), Some("flatbed"));
-    assert_eq!(flatbed_settings.workspace_mode.as_deref(), Some("multi_card"));
+    assert_eq!(
+        flatbed_settings.acquisition_source.as_deref(),
+        Some("flatbed")
+    );
+    assert_eq!(
+        flatbed_settings.workspace_mode.as_deref(),
+        Some("multi_card")
+    );
 
     let webcam_settings = ScanSettingsDto {
         scan_mode: Some("quick".to_string()),
@@ -152,8 +158,14 @@ fn test_acquisition_source_recognition_routing() {
         workspace_mode: Some("single_card".to_string()),
         diagnostic_mode: Some(true),
     };
-    assert_eq!(webcam_settings.acquisition_source.as_deref(), Some("webcam"));
-    assert_eq!(webcam_settings.workspace_mode.as_deref(), Some("single_card"));
+    assert_eq!(
+        webcam_settings.acquisition_source.as_deref(),
+        Some("webcam")
+    );
+    assert_eq!(
+        webcam_settings.workspace_mode.as_deref(),
+        Some("single_card")
+    );
     assert_eq!(webcam_settings.diagnostic_mode, Some(true));
 }
 
@@ -184,9 +196,12 @@ impl MockCardIdentity {
                     return true;
                 }
             }
-            if let (Some(ref seta), Some(ref setb), Some(ref numa), Some(ref numb)) =
-                (&a.set_code, &b.set_code, &a.collector_number, &b.collector_number)
-            {
+            if let (Some(ref seta), Some(ref setb), Some(ref numa), Some(ref numb)) = (
+                &a.set_code,
+                &b.set_code,
+                &a.collector_number,
+                &b.collector_number,
+            ) {
                 return seta.eq_ignore_ascii_case(setb) && numa.eq_ignore_ascii_case(numb);
             }
             if let (Some(ref oa), Some(ref ob)) = (&a.oracle_id, &b.oracle_id) {
@@ -286,7 +301,8 @@ fn test_consecutive_duplicate_normal_scan_printing_differentiation() {
 #[test]
 fn test_consecutive_duplicate_state_machine_flow() {
     let mut duplicate_state = "idle";
-    let mut queue_quantities: std::collections::HashMap<String, u32> = std::collections::HashMap::new();
+    let mut queue_quantities: std::collections::HashMap<String, u32> =
+        std::collections::HashMap::new();
 
     let card_a = MockCardIdentity {
         oracle_id: Some("oracle-a".to_string()),
@@ -305,12 +321,17 @@ fn test_consecutive_duplicate_state_machine_flow() {
 
     // 3. Stationary Card A (same card remains in frame) -> Suppressed, no duplicate entry created
     let card_a_frame2 = card_a.clone();
-    assert!(MockCardIdentity::are_equal(last_accepted.as_ref().unwrap(), &card_a_frame2, "quick"));
+    assert!(MockCardIdentity::are_equal(
+        last_accepted.as_ref().unwrap(),
+        &card_a_frame2,
+        "quick"
+    ));
     // Zero change to queue:
     assert_eq!(*queue_quantities.get("Black Lotus").unwrap(), 1);
 
     // 4. Consecutive Presentation of Card A -> Consecutive duplicate detected -> Enter duplicate_waiting
-    let is_dup = MockCardIdentity::are_equal(last_accepted.as_ref().unwrap(), &card_a_frame2, "quick");
+    let is_dup =
+        MockCardIdentity::are_equal(last_accepted.as_ref().unwrap(), &card_a_frame2, "quick");
     if is_dup {
         duplicate_state = "duplicate_waiting";
     }
@@ -357,14 +378,19 @@ fn test_consecutive_duplicate_state_machine_flow() {
     };
     let b_conf_status = "high";
 
-    if b_conf_status == "high" && !MockCardIdentity::are_equal(last_accepted.as_ref().unwrap(), &card_b, "quick") {
+    if b_conf_status == "high"
+        && !MockCardIdentity::are_equal(last_accepted.as_ref().unwrap(), &card_b, "quick")
+    {
         // Clear duplicate state and accept Card B
         duplicate_state = "idle";
         last_accepted = Some(card_b.clone());
         queue_quantities.insert("Mox Sapphire".to_string(), 1);
     }
 
-    assert_eq!(duplicate_state, "idle", "Scanning must automatically resume on different card");
+    assert_eq!(
+        duplicate_state, "idle",
+        "Scanning must automatically resume on different card"
+    );
     assert_eq!(last_accepted.unwrap().name, "Mox Sapphire");
     assert_eq!(*queue_quantities.get("Mox Sapphire").unwrap(), 1);
     assert_eq!(*queue_quantities.get("Black Lotus").unwrap(), 2);
@@ -413,7 +439,12 @@ fn test_webcam_executes_artwork_first_and_quick_scan_oracle_resolution() {
         ],
         model_name: Some("manateca-art-embedder-v1".to_string()),
         neural_embedding_used: true,
-        corners: Some(vec![[10.0, 10.0], [754.0, 10.0], [754.0, 1049.0], [10.0, 1049.0]]),
+        corners: Some(vec![
+            [10.0, 10.0],
+            [754.0, 10.0],
+            [754.0, 1049.0],
+            [10.0, 1049.0],
+        ]),
         card_aspect_ratio: Some(0.716),
         detection_confidence: Some(0.95),
         perspective_corrected: Some(false),
@@ -453,7 +484,12 @@ fn test_pipeline_diagnostic_telemetry() {
         diagnostic_image_paths: vec!["stage_D_card_crop.png".to_string()],
         model_name: Some("manateca-art-embedder-v1".to_string()),
         neural_embedding_used: true,
-        corners: Some(vec![[10.0, 10.0], [754.0, 10.0], [754.0, 1049.0], [10.0, 1049.0]]),
+        corners: Some(vec![
+            [10.0, 10.0],
+            [754.0, 10.0],
+            [754.0, 1049.0],
+            [10.0, 1049.0],
+        ]),
         card_aspect_ratio: Some(0.716),
         detection_confidence: Some(0.95),
         perspective_corrected: Some(false),
@@ -509,13 +545,20 @@ impl MockPresenceStateMachine {
         }
     }
 
-    fn observe_frame(&mut self, is_card_observed: bool, is_stable: bool, is_auto_capture: bool) -> Option<String> {
+    fn observe_frame(
+        &mut self,
+        is_card_observed: bool,
+        is_stable: bool,
+        is_auto_capture: bool,
+    ) -> Option<String> {
         if is_card_observed {
             self.positive_frames += 1;
             self.negative_frames = 0;
 
             if self.positive_frames >= self.n_confirm {
-                if self.state == MockAcquisitionState::Empty || self.state == MockAcquisitionState::CardCandidate {
+                if self.state == MockAcquisitionState::Empty
+                    || self.state == MockAcquisitionState::CardCandidate
+                {
                     self.state = MockAcquisitionState::CardPresent;
                 }
             } else if self.state == MockAcquisitionState::Empty {
@@ -551,7 +594,13 @@ impl MockPresenceStateMachine {
         }
     }
 
-    fn complete_recognition(&mut self, job_id: &str, crops_count: usize, is_duplicate: bool, card_name: Option<&str>) {
+    fn complete_recognition(
+        &mut self,
+        job_id: &str,
+        crops_count: usize,
+        is_duplicate: bool,
+        card_name: Option<&str>,
+    ) {
         assert_eq!(self.active_job_id.as_deref(), Some(job_id));
         if crops_count > 0 {
             if is_duplicate {
@@ -566,7 +615,12 @@ impl MockPresenceStateMachine {
                     source_image_path: None,
                     crop_image_url: String::new(),
                     crop_image_path: None,
-                    bounding_box: BoundingBoxDto { x: 0, y: 0, width: 744, height: 1039 },
+                    bounding_box: BoundingBoxDto {
+                        x: 0,
+                        y: 0,
+                        width: 744,
+                        height: 1039,
+                    },
                     orientation_degrees: 0,
                     ocr_raw_text: None,
                     ocr_cleaned_title: card_name.map(|s| s.to_string()),
@@ -602,7 +656,12 @@ impl MockPresenceStateMachine {
                 source_image_path: None,
                 crop_image_url: String::new(),
                 crop_image_path: None,
-                bounding_box: BoundingBoxDto { x: 0, y: 0, width: 744, height: 1039 },
+                bounding_box: BoundingBoxDto {
+                    x: 0,
+                    y: 0,
+                    width: 744,
+                    height: 1039,
+                },
                 orientation_degrees: 0,
                 ocr_raw_text: None,
                 ocr_cleaned_title: Some("Nessuna carta identificata".to_string()),
@@ -698,13 +757,19 @@ fn test_stationary_card_lock_suppresses_duplicate_jobs() {
     assert_eq!(sm.state, MockAcquisitionState::LockedWaitingRemoval);
     assert!(sm.is_card_locked);
     assert_eq!(sm.queue.len(), 1);
-    assert_eq!(sm.queue[0].ocr_cleaned_title.as_deref(), Some("Liliana of the Veil"));
+    assert_eq!(
+        sm.queue[0].ocr_cleaned_title.as_deref(),
+        Some("Liliana of the Veil")
+    );
 
     // Card remains stationary on scanning bed for 100 consecutive frames
     // In EVERY frame, observe_frame must return None (suppressed by lock!)
     for _ in 0..100 {
         let job = sm.observe_frame(true, true, true);
-        assert_eq!(job, None, "Stationary card must NEVER trigger duplicate recognition jobs");
+        assert_eq!(
+            job, None,
+            "Stationary card must NEVER trigger duplicate recognition jobs"
+        );
         assert_eq!(sm.state, MockAcquisitionState::LockedWaitingRemoval);
         assert!(sm.is_card_locked);
     }
@@ -747,14 +812,20 @@ fn test_failed_recognition_preserves_card_in_queue_and_locks() {
     assert!(sm.is_card_locked);
     assert_eq!(sm.queue.len(), 1);
     assert_eq!(sm.queue[0].confidence_status, "no_match");
-    assert_eq!(sm.queue[0].ocr_cleaned_title.as_deref(), Some("Nessuna carta identificata"));
+    assert_eq!(
+        sm.queue[0].ocr_cleaned_title.as_deref(),
+        Some("Nessuna carta identificata")
+    );
 
     // Card sits stationary for another 50 frames
     // In the previous buggy code, this would loop infinitely!
     // In the new state machine, 0 jobs are dispatched!
     for _ in 0..50 {
         let job = sm.observe_frame(true, true, true);
-        assert_eq!(job, None, "Failed stationary card must remain locked without infinite re-scanning loop");
+        assert_eq!(
+            job, None,
+            "Failed stationary card must remain locked without infinite re-scanning loop"
+        );
         assert_eq!(sm.state, MockAcquisitionState::FailedLocked);
         assert!(sm.is_card_locked);
     }
@@ -789,7 +860,10 @@ fn test_manual_mode_single_job_execution() {
     sm.complete_recognition(&manual_job_id, 1, false, Some("Lightning Bolt"));
     assert_eq!(sm.state, MockAcquisitionState::LockedWaitingRemoval);
     assert_eq!(sm.queue.len(), 1);
-    assert_eq!(sm.queue[0].ocr_cleaned_title.as_deref(), Some("Lightning Bolt"));
+    assert_eq!(
+        sm.queue[0].ocr_cleaned_title.as_deref(),
+        Some("Lightning Bolt")
+    );
 
     // 50 subsequent frames pass: never auto-restarts
     for _ in 0..50 {
@@ -822,7 +896,10 @@ fn test_card_replacement_dual_unlock_mechanism() {
         sm.observe_frame(false, false, true);
     }
     assert_eq!(sm.state, MockAcquisitionState::Empty);
-    assert!(!sm.is_card_locked, "Empty bed of 5 frames must unlock acquisition");
+    assert!(
+        !sm.is_card_locked,
+        "Empty bed of 5 frames must unlock acquisition"
+    );
 
     // 3. Re-lock for Path B test
     let mut job_b_id = None;
@@ -843,7 +920,11 @@ fn test_card_replacement_dual_unlock_mechanism() {
     let card_b_fingerprint: Vec<f64> = vec![85.0; 192]; // Delta = 35.0 > 14.0
 
     let compute_diff = |fp1: &[f64], fp2: &[f64]| -> f64 {
-        fp1.iter().zip(fp2.iter()).map(|(a, b)| (a - b).abs()).sum::<f64>() / fp1.len() as f64
+        fp1.iter()
+            .zip(fp2.iter())
+            .map(|(a, b)| (a - b).abs())
+            .sum::<f64>()
+            / fp1.len() as f64
     };
 
     let delta = compute_diff(&card_a_fingerprint, &card_b_fingerprint);
@@ -860,7 +941,10 @@ fn test_card_replacement_dual_unlock_mechanism() {
     sm.is_card_locked = false;
     sm.state = MockAcquisitionState::CardPresent;
 
-    assert!(!sm.is_card_locked, "Visual card replacement delta > 14.0 must unlock acquisition immediately");
+    assert!(
+        !sm.is_card_locked,
+        "Visual card replacement delta > 14.0 must unlock acquisition immediately"
+    );
     assert_eq!(sm.state, MockAcquisitionState::CardPresent);
 }
 
@@ -913,12 +997,16 @@ fn test_evidence_based_zhao_ruthless_admiral_recognition_and_string_similarity()
     // 1. Multilingual token subset similarity test for Zhao test case
     let ocr_title = "Zhao, Spietato";
     let full_printed_it = "Zhao, Ammiraglio Spietato";
-    let sim_it = mtg_collection_manager_lib::recognition::string_similarity(ocr_title, full_printed_it);
+    let sim_it =
+        mtg_collection_manager_lib::recognition::string_similarity(ocr_title, full_printed_it);
     assert!(sim_it >= 0.75, "Token subset similarity for '{ocr_title}' vs '{full_printed_it}' must be >= 0.75, got {sim_it}");
 
     let english_name = "Zhao, Ruthless Admiral";
     let sim_en = mtg_collection_manager_lib::recognition::string_similarity("Zhao", english_name);
-    assert!(sim_en >= 0.60, "Partial prefix similarity for 'Zhao' vs '{english_name}' must be >= 0.60, got {sim_en}");
+    assert!(
+        sim_en >= 0.60,
+        "Partial prefix similarity for 'Zhao' vs '{english_name}' must be >= 0.60, got {sim_en}"
+    );
 
     // 2. Real Spedal camera perceptual hash test case (Zhao, Ruthless Admiral TLA #252)
     // Official Scryfall art crop phash: 13336032574324819693 (0xb9131af811ab46ed)
@@ -926,9 +1014,15 @@ fn test_evidence_based_zhao_ruthless_admiral_recognition_and_string_similarity()
     let phash_scryfall: u64 = 13336032574324819693;
     let phash_webcam: u64 = 11538111126326494253;
     let xor_dist = (phash_scryfall ^ phash_webcam).count_ones();
-    assert_eq!(xor_dist, 15, "Hamming distance between official art and webcam crop must be 15");
+    assert_eq!(
+        xor_dist, 15,
+        "Hamming distance between official art and webcam crop must be 15"
+    );
     let visual_similarity = 1.0 - (xor_dist as f64 / 64.0);
-    assert!(visual_similarity >= 0.75, "Visual similarity {visual_similarity} must meet or exceed high-confidence 0.75 threshold");
+    assert!(
+        visual_similarity >= 0.75,
+        "Visual similarity {visual_similarity} must meet or exceed high-confidence 0.75 threshold"
+    );
 
     // 3. 398x555 frame resolution verification
     // 1080p native video (1920x1080) -> portrait orientation is 1080x1920
@@ -936,7 +1030,10 @@ fn test_evidence_based_zhao_ruthless_admiral_recognition_and_string_similarity()
     let card_w: f64 = 398.0;
     let card_h: f64 = 555.0;
     let ratio: f64 = card_w / card_h;
-    assert!((ratio - 0.717_f64).abs() < 0.03, "Aspect ratio 398/555 must match MTG card aspect ratio 0.716");
+    assert!(
+        (ratio - 0.717_f64).abs() < 0.03,
+        "Aspect ratio 398/555 must match MTG card aspect ratio 0.716"
+    );
 }
 
 #[test]
@@ -944,7 +1041,8 @@ fn test_zhao_neural_artwork_two_stage_matching() {
     use mtg_collection_manager_lib::scryfall::ScryfallArtworkIndexService;
 
     let tmp = tempfile::NamedTempFile::new().expect("Failed creating temp file");
-    let db = mtg_collection_manager_lib::db::Database::init_file(tmp.path()).expect("Failed init db");
+    let db =
+        mtg_collection_manager_lib::db::Database::init_file(tmp.path()).expect("Failed init db");
 
     let conn_mutex = db.get_conn();
     let mut conn = conn_mutex.lock().unwrap();
@@ -967,7 +1065,8 @@ fn test_zhao_neural_artwork_two_stage_matching() {
         None,
         None,
         5,
-    ).expect("Stage 1 matching should succeed");
+    )
+    .expect("Stage 1 matching should succeed");
 
     assert!(!matches_stage1.is_empty(), "Stage 1 should match Zhao");
     assert_eq!(matches_stage1[0].card_name, "Zhao, Ruthless Admiral");
@@ -984,7 +1083,8 @@ fn test_zhao_neural_artwork_two_stage_matching() {
         Some(&query_embedding),
         None,
         5,
-    ).expect("Stage 2 matching should succeed");
+    )
+    .expect("Stage 2 matching should succeed");
 
     assert!(!matches_stage2.is_empty(), "Stage 2 should match Zhao");
     assert_eq!(matches_stage2[0].card_name, "Zhao, Ruthless Admiral");
@@ -1058,7 +1158,8 @@ fn test_worker_artwork_indexing_pipeline_execution() {
         Some(1),
         Some("auto"),
         Some(on_progress),
-    ).expect("Worker artwork indexing must succeed");
+    )
+    .expect("Worker artwork indexing must succeed");
 
     println!("TEST RES: {:?}", res);
     assert!(res.success, "Result must indicate success");
@@ -1079,7 +1180,10 @@ fn test_worker_artwork_indexing_pipeline_execution() {
             .expect("Row must exist in scryfall_artworks");
 
         assert_eq!(is_indexed, 1, "Card must be marked indexed");
-        assert!(!matches!(phash_val, rusqlite::types::Value::Null), "pHash must be stored in database");
+        assert!(
+            !matches!(phash_val, rusqlite::types::Value::Null),
+            "pHash must be stored in database"
+        );
         assert!(col.is_some(), "Color signature must be stored");
     }
 }
@@ -1093,7 +1197,7 @@ async fn test_find_artwork_matches_supports_real_integer_and_text_hashes() {
 
     // Insert 3 test artworks: one with Real (float), one with Integer (i64), one with Text
     let target_hash: u64 = 11538110302757962797; // Zhao crop phash
-    let close_hash: u64 = 13336032574324820000;  // Zhao DB phash (close)
+    let close_hash: u64 = 13336032574324820000; // Zhao DB phash (close)
 
     conn.execute(
         "INSERT INTO scryfall_artworks (
@@ -1106,7 +1210,8 @@ async fn test_find_artwork_matches_supports_real_integer_and_text_hashes() {
             ?1, 1, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP
         )",
         rusqlite::params![close_hash as f64], // STORED AS REAL (FLOAT)
-    ).unwrap();
+    )
+    .unwrap();
 
     conn.execute(
         "INSERT INTO scryfall_artworks (
@@ -1119,7 +1224,8 @@ async fn test_find_artwork_matches_supports_real_integer_and_text_hashes() {
             ?1, 1, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP
         )",
         rusqlite::params![(close_hash as i64)], // STORED AS SIGNED INT
-    ).unwrap();
+    )
+    .unwrap();
 
     conn.execute(
         "INSERT INTO scryfall_artworks (
@@ -1132,34 +1238,52 @@ async fn test_find_artwork_matches_supports_real_integer_and_text_hashes() {
             ?1, 1, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP
         )",
         rusqlite::params![close_hash.to_string()], // STORED AS TEXT
-    ).unwrap();
+    )
+    .unwrap();
 
     // Verify find_artwork_matches correctly reads ALL 3 records without dropping the Real one!
-    let matches = mtg_collection_manager_lib::scryfall::ScryfallArtworkIndexService::find_artwork_matches(
-        &conn,
-        target_hash,
-        None,
-        None,
-        None,
-        Some("Zhao"),
-        10,
-    ).expect("find_artwork_matches must succeed");
+    let matches =
+        mtg_collection_manager_lib::scryfall::ScryfallArtworkIndexService::find_artwork_matches(
+            &conn,
+            target_hash,
+            None,
+            None,
+            None,
+            Some("Zhao"),
+            10,
+        )
+        .expect("find_artwork_matches must succeed");
 
-    assert_eq!(matches.len(), 3, "Must match all 3 artworks, none dropped due to Real column type");
-    assert_eq!(matches[0].card_name, "Zhao, Ruthless Admiral", "Zhao must be top match due to name hint boost");
-    assert!(matches[0].visual_similarity > 0.60, "Visual similarity must be high");
+    assert_eq!(
+        matches.len(),
+        3,
+        "Must match all 3 artworks, none dropped due to Real column type"
+    );
+    assert_eq!(
+        matches[0].card_name, "Zhao, Ruthless Admiral",
+        "Zhao must be top match due to name hint boost"
+    );
+    assert!(
+        matches[0].visual_similarity > 0.60,
+        "Visual similarity must be high"
+    );
 }
 
 #[tokio::test]
 async fn test_retry_crop_worker_integration() {
-    let crop_p = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/fixtures/zhao_ruthless_admiral_crop.png");
+    let crop_p = std::path::Path::new(env!("CARGO_MANIFEST_DIR"))
+        .join("tests/fixtures/zhao_ruthless_admiral_crop.png");
     if !crop_p.exists() {
         return;
     }
 
     let tmp = tempfile::NamedTempFile::new().unwrap();
-    let db = std::sync::Arc::new(mtg_collection_manager_lib::db::Database::init_file(tmp.path()).unwrap());
-    let card_service = std::sync::Arc::new(mtg_collection_manager_lib::scryfall::CardIdentificationService::new(db.get_conn()));
+    let db = std::sync::Arc::new(
+        mtg_collection_manager_lib::db::Database::init_file(tmp.path()).unwrap(),
+    );
+    let card_service = std::sync::Arc::new(
+        mtg_collection_manager_lib::scryfall::CardIdentificationService::new(db.get_conn()),
+    );
 
     // Insert Zhao artwork so retry_crop can match it
     {
@@ -1182,30 +1306,41 @@ async fn test_retry_crop_worker_integration() {
         ).unwrap();
     }
 
-    let engine = mtg_collection_manager_lib::recognition::RecognitionEngine::with_database(card_service, db);
+    let engine =
+        mtg_collection_manager_lib::recognition::RecognitionEngine::with_database(card_service, db);
     let mut settings = mtg_collection_manager_lib::recognition::ScanSettingsDto::default();
     settings.acquisition_source = Some("flatbed".to_string());
     settings.scan_mode = Some("normal".to_string());
 
-    let result = engine.retry_crop(
-        &crop_p,
-        0,
-        false,
-        Some("test-crop-zhao".to_string()),
-        None,
-        Some(settings),
-    ).await.expect("retry_crop must succeed with bundled worker");
+    let result = engine
+        .retry_crop(
+            &crop_p,
+            0,
+            false,
+            Some("test-crop-zhao".to_string()),
+            None,
+            Some(settings),
+        )
+        .await
+        .expect("retry_crop must succeed with bundled worker");
 
     assert_eq!(result.id, "test-crop-zhao");
-    assert!(result.confidence_score >= 0.50, "Confidence score must be at least 0.50");
-    assert!(result.best_artwork_match.is_some(), "Best artwork match must be populated");
+    assert!(
+        result.confidence_score >= 0.50,
+        "Confidence score must be at least 0.50"
+    );
+    assert!(
+        result.best_artwork_match.is_some(),
+        "Best artwork match must be populated"
+    );
     let best_art = result.best_artwork_match.unwrap();
     assert_eq!(best_art.card_name, "Zhao, Ruthless Admiral");
 }
 
 #[tokio::test]
 async fn test_webcam_zhao_frame_fd723d17_end_to_end() {
-    let Some(frame_p) = std::env::var_os("MANATECA_TEST_FRAME_PATH").map(std::path::PathBuf::from) else {
+    let Some(frame_p) = std::env::var_os("MANATECA_TEST_FRAME_PATH").map(std::path::PathBuf::from)
+    else {
         return;
     };
     if !frame_p.exists() {
@@ -1213,7 +1348,9 @@ async fn test_webcam_zhao_frame_fd723d17_end_to_end() {
     }
 
     let tmp = tempfile::NamedTempFile::new().unwrap();
-    let db = std::sync::Arc::new(mtg_collection_manager_lib::db::Database::init_file(tmp.path()).unwrap());
+    let db = std::sync::Arc::new(
+        mtg_collection_manager_lib::db::Database::init_file(tmp.path()).unwrap(),
+    );
     {
         let conn_arc = db.get_conn();
         let mut conn = conn_arc.lock().unwrap();
@@ -1224,7 +1361,8 @@ async fn test_webcam_zhao_frame_fd723d17_end_to_end() {
     let card_service = std::sync::Arc::new(
         mtg_collection_manager_lib::scryfall::CardIdentificationService::new(db.get_conn()),
     );
-    let engine = mtg_collection_manager_lib::recognition::RecognitionEngine::with_database(card_service, db);
+    let engine =
+        mtg_collection_manager_lib::recognition::RecognitionEngine::with_database(card_service, db);
 
     let mut settings = mtg_collection_manager_lib::recognition::ScanSettingsDto::default();
     settings.acquisition_source = Some("webcam".to_string());
@@ -1237,7 +1375,11 @@ async fn test_webcam_zhao_frame_fd723d17_end_to_end() {
         .await
         .expect("process_image_file must succeed on Zhao webcam frame");
 
-    assert_eq!(crops.len(), 1, "Must detect 1 card from tight ROI webcam frame");
+    assert_eq!(
+        crops.len(),
+        1,
+        "Must detect 1 card from tight ROI webcam frame"
+    );
     let c = &crops[0];
     let title = c.ocr_cleaned_title.as_deref().unwrap_or("");
     assert!(
@@ -1249,7 +1391,3 @@ async fn test_webcam_zhao_frame_fd723d17_end_to_end() {
     assert_eq!(suggested.name, "Zhao, Ruthless Admiral");
     assert_eq!(suggested.set_code.to_lowercase(), "tla");
 }
-
-
-
-

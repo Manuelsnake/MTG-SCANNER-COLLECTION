@@ -6,36 +6,59 @@ use mtg_collection_manager_lib::models::{
 #[test]
 fn scanned_destination_allocates_only_new_copies_and_preserves_other_boxes() {
     let db = Database::init_memory().unwrap();
-    let make_box = |name: &str| db.create_storage_box(CreateBoxInput { name: name.into(), location_type: "Box".into(), description: None, color: None, max_capacity: None }).unwrap();
-    let a=make_box("A"); let b=make_box("B");
+    let make_box = |name: &str| {
+        db.create_storage_box(CreateBoxInput {
+            name: name.into(),
+            location_type: "Box".into(),
+            description: None,
+            color: None,
+            max_capacity: None,
+        })
+        .unwrap()
+    };
+    let a = make_box("A");
+    let b = make_box("B");
     let input: AddScryfallCardInput = serde_json::from_value(serde_json::json!({
         "scryfall_id":"destination-card", "card_name":"Destination card", "set_code":"TST", "collector_number":"1", "set_name":"Test",
         "quantity":2,"language":"it","finish":"nonfoil","condition":"NM","collection_ids":[],"location_id":a.id
     })).unwrap();
-    let first=db.add_card_from_scryfall(input.clone()).unwrap();
-    assert_eq!(db.get_box_contents(&a.id).unwrap()[0].allocated_quantity,2);
-    let mut next=input.clone(); next.quantity=3; next.location_id=Some(b.id.clone());
-    let second=db.add_card_from_scryfall(next).unwrap();
-    assert_ne!(first.id,second.id); assert_eq!(second.quantity,3); assert_eq!(second.location_id.as_deref(),Some(b.id.as_str()));
-    assert_eq!(db.get_box_contents(&a.id).unwrap()[0].allocated_quantity,2);
-    assert_eq!(db.get_box_contents(&b.id).unwrap()[0].allocated_quantity,3);
-    let merged=db.add_card_from_scryfall(input.clone()).unwrap();
-    assert_eq!(merged.id,first.id);assert_eq!(merged.quantity,4);
-    assert_eq!(db.get_box_contents(&a.id).unwrap()[0].allocated_quantity,4);
-    let mut unassigned=input; unassigned.quantity=1; unassigned.location_id=None;
+    let first = db.add_card_from_scryfall(input.clone()).unwrap();
+    assert_eq!(db.get_box_contents(&a.id).unwrap()[0].allocated_quantity, 2);
+    let mut next = input.clone();
+    next.quantity = 3;
+    next.location_id = Some(b.id.clone());
+    let second = db.add_card_from_scryfall(next).unwrap();
+    assert_ne!(first.id, second.id);
+    assert_eq!(second.quantity, 3);
+    assert_eq!(second.location_id.as_deref(), Some(b.id.as_str()));
+    assert_eq!(db.get_box_contents(&a.id).unwrap()[0].allocated_quantity, 2);
+    assert_eq!(db.get_box_contents(&b.id).unwrap()[0].allocated_quantity, 3);
+    let merged = db.add_card_from_scryfall(input.clone()).unwrap();
+    assert_eq!(merged.id, first.id);
+    assert_eq!(merged.quantity, 4);
+    assert_eq!(db.get_box_contents(&a.id).unwrap()[0].allocated_quantity, 4);
+    let mut unassigned = input;
+    unassigned.quantity = 1;
+    unassigned.location_id = None;
     db.add_card_from_scryfall(unassigned).unwrap();
-    assert_eq!(db.get_unassigned_cards().unwrap()[0].unassigned_quantity,1);
-    assert_eq!(db.get_box_contents(&b.id).unwrap()[0].allocated_quantity,3);
+    assert_eq!(db.get_unassigned_cards().unwrap()[0].unassigned_quantity, 1);
+    assert_eq!(db.get_box_contents(&b.id).unwrap()[0].allocated_quantity, 3);
 }
 
 #[test]
 fn change_printing_preserves_entry_and_its_allocations() {
     let db = Database::init_memory().unwrap();
     let collection = db.create_collection("Deck binder", None).unwrap();
-    let create_box = |name: &str| db.create_storage_box(CreateBoxInput {
-        name: name.into(), location_type: "Box".into(),
-        description: None, color: None, max_capacity: None,
-    }).unwrap();
+    let create_box = |name: &str| {
+        db.create_storage_box(CreateBoxInput {
+            name: name.into(),
+            location_type: "Box".into(),
+            description: None,
+            color: None,
+            max_capacity: None,
+        })
+        .unwrap()
+    };
     let first_box = create_box("First box");
     let second_box = create_box("Second box");
     let mut input: AddScryfallCardInput = serde_json::from_value(serde_json::json!({
@@ -43,23 +66,28 @@ fn change_printing_preserves_entry_and_its_allocations() {
         "collector_number": "1", "set_name": "Test", "quantity": 3, "language": "en",
         "finish": "nonfoil", "condition": "LP", "purchase_price": 225,
         "notes": "Trade", "collection_ids": [collection.id], "location_id": first_box.id
-    })).unwrap();
+    }))
+    .unwrap();
     let original = db.add_card_from_scryfall(input.clone()).unwrap();
     db.move_copies(MoveCopiesInput {
         inventory_item_id: original.id.clone(),
         from_box_id: Some(first_box.id.clone()),
         to_box_id: Some(second_box.id.clone()),
         quantity: 1,
-    }).unwrap();
+    })
+    .unwrap();
     input.scryfall_id = "printing-it".into();
     input.language = "it".into();
     input.printed_name = Some("Anello Solare".into());
-    db.change_inventory_printing(&original.id, &original.printing_id, input.clone()).unwrap();
+    db.change_inventory_printing(&original.id, &original.printing_id, input.clone())
+        .unwrap();
 
     // An outdated picker must roll back any attempted changes.
     input.scryfall_id = "printing-fr".into();
     input.language = "fr".into();
-    assert!(db.change_inventory_printing(&original.id, &original.printing_id, input).is_err());
+    assert!(db
+        .change_inventory_printing(&original.id, &original.printing_id, input)
+        .is_err());
     assert_eq!(db.get_info().unwrap().printings_count, 2);
     let items = db.get_inventory_items(None, None).unwrap();
     assert_eq!(items.len(), 1);
@@ -72,8 +100,14 @@ fn change_printing_preserves_entry_and_its_allocations() {
     assert_eq!(changed.purchase_price, Some(225));
     assert_eq!(changed.notes.as_deref(), Some("Trade"));
     assert_eq!(changed.collection_ids, vec![collection.id]);
-    assert_eq!(db.get_box_contents(&first_box.id).unwrap()[0].allocated_quantity, 2);
-    assert_eq!(db.get_box_contents(&second_box.id).unwrap()[0].allocated_quantity, 1);
+    assert_eq!(
+        db.get_box_contents(&first_box.id).unwrap()[0].allocated_quantity,
+        2
+    );
+    assert_eq!(
+        db.get_box_contents(&second_box.id).unwrap()[0].allocated_quantity,
+        1
+    );
 }
 
 #[test]

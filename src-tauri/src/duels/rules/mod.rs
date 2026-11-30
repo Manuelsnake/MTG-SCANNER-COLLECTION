@@ -40,5 +40,6 @@ pub use triggers::{
 };
 pub use types::{
     CardKind, DamageRecord, DecisionKind, DecisionOption, EffectDuration, KeywordAbility, Layer,
-    LoyaltyAbility, LoyaltyAbilityInfo, ManaColor, ManaCost, ManaPool, PendingDecision, TargetFilter,
+    LoyaltyAbility, LoyaltyAbilityInfo, ManaColor, ManaCost, ManaPool, PendingDecision,
+    TargetFilter,
 };

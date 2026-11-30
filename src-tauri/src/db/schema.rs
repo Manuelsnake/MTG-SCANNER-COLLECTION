@@ -559,5 +559,3 @@ pub const MIGRATION_015_CONTAINER_IMAGES: &str = r#"
 -- Version 15: Optional custom artwork path for physical Libreria containers
 ALTER TABLE locations ADD COLUMN image_path TEXT;
 "#;
-
-

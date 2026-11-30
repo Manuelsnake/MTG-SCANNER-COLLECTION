@@ -6,8 +6,10 @@ use std::path::PathBuf;
 fn printed_card_scene(border: &str) -> (tempfile::TempDir, PathBuf) {
     let temporary = tempfile::tempdir().unwrap();
     let image = temporary.path().join("printed_card.png");
-    let fixture = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("tests/fixtures/zhao_ruthless_admiral_crop.jpg");
-    let code = format!(r#"
+    let fixture = PathBuf::from(env!("CARGO_MANIFEST_DIR"))
+        .join("tests/fixtures/zhao_ruthless_admiral_crop.jpg");
+    let code = format!(
+        r#"
 import cv2, numpy as np
 card = cv2.imread(r'{}')
 assert card is not None
@@ -22,12 +24,19 @@ scene = np.full((720,1280,3), 195, np.uint8)
 scene[140:580, 455:770] = card
 scene = cv2.warpAffine(scene, cv2.getRotationMatrix2D((612,360), 6, 1), (1280,720), borderMode=cv2.BORDER_REPLICATE)
 assert cv2.imwrite(r'{}', scene)
-"#, fixture.display(), image.display());
+"#,
+        fixture.display(),
+        image.display()
+    );
     let python = get_python_runner().unwrap();
     let mut command = create_hidden_command(&python.program);
     command.args(&python.prefix_args).arg("-c").arg(code);
     let output = command.output().unwrap();
-    assert!(output.status.success(), "{}", String::from_utf8_lossy(&output.stderr));
+    assert!(
+        output.status.success(),
+        "{}",
+        String::from_utf8_lossy(&output.stderr)
+    );
     (temporary, image)
 }
 
@@ -82,14 +91,20 @@ fn test_real_spedal_1080p_frame_detection() {
 
     assert_eq!(cli_res.status, "success");
     let cards = cli_res.cards.expect("Expected cards field in output");
-    assert_eq!(cards.len(), 1, "Exactly one card should be detected on Spedal frame");
+    assert_eq!(
+        cards.len(),
+        1,
+        "Exactly one card should be detected on Spedal frame"
+    );
 
     let card = &cards[0];
     assert!(card.corners.is_some(), "Corners must be present");
     let corners = card.corners.as_ref().unwrap();
     assert_eq!(corners.len(), 4, "Must identify exactly 4 corners");
 
-    let ratio = card.card_aspect_ratio.expect("Aspect ratio must be present");
+    let ratio = card
+        .card_aspect_ratio
+        .expect("Aspect ratio must be present");
     assert!(
         (ratio - 0.716).abs() < 0.05,
         "Card aspect ratio {ratio} must be close to MTG standard 0.716"
@@ -102,7 +117,10 @@ fn test_real_spedal_1080p_frame_detection() {
 
     // Verify diagnostic stages generated
     assert!(diag_dir.path().join("stage_C_roi_workspace.png").exists());
-    assert!(diag_dir.path().join("stage_D_detected_overlay.png").exists());
+    assert!(diag_dir
+        .path()
+        .join("stage_D_detected_overlay.png")
+        .exists());
     assert!(diag_dir.path().join("stage_D_card_crop.png").exists());
     assert!(diag_dir.path().join("stage_E_artwork_region.png").exists());
 }

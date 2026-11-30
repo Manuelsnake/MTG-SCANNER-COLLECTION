@@ -19,7 +19,12 @@ pub struct CardDefinition {
     pub unsupported_reason: Option<String>,
 }
 
-pub fn get_card_definition(name: &str, type_line: Option<&str>, oracle: Option<&str>, mana_cost_str: Option<&str>) -> CardDefinition {
+pub fn get_card_definition(
+    name: &str,
+    type_line: Option<&str>,
+    oracle: Option<&str>,
+    mana_cost_str: Option<&str>,
+) -> CardDefinition {
     let lower_name = name.trim().to_lowercase();
 
     // 1. Check known catalog cards
@@ -471,7 +476,8 @@ fn parse_loyalty_from_oracle(oracle: &str) -> Vec<LoyaltyAbility> {
             let cost_str = cost_part.trim().replace('−', "-").replace('+', "");
             if let Ok(cost) = cost_str.parse::<i16>() {
                 let text = trimmed.to_string();
-                let requires_target = rest.to_lowercase().contains("target") || rest.to_lowercase().contains("bersaglio");
+                let requires_target = rest.to_lowercase().contains("target")
+                    || rest.to_lowercase().contains("bersaglio");
                 abilities.push(LoyaltyAbility {
                     cost,
                     text,
@@ -507,7 +513,8 @@ fn parse_oracle_template(
         || is_land
         || def.kinds.contains(&CardKind::Artifact)
         || def.kinds.contains(&CardKind::Enchantment);
-    let is_instant_or_sorcery = def.kinds.contains(&CardKind::Instant) || def.kinds.contains(&CardKind::Sorcery);
+    let is_instant_or_sorcery =
+        def.kinds.contains(&CardKind::Instant) || def.kinds.contains(&CardKind::Sorcery);
 
     if is_land {
         let unconditional_tapped = (text.contains("enters the battlefield tapped")
@@ -525,19 +532,42 @@ fn parse_oracle_template(
 
     // 1. Mana abilities
     if text.contains("{t}: add {c}{c}") {
-        def.mana_ability = Some(ManaPool { colorless: 2, ..Default::default() });
+        def.mana_ability = Some(ManaPool {
+            colorless: 2,
+            ..Default::default()
+        });
     } else if text.contains("{t}: add {g}") {
-        def.mana_ability = Some(ManaPool { green: 1, ..Default::default() });
+        def.mana_ability = Some(ManaPool {
+            green: 1,
+            ..Default::default()
+        });
     } else if text.contains("{t}: add {u}") {
-        def.mana_ability = Some(ManaPool { blue: 1, ..Default::default() });
+        def.mana_ability = Some(ManaPool {
+            blue: 1,
+            ..Default::default()
+        });
     } else if text.contains("{t}: add {w}") {
-        def.mana_ability = Some(ManaPool { white: 1, ..Default::default() });
+        def.mana_ability = Some(ManaPool {
+            white: 1,
+            ..Default::default()
+        });
     } else if text.contains("{t}: add {b}") {
-        def.mana_ability = Some(ManaPool { black: 1, ..Default::default() });
+        def.mana_ability = Some(ManaPool {
+            black: 1,
+            ..Default::default()
+        });
     } else if text.contains("{t}: add {r}") {
-        def.mana_ability = Some(ManaPool { red: 1, ..Default::default() });
-    } else if text.contains("{t}: add one mana of any color") || text.contains("{t}: aggiungi un mana di un qualsiasi colore") {
-        def.mana_ability = Some(ManaPool { colorless: 1, ..Default::default() });
+        def.mana_ability = Some(ManaPool {
+            red: 1,
+            ..Default::default()
+        });
+    } else if text.contains("{t}: add one mana of any color")
+        || text.contains("{t}: aggiungi un mana di un qualsiasi colore")
+    {
+        def.mana_ability = Some(ManaPool {
+            colorless: 1,
+            ..Default::default()
+        });
     }
 
     // 2. Permanent ETB triggers (Creature, Land, Artifact, Enchantment)
@@ -628,7 +658,8 @@ fn parse_oracle_template(
             def.spell_effects.push(Effect::DealDamage { amount: 4 });
         }
 
-        if text.contains("counter target spell") || text.contains("neutralizza una magia bersaglio") {
+        if text.contains("counter target spell") || text.contains("neutralizza una magia bersaglio")
+        {
             def.spell_effects.push(Effect::CounterSpell);
         }
     }
@@ -636,7 +667,8 @@ fn parse_oracle_template(
     if def.kinds.contains(&CardKind::Planeswalker) {
         if text.contains("creatures you control have vigilance") || text.contains("hanno cautela") {
             def.static_vigilance = true;
-            def.static_abilities.push("Le creature che controlli hanno cautela (CR 702.20).".into());
+            def.static_abilities
+                .push("Le creature che controlli hanno cautela (CR 702.20).".into());
         }
         if def.starting_loyalty.is_none() {
             def.starting_loyalty = Some(4);
@@ -649,7 +681,10 @@ fn parse_oracle_template(
         }
         if def.loyalty_abilities.is_empty() {
             def.rules_supported = false;
-            def.unsupported_reason = Some("Abilità non ancora supportate automaticamente — modalità manuale disponibile.".into());
+            def.unsupported_reason = Some(
+                "Abilità non ancora supportate automaticamente — modalità manuale disponibile."
+                    .into(),
+            );
         } else {
             def.rules_supported = true;
         }
@@ -660,7 +695,10 @@ fn parse_oracle_template(
             || def.mana_ability.is_some()
             || def.kinds.contains(&CardKind::Land);
         if !def.rules_supported {
-            def.unsupported_reason = Some("Abilità non ancora supportate automaticamente — modalità manuale disponibile.".into());
+            def.unsupported_reason = Some(
+                "Abilità non ancora supportate automaticamente — modalità manuale disponibile."
+                    .into(),
+            );
         }
     }
 
@@ -679,7 +717,9 @@ mod tests {
             Some("La Baia Tranquilla entra nel campo di battaglia TAPpata. Quando la Baia Tranquilla entra nel campo di battaglia, guadagni 1 punto vita. {T}: Aggiungi {W} o {U}."),
             None,
         );
-        assert!(def_it.static_abilities.contains(&"enters_tapped".to_string()));
+        assert!(def_it
+            .static_abilities
+            .contains(&"enters_tapped".to_string()));
         assert_eq!(def_it.etb_effects, vec![Effect::GainLife { amount: 1 }]);
 
         let def_template = parse_oracle_template(
@@ -688,8 +728,13 @@ mod tests {
             Some("This land enters tapped. When this land enters, you gain 1 life."),
             None,
         );
-        assert!(def_template.static_abilities.contains(&"enters_tapped".to_string()));
-        assert_eq!(def_template.etb_effects, vec![Effect::GainLife { amount: 1 }]);
+        assert!(def_template
+            .static_abilities
+            .contains(&"enters_tapped".to_string()));
+        assert_eq!(
+            def_template.etb_effects,
+            vec![Effect::GainLife { amount: 1 }]
+        );
     }
 
     #[test]
@@ -708,6 +753,9 @@ mod tests {
             Some("Quando questa creatura entra nel campo di battaglia, macina quattro carte."),
             Some("{2}{U}"),
         );
-        assert_eq!(def_template_it.etb_effects, vec![Effect::MillSelf { count: 4 }]);
+        assert_eq!(
+            def_template_it.etb_effects,
+            vec![Effect::MillSelf { count: 4 }]
+        );
     }
 }
