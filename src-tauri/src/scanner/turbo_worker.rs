@@ -124,6 +124,9 @@ mod tests {
 
     #[test]
     fn bundled_worker_reuses_process_after_a_rejected_request() {
+        if find_detection_worker().is_none() {
+            return;
+        }
         let mut worker = Worker::default();
         let invalid = json!({"image_base64":"bad","output_dir":null,"detect_only":true});
         assert!(worker.request(&invalid, Duration::from_secs(12)).is_err());
