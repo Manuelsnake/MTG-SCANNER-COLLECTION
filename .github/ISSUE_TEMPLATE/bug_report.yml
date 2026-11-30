@@ -1,0 +1,55 @@
+name: Bug Report
+description: Report a bug or unexpected behavior in ManaTeca — Scry & Tell
+title: "[Bug]: "
+labels: ["bug", "triage"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for helping improve **ManaTeca — Scry & Tell**! Please fill out the details below.
+        *Do not attach personal databases (`collection.db`), private scans, or API credentials.*
+  - type: input
+    id: version
+    attributes:
+      label: App Version
+      description: Found in Settings or the installer filename (e.g., `0.2.25 RC`)
+      placeholder: "0.2.25 RC"
+    validations:
+      required: true
+  - type: dropdown
+    id: area
+    attributes:
+      label: Area
+      options:
+        - Scanner & Card Recognition
+        - Inventory & Storage
+        - Deck Workbench & Print Studio
+        - Synergy Grimoire / Commander Forge / Labs
+        - Duels / XMage (Experimental)
+        - Installer / Build / Startup
+        - Other
+    validations:
+      required: true
+  - type: textarea
+    id: description
+    attributes:
+      label: What happened?
+      description: Clear description of the bug and what you expected to happen.
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to Reproduce
+      placeholder: |
+        1. Open...
+        2. Click...
+        3. See error...
+    validations:
+      required: true
+  - type: textarea
+    id: environment
+    attributes:
+      label: System Info
+      description: Windows version, GPU (if using Scanner/AI), and whether this is a fresh install or upgrade.
+      placeholder: "Windows 11 24H2, x64"

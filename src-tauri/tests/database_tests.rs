@@ -11,7 +11,7 @@ fn test_database_creation_and_migration_execution() {
     let db = Database::init_file(tmp.path()).expect("Failed to init db");
 
     let info = db.get_info().expect("Failed to get info");
-    assert_eq!(info.schema_version, 4);
+    assert_eq!(info.schema_version, 15);
     assert_eq!(info.integrity_status, "ok");
     assert_eq!(info.cards_count, 0);
     assert_eq!(info.inventory_count, 0);
@@ -477,7 +477,7 @@ fn test_milestone_1_acceptance_lifecycle() {
         let info = db
             .get_info()
             .expect("Step 10 failed: get db info after restart");
-        assert_eq!(info.schema_version, 4);
+        assert_eq!(info.schema_version, 15);
         assert_eq!(info.integrity_status, "ok");
         assert_eq!(info.cards_count, 1);
         assert_eq!(info.printings_count, 1);
@@ -646,4 +646,254 @@ fn test_add_double_faced_card_with_array_payload() {
     let faces_str = item.card_faces.unwrap();
     assert!(faces_str.contains("Delver of Secrets"));
     assert!(faces_str.contains("Insectile Aberration"));
+}
+#[test]
+fn csv_import_is_atomic_and_retry_is_idempotent() {
+    let db = Database::init_memory().unwrap();
+    let receipt = "18486da4-5213-4edf-8d3c-b4031c0ebd07";
+    let card: AddScryfallCardInput = serde_json::from_value(serde_json::json!({
+        "scryfall_id": "fabc71bd-654c-4b4f-ae2a-44a946adb436",
+        "card_name": "Lightning Bolt", "set_code": "M11", "collector_number": "149",
+        "set_name": "Magic 2011", "quantity": 3, "language": "en", "finish": "nonfoil",
+        "condition": "NM", "collection_ids": []
+    }))
+    .unwrap();
+    let mut invalid = card.clone();
+    invalid.quantity = 0;
+    assert!(db
+        .import_scryfall_cards(receipt, vec![card.clone(), invalid])
+        .is_err());
+    assert_eq!(db.get_info().unwrap().total_card_quantity, 0);
+    assert_eq!(
+        db.import_scryfall_cards(receipt, vec![card.clone()])
+            .unwrap(),
+        1
+    );
+    assert_eq!(db.import_scryfall_cards(receipt, vec![card]).unwrap(), 1);
+    assert_eq!(db.get_info().unwrap().total_card_quantity, 3);
+}
+
+#[test]
+fn test_card_availability_and_assignments_lifecycle() {
+    use mtg_collection_manager_lib::models::{CreateAssignmentInput, ReturnAssignmentInput};
+
+    let db = Database::init_memory().expect("Init in-memory db");
+
+    let card = db
+        .add_manual_card(AddManualCardInput {
+            card_name: "Valzer Macabro".to_string(),
+            set_code: "FDN".to_string(),
+            collector_number: "177".to_string(),
+            set_name: "Foundations".to_string(),
+            quantity: 6,
+            language: "it".to_string(),
+            finish: "nonfoil".to_string(),
+            condition: "NM".to_string(),
+            purchase_price: Some(10),
+            currency: Some("EUR".to_string()),
+            location_id: None,
+            notes: Some("Playset + 2 extra".to_string()),
+        })
+        .expect("Add manual card");
+
+    // Initially 6 owned, 6 available, 0 assigned
+    let avail = db
+        .get_card_availability(&card.id)
+        .expect("Fetch availability");
+    assert_eq!(avail.total_quantity, 6);
+    assert_eq!(avail.available_quantity, 6);
+    assert_eq!(avail.assigned_quantity, 0);
+    assert!(avail.active_assignments.is_empty());
+    assert!(avail.history.is_empty());
+
+    // Assign 2 copies to Marco as loan
+    let after_loan = db
+        .create_card_assignment(CreateAssignmentInput {
+            inventory_item_id: card.id.clone(),
+            quantity: 2,
+            recipient: "Marco".to_string(),
+            destination: Some("Modern Burn".to_string()),
+            assignment_type: "loan".to_string(),
+            notes: Some("Prestito per FNM venerdì".to_string()),
+        })
+        .expect("Create loan assignment");
+
+    assert_eq!(after_loan.total_quantity, 6); // Owned is NEVER decreased
+    assert_eq!(after_loan.available_quantity, 4);
+    assert_eq!(after_loan.assigned_quantity, 2);
+    assert_eq!(after_loan.active_assignments.len(), 1);
+    let loan_id = after_loan.active_assignments[0].id.clone();
+    assert_eq!(after_loan.active_assignments[0].quantity, 2);
+    assert_eq!(after_loan.active_assignments[0].recipient, "Marco");
+    assert_eq!(after_loan.history.len(), 1);
+    assert_eq!(after_loan.history[0].event_type, "assigned");
+
+    // Assign 1 copy to personal deck
+    let after_deck = db
+        .create_card_assignment(CreateAssignmentInput {
+            inventory_item_id: card.id.clone(),
+            quantity: 1,
+            recipient: "Me".to_string(),
+            destination: Some("Mazzo Commander Zombie".to_string()),
+            assignment_type: "personal".to_string(),
+            notes: None,
+        })
+        .expect("Create personal assignment");
+
+    assert_eq!(after_deck.total_quantity, 6);
+    assert_eq!(after_deck.available_quantity, 3);
+    assert_eq!(after_deck.assigned_quantity, 3);
+    assert_eq!(after_deck.active_assignments.len(), 2);
+    assert_eq!(after_deck.history.len(), 2);
+
+    // Over-allocation attempt: try to assign 4 when only 3 are available -> MUST FAIL
+    let over_alloc = db.create_card_assignment(CreateAssignmentInput {
+        inventory_item_id: card.id.clone(),
+        quantity: 4,
+        recipient: "Luigi".to_string(),
+        destination: None,
+        assignment_type: "loan".to_string(),
+        notes: None,
+    });
+    assert!(over_alloc.is_err(), "Over-allocation should be rejected");
+
+    // Partial return: Marco returns 1 copy of the 2
+    let after_partial_return = db
+        .return_card_assignment(ReturnAssignmentInput {
+            assignment_id: loan_id.clone(),
+            quantity: 1,
+            notes: Some("Restituita 1 copia".to_string()),
+        })
+        .expect("Partial return");
+
+    assert_eq!(after_partial_return.total_quantity, 6);
+    assert_eq!(after_partial_return.available_quantity, 4);
+    assert_eq!(after_partial_return.assigned_quantity, 2);
+    // Marco still has 1 copy
+    let marco_active = after_partial_return
+        .active_assignments
+        .iter()
+        .find(|a| a.id == loan_id)
+        .expect("Marco assignment still active");
+    assert_eq!(marco_active.quantity, 2);
+    assert_eq!(marco_active.active_quantity, 1);
+    assert_eq!(after_partial_return.history.len(), 3);
+    assert_eq!(after_partial_return.history[0].event_type, "partial_return");
+    assert_eq!(after_partial_return.history[0].quantity, 1);
+
+    // Complete return: Marco returns the remaining 1 copy
+    let after_full_return = db
+        .return_card_assignment(ReturnAssignmentInput {
+            assignment_id: loan_id.clone(),
+            quantity: 1,
+            notes: Some("Restituzione completata".to_string()),
+        })
+        .expect("Full return");
+
+    assert_eq!(after_full_return.total_quantity, 6);
+    assert_eq!(after_full_return.available_quantity, 5);
+    assert_eq!(after_full_return.assigned_quantity, 1);
+    assert_eq!(after_full_return.active_assignments.len(), 1); // Only the Commander deck assignment remains active
+    assert_eq!(after_full_return.history.len(), 4);
+
+    // Verification of physical inventory integrity: inventory_items.quantity must still be exactly 6
+    let item = db
+        .get_inventory_items(None, None)
+        .expect("Get inventory items");
+    let valzer = item.iter().find(|i| i.id == card.id).expect("Find valzer");
+    assert_eq!(valzer.quantity, 6);
+}
+
+#[test]
+fn test_deck_deletion_zero_collateral_impact() {
+    let db = Database::init_memory().expect("Failed to init memory db");
+
+    // 1. Setup cards and inventory
+    let card = db
+        .add_manual_card(AddManualCardInput {
+            card_name: "Sol Ring".to_string(),
+            set_code: "3ED".to_string(),
+            collector_number: "274".to_string(),
+            set_name: "Revised Edition".to_string(),
+            quantity: 2,
+            language: "en".to_string(),
+            finish: "nonfoil".to_string(),
+            condition: "NM".to_string(),
+            purchase_price: Some(150),
+            currency: Some("EUR".to_string()),
+            location_id: None,
+            notes: None,
+        })
+        .expect("Failed to add card");
+
+    let col = db
+        .create_collection("Commander Staples", None)
+        .expect("Failed to create collection");
+
+    db.assign_to_collection(&col.id, &card.id)
+        .expect("Failed to assign to collection");
+
+    // Baseline database stats
+    let initial_info = db.get_info().expect("get info");
+    assert_eq!(initial_info.cards_count, 1);
+    assert_eq!(initial_info.printings_count, 1);
+    assert_eq!(initial_info.inventory_count, 1);
+    assert_eq!(initial_info.total_card_quantity, 2);
+    assert_eq!(initial_info.collections_count, 1);
+
+    // 2. Insert a deck into `decks` table
+    let deck_id = uuid::Uuid::new_v4().to_string();
+    let deck_json =
+        r#"{"cards":[{"name":"Sol Ring","quantity":1,"commander":false}],"format":"commander"}"#;
+    let now = chrono::Utc::now().to_rfc3339();
+    {
+        let conn = db.get_conn();
+        let conn = conn.lock().unwrap();
+        conn.execute(
+            "INSERT INTO decks (id, name, cards_json, updated_at) VALUES (?1, ?2, ?3, ?4)",
+            rusqlite::params![deck_id, "Test Commander Deck", deck_json, now],
+        )
+        .expect("Failed to insert deck");
+
+        let deck_count: i64 = conn
+            .query_row("SELECT COUNT(*) FROM decks", [], |r| r.get(0))
+            .unwrap();
+        assert_eq!(deck_count, 1);
+    }
+
+    // 3. Execute DELETE FROM decks WHERE id = ?1
+    {
+        let conn = db.get_conn();
+        let conn = conn.lock().unwrap();
+        let deleted = conn
+            .execute(
+                "DELETE FROM decks WHERE id = ?1",
+                rusqlite::params![deck_id],
+            )
+            .expect("Failed to delete deck");
+        assert_eq!(deleted, 1);
+
+        let deck_count_after: i64 = conn
+            .query_row("SELECT COUNT(*) FROM decks", [], |r| r.get(0))
+            .unwrap();
+        assert_eq!(deck_count_after, 0);
+    }
+
+    // 4. Verify ZERO collateral impact: cards, printings, inventory, collections, collection_items must be completely intact
+    let final_info = db.get_info().expect("get final info");
+    assert_eq!(final_info.cards_count, initial_info.cards_count);
+    assert_eq!(final_info.printings_count, initial_info.printings_count);
+    assert_eq!(final_info.inventory_count, initial_info.inventory_count);
+    assert_eq!(
+        final_info.total_card_quantity,
+        initial_info.total_card_quantity
+    );
+    assert_eq!(final_info.collections_count, initial_info.collections_count);
+    assert_eq!(final_info.integrity_status, "ok");
+
+    let inventory = db.get_inventory_items(None, None).expect("get inventory");
+    assert_eq!(inventory.len(), 1);
+    assert_eq!(inventory[0].id, card.id);
+    assert_eq!(inventory[0].quantity, 2);
+    assert_eq!(inventory[0].collection_ids, vec![col.id]);
 }

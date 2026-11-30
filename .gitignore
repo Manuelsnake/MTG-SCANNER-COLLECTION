@@ -53,6 +53,12 @@ src-tauri/binaries/*
 *.db-shm
 *.sqlite
 *.sqlite3
+*.sqlite-wal
+*.sqlite-shm
+*.sqlite-journal
+*.sqlite3-wal
+*.sqlite3-shm
+*.sqlite3-journal
 collection.db*
 scryfall_cache.db*
 
@@ -71,6 +77,7 @@ scryfall_cache.db*
 /temp/
 /debug/
 /captures/
+/image_cache/
 /Ritagli/
 /Scansioni/
 /scansioni/
@@ -93,10 +100,37 @@ scryfall_cache.db*
 debug_capture.png
 *.log
 
+# Probe, scratch, agent metadata & local drag-drop tests
+dev-*.html
+test-*.html
+preview2d.html
+PROJECT_STATE.md
+mana-teca-project-analysis/
+references/
+skills/
+/COLLECTION/
+/SCANNER/
+
+# Python bytecode & local relay build artifacts
+__pycache__/
+*.pyc
+relay/target/
+
 # Explicit exceptions for approved project documentation assets and application icons
 !docs/assets/**
 !assets/**
 !src-tauri/icons/**
+src-tauri/icons/manateca.ico
+
+# Unverified / local-only media & generated Nexus runtime bundles
+public/manateca-icon.png
+public/arenas/
+src/pages/duels/xmage/nexus/playmats/
+src/pages/duels/xmage/nexus/portraits.webp
+src/pages/duels/xmage/nexus/runtime.js
+src/pages/duels/xmage/nexus/runtime.css
+src-tauri/tests/fixtures/*.png
+src-tauri/tests/fixtures/*.jpg
 
 # --- Secrets, Credentials & Certificates ---
 .env
@@ -109,3 +143,10 @@ debug_capture.png
 *.cert
 credentials.json
 token.json
+scratch/
+Installer/*.exe
+Installer/*.sha256
+manateca installer/
+src-tauri/bin/
+manateca-worker.spec
+

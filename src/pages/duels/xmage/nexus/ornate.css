@@ -1,0 +1,964 @@
+.nexus-experimental[data-duels-theme="arcane"] {
+  --arcane-corner: url('../../../../assets/arcane/ornate-tile-frame.svg') 32 / var(--arcane-corner-size, 20px) stretch;
+  --arcane-tile-corner: url('../../../../assets/arcane/ornate-tile-frame.svg') 32 / var(--arcane-tile-corner-size, 15px) stretch;
+  --arcane-nebula: none;
+  --arcane-gold: #f0c272;
+  --arcane-line: #b98b49;
+  --arcane-metal: linear-gradient(135deg, #fff2ba, #96632a 28%, #ebbb65 50%, #865726 74%, #fae09b);
+}
+
+/* Header & Topbar */
+.nexus-experimental[data-duels-theme="arcane"][data-duels-playing="1"] > header {
+  min-height: 2.55rem;
+  padding: .32rem .85rem;
+  background:
+    linear-gradient(90deg, #060d1af2 0%, #09182ec4 34%, #0b1c36a8 68%, #060d1af5 100%),
+    url('./playmats/astral-ruins.webp') center 26% / cover no-repeat;
+  border-bottom: 1px solid #b5884a9e;
+  box-shadow: inset 0 -1px #f8d48c2b;
+}
+.nexus-experimental[data-duels-theme="arcane"][data-duels-playing="1"] > header h2 {
+  font-family: Georgia, serif;
+  font-size: 1.06rem;
+  font-weight: 700;
+  letter-spacing: .02em;
+  color: #f8efdc;
+  text-shadow: 0 1px 6px #000d;
+}
+.nexus-experimental[data-duels-theme="arcane"] > header .duel-button {
+  display: inline-flex;
+  align-items: center;
+  gap: .44rem;
+  padding: .32rem .78rem;
+  border: 1.5px solid #c39553;
+  border-radius: .55rem;
+  background:
+    linear-gradient(180deg, #1f3352, #0a1424 72%),
+    var(--arcane-nebula) center / cover no-repeat;
+  color: #faeed4;
+  box-shadow: inset 0 1px #ffeaad4a, 0 0 0 1px #050a16, 0 3px 10px #000a;
+}
+.nexus-experimental[data-duels-theme="arcane"] > header .duel-button svg {
+  color: #f5cd7c;
+  flex: none;
+}
+.nexus-experimental[data-duels-theme="arcane"] > header .duel-button:hover:not(:disabled) {
+  border-color: #ffe29e;
+  background: linear-gradient(180deg, #27446d, #10203a);
+  box-shadow: inset 0 1px #ffefbd66, 0 0 12px #3c98ff45;
+}
+
+.nexus-experimental[data-duels-theme="arcane"] .game-top--v2 {
+  padding: .24rem .55rem .22rem;
+  background: linear-gradient(180deg, #0b1528, #060c18);
+  border-bottom: 1px solid #a8804a66;
+}
+.nexus-experimental[data-duels-theme="arcane"] .game-topbar {
+  min-height: 2.35rem;
+  gap: .5rem;
+  border-radius: .72rem;
+  border: 1.5px solid #b5874aa8;
+  background:
+    radial-gradient(ellipse at 50% 0%, #244a7c38, transparent 70%),
+    linear-gradient(180deg, #142640, #071020 55%, #0c1a2e);
+  box-shadow: inset 0 1px #ffe2a436, 0 3px 12px #01050da8;
+}
+.nexus-experimental[data-duels-theme="arcane"] .game-topbar-turn {
+  position: relative;
+  min-width: 0;
+  padding: .2rem .92rem;
+  border: 1.5px solid #e1b567;
+  border-radius: .6rem;
+  background:
+    linear-gradient(180deg, #243757, #0b1424 68%),
+    var(--arcane-nebula) center / cover no-repeat;
+  box-shadow: inset 0 1px #fff0bc57, 0 0 0 1px #050a14, 0 0 12px #d7a65c36;
+}
+.nexus-experimental[data-duels-theme="arcane"] .game-topbar-turn-num {
+  color: #ffe29e;
+  font-family: Georgia, serif;
+  letter-spacing: .04em;
+  text-shadow: 0 1px 3px #000c;
+}
+.nexus-experimental[data-duels-theme="arcane"] .turn-order-ring.lane {
+  border-color: #9e784499;
+  background: linear-gradient(180deg, #112038ee, #081122ee);
+  box-shadow: inset 0 1px #f4d08c2e;
+}
+.nexus-experimental[data-duels-theme="arcane"] .turn-order-ring.lane .tor-seat[data-active="true"],
+.nexus-experimental[data-duels-theme="arcane"] .turn-order-ring.lane .tor-seat.is-active {
+  border-color: #ecc06d;
+  box-shadow: 0 0 10px #e4b56a5c, inset 0 0 8px #338cff45;
+}
+.nexus-experimental[data-duels-theme="arcane"] :is(.drawer-toggle, .seat-focus-btn, .game-topbar-right button) {
+  border: 1.5px solid #b98d4e;
+  border-radius: 999px;
+  background: linear-gradient(180deg, #1d304b, #0a1222);
+  color: #f6d594;
+  box-shadow: inset 0 1px #ffeaad33, 0 2px 6px #0009;
+}
+.nexus-experimental[data-duels-theme="arcane"] :is(.drawer-toggle, .seat-focus-btn, .game-topbar-right button):hover {
+  background: linear-gradient(180deg, #26426a, #10203a);
+  border-color: #ffe39e;
+  box-shadow: inset 0 1px #fff2c255, 0 0 10px #42a0ff44;
+}
+
+/* Arena board & playmats */
+.nexus-experimental[data-duels-theme="arcane"] .mana-nexus {
+  --arena-frame-gap: clamp(6px, .75cqw, 14px);
+}
+.nexus-experimental[data-duels-theme="arcane"] .arena-board {
+  --arena-frame-gap: clamp(6px, .75cqw, 14px);
+  --local-dock-width: clamp(202px, 16cqw, 266px);
+  --priority-dock-width: clamp(220px, 19.5cqw, 304px);
+  background-color: #050c18;
+}
+.nexus-experimental[data-duels-theme="arcane"] .arena-opp-row {
+  flex-basis: 34.5%;
+  gap: var(--arena-frame-gap);
+  padding: var(--arena-frame-gap) var(--arena-frame-gap) 0;
+}
+.nexus-experimental[data-duels-theme="arcane"] .mana-nexus .arena-board > .board-shell-divider {
+  height: var(--arena-frame-gap);
+  border: 0;
+  background: none;
+  box-shadow: none;
+}
+.nexus-experimental[data-duels-theme="arcane"] .arena-board > .board-shell-divider .board-shell-divider-diamond,
+.nexus-experimental[data-duels-theme="arcane"] .arena-board .board-shell-col-divider {
+  display: none;
+}
+.nexus-experimental[data-duels-theme="arcane"] .arena-board .arena-opp-cell > .board-zone,
+.nexus-experimental[data-duels-theme="arcane"] .arena-board > .zone-bottom {
+  border: 1.5px solid #b98b49;
+  background-color: #06101f;
+  box-shadow: inset 0 0 0 1px #f8d48c4a, inset 0 0 22px #102a5244, 0 4px 14px #01050db8;
+}
+.nexus-experimental[data-duels-theme="arcane"] .arena-board .arena-opp-cell > .board-zone {
+  border-radius: .95rem;
+}
+.nexus-experimental[data-duels-theme="arcane"] .arena-board > .zone-bottom {
+  --arcane-corner-size: 28px;
+  margin: 0 var(--arena-frame-gap) var(--arena-frame-gap);
+  width: auto;
+  border-radius: 1.15rem;
+  background-image: url('./field-sigil.svg'), linear-gradient(#0b142111, #03091435);
+  background-position: center 35%, center;
+  background-size: min(44%, 620px) auto, cover;
+  background-repeat: no-repeat;
+}
+.nexus-experimental[data-duels-theme="arcane"] .arena-board > .zone-bottom[data-field-mat]:not([data-field-mat="original"], [data-field-mat="legacy"])::before {
+  background-image:
+    url('./field-sigil.svg'),
+    radial-gradient(ellipse 30% 24% at 50% 38%, #ffbe6b3a, transparent 74%),
+    linear-gradient(#07152d05, #05122738),
+    var(--mana-field-image, none);
+  background-position: center 35%, center, center, var(--mana-field-position, center);
+  background-size: min(46%, 650px) auto, 100% 100%, cover, var(--mana-field-fit, cover);
+  background-repeat: no-repeat;
+}
+.nexus-experimental[data-duels-theme="arcane"] .arena-opp-cell [data-field-mat="ember"]::before {
+  background-image: linear-gradient(145deg, #53233728, #5f34161a 60%, #07122126), var(--mana-field-image, none);
+}
+.nexus-experimental[data-duels-theme="arcane"] .arena-board > .zone-bottom:not([data-field-mat="original"]) {
+  background-image: none;
+}
+.nexus-experimental[data-duels-theme="arcane"] .arena-board .arena-opp-cell > .board-zone[data-turn] {
+  border-color: #f8d48c;
+  box-shadow: inset 0 0 0 1px #ffe2a46e, 0 0 16px #eab9673a, 0 4px 12px #01050db0;
+}
+
+/* Baroque gold scroll filigree & sapphire corner jewels on battlefield panels */
+.nexus-experimental[data-duels-theme="arcane"] .arena-board .arena-opp-cell > .board-zone::after,
+.nexus-experimental[data-duels-theme="arcane"] .arena-board > .zone-bottom::after {
+  content: '';
+  display: block;
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  border: 1px solid transparent;
+  border-image: var(--arcane-corner);
+  pointer-events: none;
+  z-index: 2;
+}
+.nexus-experimental[data-duels-theme="arcane"] .arena-board .arena-opp-cell > .board-zone::after {
+  --arcane-corner-size: 18px;
+}
+
+.nexus-experimental[data-duels-theme="arcane"] .arena-opp-cell:not(.seat-focus-on) .bz-commander .card-slot {
+  --card-w: clamp(38px, 6.2cqh, 88px);
+}
+.nexus-experimental[data-duels-theme="arcane"] .arena-board > .zone-bottom .bz-commander .card-slot {
+  --card-w: var(--cmd-card-w, clamp(96px, 8.2cqw, 146px));
+  --card-h-ratio: 1.4;
+}
+.nexus-experimental[data-duels-theme="arcane"] .board-zone.card-style-compact .bz-commander {
+  --card-h-ratio: 1.4;
+}
+.nexus-experimental[data-duels-theme="arcane"] .commander-badge,
+.nexus-experimental[data-duels-theme="arcane"] .companion-badge {
+  width: 17px;
+  height: 17px;
+  top: -5px;
+  left: -5px;
+  border: 1.5px solid #f7cf80;
+  background: linear-gradient(145deg, #273957, #0e1628);
+  color: #f7cc72;
+  box-shadow: 0 2px 6px #000c, inset 0 1px #ffefbd55;
+}
+.nexus-experimental[data-duels-theme="arcane"] .commander-badge svg,
+.nexus-experimental[data-duels-theme="arcane"] .companion-badge svg {
+  width: 10px;
+  height: 10px;
+}
+.nexus-experimental[data-duels-theme="arcane"] .commander-tax-badge {
+  border: 1px solid #e7b863;
+  background: linear-gradient(145deg, #1b2c49, #091222);
+  color: #ffeaad;
+  box-shadow: 0 2px 6px #000c;
+}
+
+/* Token & land sub-pile grouping (x20 / x20 / x3) */
+.nexus-experimental[data-duels-theme="arcane"] .board-zone .stack-group.token-pile + .stack-group.token-pile {
+  margin-inline-start: 4px;
+}
+.nexus-experimental[data-duels-theme="arcane"] .stack-group-badge,
+.nexus-experimental[data-duels-theme="arcane"] .land-group-badge {
+  padding: 1px 6px;
+  border-radius: 999px;
+  border: 1.5px solid #ecc06c;
+  background: linear-gradient(180deg, #1b3154, #081326);
+  color: #fff2c4;
+  font-family: Georgia, serif;
+  font-weight: 700;
+  box-shadow: 0 2px 7px #000d, inset 0 1px #fff4cc48;
+}
+
+/* Prevent transient flash badges or static shield from colliding with avatar; keep commander damage/counters always visible */
+.nexus-experimental[data-duels-theme="arcane"] .player-info-bar .count-flash {
+  display: none;
+}
+.nexus-experimental[data-duels-theme="arcane"] .player-info-bar.is-portrait .pp-rank-icon {
+  display: none;
+}
+.nexus-experimental[data-duels-theme="arcane"] .player-info-bar .player-chips:empty,
+.nexus-experimental[data-duels-theme="arcane"] .player-info-bar .pp-stats:empty {
+  display: none;
+}
+
+/* Distinct fallback portraits for opponent seats when bots share a default portrait id. */
+.nexus-experimental[data-duels-theme="arcane"] .arena-opp-cell:nth-child(1 of .arena-opp-cell) .duel-portrait:not([data-portrait="10"], [data-portrait="11"], [data-portrait="12"]) {
+  --duel-portrait-position: 100% 100%;
+}
+.nexus-experimental[data-duels-theme="arcane"] .arena-opp-cell:nth-child(2 of .arena-opp-cell) .duel-portrait:not([data-portrait="10"], [data-portrait="11"], [data-portrait="12"]) {
+  --duel-portrait-position: 100% 0;
+}
+.nexus-experimental[data-duels-theme="arcane"] .arena-opp-cell:nth-child(3 of .arena-opp-cell) .duel-portrait:not([data-portrait="10"], [data-portrait="11"], [data-portrait="12"]) {
+  --duel-portrait-position: 0 100%;
+}
+
+/* Faceted 3D Golden Heart & Life Value */
+.nexus-experimental[data-duels-theme="arcane"] .player-info-bar.is-portrait .pp-life {
+  display: flex;
+  align-items: center;
+  gap: .24em;
+  color: #fff7e8;
+  font-family: Georgia, serif;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+  text-shadow: 0 2px 6px #000d, 0 0 12px #f6ca7340;
+}
+.nexus-experimental[data-duels-theme="arcane"] .player-info-bar.is-portrait .pp-life.life-danger {
+  color: #ffafa3;
+}
+.nexus-experimental[data-duels-theme="arcane"] .mana-life-heart {
+  width: .66em;
+  height: .66em;
+  filter: drop-shadow(0 2px 5px #8e562faa);
+  flex: none;
+}
+.nexus-experimental[data-duels-theme="arcane"] .mana-life-heart > * {
+  opacity: 0;
+}
+.nexus-experimental[data-duels-theme="arcane"] .player-info-bar.is-portrait .player-name {
+  color: #fff6ea;
+  font-family: Georgia, serif;
+  font-weight: 700;
+  text-shadow: 0 1px 3px #000d;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* Ornate circular avatar frame with sapphire diamond crest & electric-blue aura */
+.nexus-experimental[data-duels-theme="arcane"] .player-info-bar.is-portrait .player-avatar {
+  position: relative;
+  flex: none;
+}
+.nexus-experimental[data-duels-theme="arcane"] .player-info-bar.is-portrait .player-avatar::after {
+  content: '';
+  position: absolute;
+  inset: -16%;
+  pointer-events: none;
+  z-index: 2;
+}
+.nexus-experimental[data-duels-theme="arcane"] .player-info-bar.is-portrait .player-avatar :is(.pp-av, .duel-avatar-image, .avatar-image) {
+  display: block;
+  border: 1.5px solid #ecc075;
+  box-shadow: 0 0 0 2px #050918, 0 0 14px #3aa2ff7a;
+  border-radius: 50%;
+}
+.nexus-experimental[data-duels-theme="arcane"] .player-info-bar.is-portrait .pp-hand-badge {
+  right: -6px;
+  bottom: -4px;
+  height: 17px;
+  padding: 0 5px;
+  border-radius: 999px;
+  background: linear-gradient(180deg, #1b283f, #070d19);
+  border: 1.5px solid #e6b868;
+  color: #fff0be;
+  font-size: 10px;
+  font-weight: 750;
+  box-shadow: 0 2px 6px #000d, inset 0 1px #fff2c044;
+  z-index: 4;
+}
+
+/* Commander Damage & Counters Chips (strictly legible on every viewport!) */
+.nexus-experimental[data-duels-theme="arcane"] .player-info-bar.is-portrait .player-chips {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 3px 5px;
+  min-width: 0;
+}
+.nexus-experimental[data-duels-theme="arcane"] .player-info-bar.is-portrait .player-chips .player-timer-badge {
+  border: 1px solid #b58d5285;
+  border-radius: 999px;
+  padding: 1px 7px;
+  background: linear-gradient(180deg, #142239d9, #081020e6);
+  color: #dde8fb;
+  font-size: .68rem;
+  font-variant-numeric: tabular-nums;
+}
+.nexus-experimental[data-duels-theme="arcane"] .player-info-bar.is-portrait .player-chips .commander-chip,
+.nexus-experimental[data-duels-theme="arcane"] .player-info-bar.is-portrait .player-chips .counter {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 1px 6px 1px 4px;
+  border-radius: 999px;
+  border: 1px solid #c5985799;
+  background: linear-gradient(180deg, #12213ae8, #071020f2);
+  color: #f6e7cb;
+  font-size: 11px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  box-shadow: inset 0 1px #ffe5ab2b, 0 1px 4px #000a;
+}
+.nexus-experimental[data-duels-theme="arcane"] .player-info-bar.is-portrait .player-chips .commander-chip-dot {
+  width: 10px;
+  height: 10px;
+  border: 1px solid #fff2c4aa;
+}
+.nexus-experimental[data-duels-theme="arcane"] .player-info-bar.is-portrait .player-chips .commander-chip.tone-warning {
+  border-color: #f4b859;
+  color: #ffdc9a;
+  background: linear-gradient(180deg, #3c2912ee, #1d1207f5);
+}
+.nexus-experimental[data-duels-theme="arcane"] .player-info-bar.is-portrait .player-chips .commander-chip.tone-lethal {
+  border-color: #ff6e67;
+  color: #ffd0cd;
+  background: linear-gradient(180deg, #4b1519ee, #24080af5);
+}
+
+/* Opponent HUD pill centered cleanly with corner expand button */
+.nexus-experimental[data-duels-theme="arcane"] .arena-opp-cell .bz-status-row {
+  position: relative;
+  justify-content: center;
+  padding-inline: 28px;
+}
+.nexus-experimental[data-duels-theme="arcane"] .arena-opp-cell .bz-status-row > .seat-focus-btn {
+  position: absolute;
+  top: 2px;
+  right: 2px;
+  width: 22px;
+  height: 22px;
+  padding: 0;
+  border-color: #b7894bb3;
+  background: linear-gradient(180deg, #1b2e4ae8, #0a1222f2);
+}
+.nexus-experimental[data-duels-theme="arcane"] .arena-opp-cell .bz-status-row > .player-info-bar.is-portrait {
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  grid-template-areas: 'av who life' 'chips chips chips';
+  align-items: center;
+  min-width: min(100%, 242px);
+  column-gap: clamp(.58rem, .85cqw, .95rem);
+  row-gap: 4px;
+  padding: .28rem clamp(.78rem, 1.1cqw, 1.1rem) .28rem .46rem;
+  border: 1.5px solid #d4a65e;
+  border-radius: 999px;
+  background:
+    radial-gradient(ellipse at 14% 50%, #2f75d852, transparent 56%),
+    var(--arcane-nebula) center / cover no-repeat,
+    linear-gradient(155deg, #162642f5, #070e1cf8 72%);
+  box-shadow:
+    inset 0 1px #ffeba854,
+    inset 0 0 12px #2c7fe836,
+    0 0 0 1px #050a16,
+    0 6px 18px #000d;
+}
+.nexus-experimental[data-duels-theme="arcane"] .arena-opp-cell .bz-status-row > .player-info-bar.is-portrait .player-chips {
+  justify-content: center;
+}
+.nexus-experimental[data-duels-theme="arcane"] .arena-opp-cell .bz-status-row > .player-info-bar.is-portrait .player-avatar {
+  width: clamp(38px, 5cqh, 52px);
+  height: clamp(38px, 5cqh, 52px);
+  margin-inline-end: .15rem;
+}
+.nexus-experimental[data-duels-theme="arcane"] .arena-opp-cell .bz-status-row > .player-info-bar.is-portrait .player-avatar :is(.pp-av, .duel-avatar-image, .avatar-image) {
+  width: 100%;
+  height: 100%;
+}
+.nexus-experimental[data-duels-theme="arcane"] .arena-opp-cell .bz-status-row > .player-info-bar.is-portrait .player-details {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 2px;
+  min-width: 0;
+}
+.nexus-experimental[data-duels-theme="arcane"] .arena-opp-cell .bz-status-row > .player-info-bar.is-portrait .player-name {
+  font-size: clamp(.74rem, .9cqw, .94rem);
+}
+.nexus-experimental[data-duels-theme="arcane"] .arena-opp-cell .pp-life {
+  font-size: clamp(1.25rem, 1.95cqw, 1.95rem);
+}
+.nexus-experimental[data-duels-theme="arcane"] .player-info-bar.is-portrait .pp-stats .resource-piles {
+  grid-template-columns: repeat(3, max-content);
+  gap: clamp(3px, .4cqw, 7px);
+}
+.nexus-experimental[data-duels-theme="arcane"] .player-info-bar.is-portrait .pp-stats .resource-chip {
+  background: transparent;
+  color: #f6ead4;
+  padding: .05rem .15rem;
+  border-color: transparent;
+  font-size: clamp(.68rem, .76cqw, .78rem);
+}
+.nexus-experimental[data-duels-theme="arcane"] .player-info-bar.is-portrait .pp-stats .resource-chip .chip-icon {
+  color: #ecc173;
+}
+.nexus-experimental[data-duels-theme="arcane"] .player-info-bar.is-portrait .pp-stats .resource-chip:hover {
+  border-color: #eac481a0;
+  background: #152848;
+}
+
+/* Local player dock: baroque outer gold frame housing luminous sapphire player panel + 3 sculpted zone tiles */
+.nexus-experimental[data-duels-theme="arcane"] .mana-nexus .board-wrap[data-ui="v2"] .arena-board > .zone-bottom .mana-seat-dock {
+  --arcane-corner-size: 20px;
+  --arcane-tile-corner-size: 13px;
+  width: var(--local-dock-width);
+  bottom: clamp(.38rem, .75cqh, .8rem);
+  left: clamp(.42rem, .75cqw, .9rem);
+  padding: .34rem;
+  gap: .38rem;
+  border: 1.5px solid #ba8d4a;
+  border-radius: .85rem;
+  background:
+    var(--arcane-nebula) center / cover no-repeat,
+    linear-gradient(160deg, #0b1830f2, #050b16f8);
+  box-shadow: inset 0 0 18px #1857b442, 0 8px 24px #000d;
+}
+.nexus-experimental[data-duels-theme="arcane"] .mana-nexus .board-wrap[data-ui="v2"] .arena-board > .zone-bottom .mana-seat-dock::after {
+  content: '';
+  display: block;
+  position: absolute;
+  inset: -3px;
+  border: 2px solid transparent;
+  border-image: var(--arcane-corner);
+  pointer-events: none;
+  z-index: 3;
+}
+.nexus-experimental[data-duels-theme="arcane"] .mana-nexus .board-wrap[data-ui="v2"] .arena-board > .zone-bottom .mana-seat-dock .player-info-bar.is-portrait {
+  position: relative;
+  grid-template-columns: auto minmax(0, 1fr);
+  grid-template-areas: 'av chips' 'av name' 'av life' 'stats stats' 'pool pool';
+  align-items: center;
+  gap: .12rem .85rem;
+  padding: .5rem .62rem;
+  border: 1.5px solid #e1b366;
+  border-radius: .7rem;
+  background:
+    radial-gradient(ellipse at 18% 82%, #2993ff7a, transparent 62%),
+    radial-gradient(ellipse at 86% 18%, #2862b462, transparent 56%),
+    var(--arcane-nebula) center / cover no-repeat,
+    linear-gradient(155deg, #132c52f2, #060e20f8 80%);
+  box-shadow:
+    inset 0 0 22px #369bff6b,
+    inset 0 1px #ffeba859,
+    0 0 0 1px #050a16,
+    0 5px 16px #000c;
+  min-height: 0;
+  height: auto;
+}
+.nexus-experimental[data-duels-theme="arcane"] .mana-nexus .board-wrap[data-ui="v2"] .arena-board > .zone-bottom .mana-seat-dock .player-info-bar.is-portrait:has(.commander-chip, .counter) {
+  grid-template-areas: 'av name' 'av life' 'chips chips' 'stats stats' 'pool pool';
+  row-gap: .28rem;
+}
+.nexus-experimental[data-duels-theme="arcane"] .mana-nexus .board-wrap[data-ui="v2"] .arena-board > .zone-bottom .mana-seat-dock .player-info-bar.is-portrait::after,
+.nexus-experimental[data-duels-theme="arcane"] .mana-seat-dock .pile-card::after,
+.nexus-experimental[data-duels-theme="arcane"] .mulligan-bar::after {
+  content: '';
+  display: block;
+  position: absolute;
+  inset: -1px;
+  border: 1.5px solid transparent;
+  border-image: var(--arcane-tile-corner);
+  pointer-events: none;
+  z-index: 2;
+}
+.nexus-experimental[data-duels-theme="arcane"] .mana-nexus .board-wrap[data-ui="v2"] .arena-board > .zone-bottom .mana-seat-dock .player-info-bar.is-portrait .player-avatar {
+  grid-area: av;
+  width: clamp(50px, 4.4cqw, 68px);
+  height: clamp(50px, 4.4cqw, 68px);
+  margin: 2px 0;
+  align-self: center;
+}
+.nexus-experimental[data-duels-theme="arcane"] .mana-nexus .board-wrap[data-ui="v2"] .arena-board > .zone-bottom .mana-seat-dock .player-info-bar.is-portrait .player-avatar :is(.pp-av, .duel-avatar-image, .avatar-image) {
+  width: 100%;
+  height: 100%;
+  box-shadow: 0 0 0 2px #050918, 0 0 16px #46a4ff91;
+}
+.nexus-experimental[data-duels-theme="arcane"] .mana-nexus .board-wrap[data-ui="v2"] .arena-board > .zone-bottom .mana-seat-dock .player-chips {
+  grid-area: chips;
+  justify-self: start;
+  min-height: 0;
+  width: 100%;
+}
+.nexus-experimental[data-duels-theme="arcane"] .mana-nexus .board-wrap[data-ui="v2"] .arena-board > .zone-bottom .mana-seat-dock .player-details {
+  display: contents;
+}
+.nexus-experimental[data-duels-theme="arcane"] .mana-nexus .board-wrap[data-ui="v2"] .arena-board > .zone-bottom .mana-seat-dock .player-name-row {
+  grid-area: name;
+  align-self: end;
+  min-width: 0;
+}
+.nexus-experimental[data-duels-theme="arcane"] .mana-nexus .board-wrap[data-ui="v2"] .arena-board > .zone-bottom .mana-seat-dock .player-name {
+  font-family: Georgia, serif;
+  letter-spacing: .05em;
+  text-transform: uppercase;
+  font-size: clamp(.72rem, .88cqw, .92rem);
+}
+.nexus-experimental[data-duels-theme="arcane"] .mana-nexus .board-wrap[data-ui="v2"] .arena-board > .zone-bottom .mana-seat-dock .pp-life {
+  grid-area: life;
+  align-self: start;
+  font-size: clamp(1.55rem, 2.25cqw, 2.38rem);
+}
+.nexus-experimental[data-duels-theme="arcane"] .mana-nexus .mana-seat-dock .pp-stats {
+  grid-area: stats;
+  width: 100%;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+.nexus-experimental[data-duels-theme="arcane"] .mana-nexus .mana-seat-dock .pp-pool {
+  grid-area: pool;
+  margin-top: .16rem;
+  min-height: 0;
+}
+.nexus-experimental[data-duels-theme="arcane"] .mana-nexus .mana-seat-dock .pp-pool:has(.mana-inline.is-empty) {
+  display: none;
+}
+.nexus-experimental[data-duels-theme="arcane"] .mana-nexus .mana-seat-dock .pp-pool .resource-bar-pool {
+  min-height: 0;
+  border: 1px solid #d1a25c88;
+  background: linear-gradient(180deg, #0b1c36, #060f1e);
+  box-shadow: inset 0 0 10px #2b7ee038;
+}
+
+/* Unified Grimorio / Cimitero / Esilio ornate sculpted tiles */
+.nexus-experimental[data-duels-theme="arcane"] .mana-nexus .mana-seat-dock .resource-pile-cards {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: .36rem;
+}
+.nexus-experimental[data-duels-theme="arcane"] .mana-nexus .mana-seat-dock .resource-pile-cards .pile-card {
+  position: relative;
+  --arcane-tile-corner-size: 12px;
+  width: 100%;
+  height: clamp(60px, 8.8cqh, 88px);
+  max-height: none;
+  padding: .28rem .2rem;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  background:
+    radial-gradient(ellipse at 50% 24%, #2564bd47, transparent 68%),
+    var(--arcane-nebula) center / cover no-repeat,
+    linear-gradient(160deg, #152642f5, #071020fa);
+  border: 1.5px solid #cb9c58;
+  border-radius: .55rem;
+  box-shadow: inset 0 1px #ffe7ad3d, inset 0 0 10px #2063c433, 0 3px 10px #000b;
+  color: #f8ebda;
+  overflow: hidden;
+  text-decoration: none;
+}
+.nexus-experimental[data-duels-theme="arcane"] .mana-nexus .mana-seat-dock .resource-pile-cards .pile-card:hover {
+  background:
+    radial-gradient(ellipse at 50% 26%, #348cff66, transparent 68%),
+    var(--arcane-nebula) center / cover no-repeat,
+    linear-gradient(160deg, #1d355cf5, #0a1529fa);
+  border-color: #ffe39e;
+  box-shadow: inset 0 1px #fff1c066, 0 0 14px #3c98ff45;
+}
+.nexus-experimental[data-duels-theme="arcane"] .mana-nexus .mana-seat-dock .resource-pile-cards .pile-card--library:not(.is-empty)::before {
+  content: attr(data-zone-label);
+  position: static;
+  inset: auto;
+  order: 2;
+  font-family: Georgia, serif;
+  font-size: clamp(.56rem, .64cqw, .7rem);
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: .04em;
+  line-height: 1.1;
+  color: #f6ead4;
+  text-align: center;
+}
+.nexus-experimental[data-duels-theme="arcane"] .mana-nexus .mana-seat-dock .pile-card--library .mana-library-stack {
+  order: 1;
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  place-items: center;
+}
+.nexus-experimental[data-duels-theme="arcane"] .mana-nexus .mana-seat-dock .pile-card--library .mana-library-deck {
+  width: 21px;
+  height: 26px;
+  max-height: none;
+  border-radius: 3px;
+}
+.nexus-experimental[data-duels-theme="arcane"] .mana-nexus .mana-seat-dock .pile-card--library .mana-library-cover {
+  inset: 0 0 3px;
+  border: 1px solid #e7ba66;
+  box-shadow: -2px 1px #0d1d39, -3px 1px #b68846, 0 2px #090e19;
+}
+.nexus-experimental[data-duels-theme="arcane"] .mana-nexus .mana-seat-dock .pile-card--library .pile-card-count {
+  position: static;
+  order: 3;
+  min-width: 0;
+  height: auto;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
+  color: #fff6df;
+  font-family: Georgia, serif;
+  font-size: clamp(.72rem, .84cqw, .9rem);
+  font-weight: 700;
+  line-height: 1.05;
+}
+.nexus-experimental[data-duels-theme="arcane"] .mana-nexus .mana-seat-dock .mana-empty-zone {
+  gap: 2px;
+  align-content: center;
+}
+.nexus-experimental[data-duels-theme="arcane"] .mana-nexus .mana-seat-dock .mana-empty-zone svg {
+  width: clamp(22px, 1.85cqw, 28px);
+  height: clamp(22px, 1.85cqw, 28px);
+  filter: drop-shadow(0 2px 4px #000a);
+}
+.nexus-experimental[data-duels-theme="arcane"] .mana-nexus .mana-seat-dock [data-testid="pile-card-graveyard"] .mana-empty-zone svg {
+}
+.nexus-experimental[data-duels-theme="arcane"] .mana-nexus .mana-seat-dock [data-testid="pile-card-exile"] .mana-empty-zone svg {
+}
+.nexus-experimental[data-duels-theme="arcane"] .mana-nexus .mana-seat-dock :is([data-testid="pile-card-graveyard"], [data-testid="pile-card-exile"]) .mana-empty-zone svg > * {
+  opacity: 0;
+}
+.nexus-experimental[data-duels-theme="arcane"] .mana-nexus .mana-seat-dock .mana-empty-zone .pile-card-label {
+  font-family: Georgia, serif;
+  font-size: clamp(.56rem, .64cqw, .7rem);
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: .04em;
+  line-height: 1.1;
+  color: #f6ead4;
+  opacity: 1;
+}
+.nexus-experimental[data-duels-theme="arcane"] .mana-nexus .mana-seat-dock .mana-empty-zone small {
+  font-family: Georgia, serif;
+  font-size: clamp(.72rem, .84cqw, .9rem);
+  font-weight: 700;
+  color: #fff6df;
+  line-height: 1.05;
+}
+
+/* Ornate Priority Dial — locked coordinates & strictly inside .zone-bottom frame */
+.nexus-experimental[data-duels-theme="arcane"] .mana-nexus .game--v2 .game-dock {
+  right: calc(var(--arena-frame-gap, 8px) + clamp(10px, .95cqw, 16px));
+  bottom: calc(var(--arena-frame-gap, 8px) + clamp(11px, 1.45cqh, 20px));
+  width: auto;
+  min-width: 0;
+}
+.nexus-experimental[data-duels-theme="arcane"] .mana-nexus .game--v2 .game-dock-prompt {
+  position: absolute;
+  bottom: calc(100% + 6px);
+  right: 0;
+  width: max-content;
+  max-width: min(330px, 34cqw);
+  align-items: flex-end;
+}
+.nexus-experimental[data-duels-theme="arcane"] .mana-nexus .game--v2 .game-dock-row {
+  display: flex;
+  align-items: flex-end;
+  justify-content: flex-end;
+  gap: .45rem;
+  width: max-content;
+}
+.nexus-experimental[data-duels-theme="arcane"] .mana-nexus .phase-dial {
+  flex: 0 0 auto;
+  transform-origin: bottom right;
+}
+.nexus-experimental[data-duels-theme="arcane"] .mana-nexus .phase-dial::before {
+  content: '';
+  position: absolute;
+  left: var(--dial-cx);
+  top: var(--dial-cy);
+  width: calc(var(--dial-core) * 1.48);
+  height: calc(var(--dial-core) * 1.48);
+  margin: calc(var(--dial-core) * -0.74) 0 0 calc(var(--dial-core) * -0.74);
+  transform: none;
+  -webkit-mask-image: linear-gradient(to bottom, #000 0%, #000 72%, transparent 95%);
+  mask-image: linear-gradient(to bottom, #000 0%, #000 72%, transparent 95%);
+  pointer-events: none;
+  z-index: 0;
+  opacity: .72;
+  animation: none;
+}
+.nexus-experimental[data-duels-theme="arcane"] .mana-nexus .phase-dial.is-mine::before {
+  animation: none;
+  transform: none;
+  opacity: .92;
+}
+.nexus-experimental[data-duels-theme="arcane"] .mana-nexus .phase-dial .action-button-container--dial .big-action-btn:is(.action-priority, .action-waiting) {
+  border: 2.5px solid #ecc06f;
+  background:
+    radial-gradient(circle at 50% 24%, #6ac2ff 0%, #256ed4 40%, #0d2b68 76%, #06132e 100%);
+  box-shadow:
+    0 0 0 2px #081124,
+    0 0 0 4px #9e733e,
+    0 0 32px #2994ff85,
+    inset 0 0 22px #6ac4ff6b;
+  color: #fff6e1;
+}
+.nexus-experimental[data-duels-theme="arcane"] .mana-nexus .phase-dial .action-button-container--dial .big-action-btn:is(.action-waiting, .action-priority) .action-btn-label {
+  font-family: Georgia, serif;
+  letter-spacing: .04em;
+  color: #fff6e1;
+  text-shadow: 0 2px 6px #040a18;
+}
+.nexus-experimental[data-duels-theme="arcane"] .phase-dial-core :is(.action-combat, .action-resolve) {
+  outline: 2px solid #e1b565;
+  outline-offset: 2px;
+}
+.nexus-experimental[data-duels-theme="arcane"] .phase-dial-core .big-action-btn.interactive:hover {
+  transform: none;
+  filter: brightness(1.16);
+}
+.nexus-experimental[data-duels-theme="arcane"] .phase-dial-core .big-action-btn.action-waiting {
+  opacity: 1;
+}
+.nexus-experimental[data-duels-theme="arcane"] .phase-dial-core .action-btn-icon {
+  display: grid;
+  place-items: center;
+  margin: 0 auto .28rem;
+  color: #fff4db;
+}
+.nexus-experimental[data-duels-theme="arcane"] .phase-dial-core .action-btn-icon svg {
+  width: 28px;
+  height: 28px;
+}
+.nexus-experimental[data-duels-theme="arcane"] .phase-dial-core::after {
+  display: none;
+}
+.nexus-experimental[data-duels-theme="arcane"] .phase-dial .phase-dial-pip {
+  width: 34px;
+  height: 34px;
+  margin: -17px 0 0 -17px;
+  border: 1.5px solid #c79853;
+  background: linear-gradient(155deg, #1d3150, #091224);
+  color: #f7d694;
+  box-shadow: inset 0 1px #ffeba83d, 0 2px 8px #010714cc;
+}
+.nexus-experimental[data-duels-theme="arcane"] .phase-dial .phase-dial-pip-label {
+  gap: 1px;
+  font-size: 7.5px;
+  letter-spacing: .02em;
+}
+.nexus-experimental[data-duels-theme="arcane"] .phase-dial .phase-dial-pip-label svg {
+  width: 12px;
+  height: 12px;
+}
+.nexus-experimental[data-duels-theme="arcane"] .phase-dial .phase-dial-sat {
+  width: 24px;
+  height: 24px;
+  margin: -12px 0 0 -12px;
+  border: 1.5px solid #ad8247;
+  background: linear-gradient(155deg, #192b46, #081120);
+  color: #f0d090;
+  box-shadow: inset 0 1px #ffe7ad2e, 0 2px 6px #010714b3;
+}
+.nexus-experimental[data-duels-theme="arcane"] .phase-dial .phase-dial-sat-label svg {
+  width: 11px;
+  height: 11px;
+}
+.nexus-experimental[data-duels-theme="arcane"] .phase-dial .action-button-container--dial .big-action-toggle {
+  right: 0;
+  bottom: 2px;
+  width: 26px;
+  height: 26px;
+  border: 1.5px solid #c79853;
+  background: linear-gradient(155deg, #1d3150, #091224);
+  color: #f6d591;
+  box-shadow: inset 0 1px #ffeba838, 0 2px 8px #010714cc;
+}
+.nexus-experimental[data-duels-theme="arcane"] .phase-dial :is(.phase-dial-pip, .phase-dial-sat)[aria-current="step"] {
+  color: #fff2c2;
+  border-color: #ffe39e;
+  background: radial-gradient(circle at 42% 32%, #446494, #142542 82%);
+  box-shadow: 0 0 0 2px #f8d27d66, 0 0 14px #f4bc5c99;
+}
+
+/* Hand bar & Mulligan bar */
+.nexus-experimental[data-duels-theme="arcane"] .mana-nexus .arena-board .hand-bar {
+  left: calc(var(--local-dock-width) + 1rem);
+  right: calc(max(var(--priority-dock-width), 300px) + 2rem);
+}
+.nexus-experimental[data-duels-theme="arcane"] .mulligan-bar {
+  position: relative;
+  --arcane-tile-corner-size: 16px;
+  border: 1.5px solid #cc9e5a;
+  background:
+    var(--arcane-nebula) center / cover no-repeat,
+    linear-gradient(150deg, #162a48f5, #070e1cf8 68%);
+  box-shadow: inset 0 1px #ffe7a83d, inset 0 0 14px #2467c438, 0 8px 22px #000d;
+}
+.nexus-experimental[data-duels-theme="arcane"] .mulligan-bar button:not(:disabled) {
+  border-color: #b58c56;
+}
+.nexus-experimental[data-duels-theme="arcane"] .mulligan-bar button.btn-primary:not(:disabled) {
+  border-color: #9be0ff;
+  background: linear-gradient(180deg, #337be0, #1a4ca3);
+  box-shadow: inset 0 1px #d4f3ff66, inset 0 0 12px #78c2ff80, 0 0 16px #3a9effa0;
+}
+.nexus-experimental[data-duels-theme="arcane"] .hand-card-slot .hand-card {
+  box-shadow: 0 4px 12px #000c, 0 0 0 1.5px #dca866a6;
+}
+.nexus-experimental[data-duels-theme="arcane"] :is(.pile-overlay, .dlg, .pass-menu, .duel-appearance, .duel-room-chat) {
+  border: 1.5px solid #c99b59;
+  background:
+    var(--arcane-nebula) center / cover no-repeat,
+    #0b1629;
+  box-shadow: inset 0 1px #ffe6a444, 0 8px 28px #02050deb;
+}
+
+@container duels-viewport (max-width: 1350px) {
+  .nexus-experimental[data-duels-theme="arcane"] .mana-nexus .game--v2 .game-dock {
+    width: auto;
+    right: calc(var(--arena-frame-gap, 8px) + clamp(10px, .95cqw, 16px));
+    bottom: calc(var(--arena-frame-gap, 8px) + clamp(11px, 1.45cqh, 18px));
+  }
+  .nexus-experimental[data-duels-theme="arcane"] .mana-nexus .arena-board .hand-bar {
+    left: calc(var(--local-dock-width) + 1rem);
+    right: calc(var(--priority-dock-width) + 2rem);
+  }
+}
+
+@container duels-viewport (max-width: 1250px) {
+  .nexus-experimental[data-duels-theme="arcane"] .arena-opp-cell .bz-status-row > .player-info-bar.is-portrait {
+    min-width: 0;
+  }
+  .nexus-experimental[data-duels-theme="arcane"] .arena-opp-cell .pp-life {
+    font-size: clamp(1.1rem, 1.95cqw, 1.65rem);
+  }
+  .nexus-experimental[data-duels-theme="arcane"] .mana-nexus .arena-board .hand-bar {
+    left: calc(var(--local-dock-width) + 1rem);
+    right: calc(var(--priority-dock-width) + 2.2rem);
+  }
+}
+
+@container duels-viewport (max-height: 755px) {
+  .nexus-experimental[data-duels-theme="arcane"] .arena-opp-row {
+    flex-basis: 33%;
+  }
+  .nexus-experimental[data-duels-theme="arcane"] .mana-nexus .game--v2 .game-dock {
+    bottom: calc(var(--arena-frame-gap, 8px) + clamp(11px, 1.45cqh, 16px));
+  }
+  .nexus-experimental[data-duels-theme="arcane"] .mana-nexus .board-wrap[data-ui="v2"] .arena-board > .zone-bottom .mana-seat-dock {
+    padding: .26rem;
+    gap: .28rem;
+  }
+  .nexus-experimental[data-duels-theme="arcane"] .mana-nexus .board-wrap[data-ui="v2"] .arena-board > .zone-bottom .mana-seat-dock .player-info-bar.is-portrait {
+    padding: .34rem .46rem;
+  }
+  .nexus-experimental[data-duels-theme="arcane"] .mana-nexus .mana-seat-dock .resource-pile-cards {
+    gap: .28rem;
+  }
+  .nexus-experimental[data-duels-theme="arcane"] .mana-nexus .mana-seat-dock .resource-pile-cards .pile-card {
+    height: clamp(50px, 7.8cqh, 68px);
+  }
+}
+
+@container duels-viewport (max-height: 620px) {
+  .nexus-experimental[data-duels-theme="arcane"] .mana-nexus .board-wrap[data-ui="v2"] .arena-board > .zone-bottom .mana-seat-dock {
+    bottom: .35rem;
+    padding: .18rem;
+    gap: .16rem;
+  }
+  .nexus-experimental[data-duels-theme="arcane"] .mana-nexus .board-wrap[data-ui="v2"] .arena-board > .zone-bottom .mana-seat-dock .player-info-bar.is-portrait {
+    padding: .16rem .34rem;
+    row-gap: 1px;
+  }
+  .nexus-experimental[data-duels-theme="arcane"] .mana-nexus .board-wrap[data-ui="v2"] .arena-board > .zone-bottom .mana-seat-dock .player-info-bar.is-portrait .player-avatar {
+    width: 44px;
+    height: 44px;
+    margin: 0;
+  }
+  .nexus-experimental[data-duels-theme="arcane"] .mana-nexus .board-wrap[data-ui="v2"] .arena-board > .zone-bottom .mana-seat-dock .pp-life {
+    font-size: 1.35rem;
+  }
+  .nexus-experimental[data-duels-theme="arcane"] .mana-nexus .mana-seat-dock .resource-pile-cards .pile-card {
+    height: 48px;
+    max-height: 48px;
+    padding: .14rem;
+    gap: 1px;
+  }
+  .nexus-experimental[data-duels-theme="arcane"] .mana-nexus .mana-seat-dock .resource-pile-cards .pile-card--library .mana-library-stack {
+    width: 18px;
+    height: 18px;
+  }
+  .nexus-experimental[data-duels-theme="arcane"] .mana-nexus .mana-seat-dock .resource-pile-cards .pile-card--library .mana-library-deck {
+    width: 14px;
+    height: 17px;
+  }
+  .nexus-experimental[data-duels-theme="arcane"] .mana-nexus .mana-seat-dock .resource-pile-cards .mana-empty-zone svg {
+    width: 16px;
+    height: 16px;
+  }
+  .nexus-experimental[data-duels-theme="arcane"] .mana-nexus .mana-seat-dock .resource-pile-cards .pile-card--library:not(.is-empty)::before,
+  .nexus-experimental[data-duels-theme="arcane"] .mana-nexus .mana-seat-dock .resource-pile-cards .mana-empty-label {
+    font-size: .48rem;
+    line-height: 1.05;
+  }
+  .nexus-experimental[data-duels-theme="arcane"] .mana-nexus .mana-seat-dock .resource-pile-cards .pile-card--library .pile-card-count,
+  .nexus-experimental[data-duels-theme="arcane"] .mana-nexus .mana-seat-dock .resource-pile-cards .mana-empty-count {
+    font-size: .68rem;
+    line-height: 1.05;
+  }
+  .nexus-experimental[data-duels-theme="arcane"] .mana-nexus .board-wrap:has(.arena-board) .log-ticker {
+    padding: 2px 8px;
+    bottom: calc(var(--overlay-bottom, 160px) - 8px);
+    font-size: .72rem;
+  }
+}

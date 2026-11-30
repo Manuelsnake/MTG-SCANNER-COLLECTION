@@ -88,6 +88,27 @@ async fn test_image_cache_size_fallback() {
 }
 
 #[tokio::test]
+async fn cache_only_respects_face_and_returns_existing_thumbnail() {
+    let tmp = TempDir::new().unwrap();
+    let cache = ImageCacheManager::new(tmp.path());
+    let id = "b20301a3-426e-41c2-948f-422e616756b3";
+    let back = format!("https://cards.scryfall.io/normal/back/b/2/{id}.jpg");
+    cache.save_image_bytes(id, "normal", b"front").unwrap();
+    assert!(cache
+        .get_image_with_access(id, Some(&back), "normal", false)
+        .await
+        .unwrap()
+        .is_none());
+    let back_id = format!("{id}-back");
+    cache.save_image_bytes(&back_id, "small", b"back").unwrap();
+    let image = cache
+        .get_image_with_access(id, Some(&back), "normal", false)
+        .await
+        .unwrap();
+    assert_eq!(image, cache.get_base64(&back_id, "small"));
+}
+
+#[tokio::test]
 async fn test_concurrent_image_saves_without_lock() {
     let tmp_dir = TempDir::new().expect("Create temp dir");
     let cache = std::sync::Arc::new(ImageCacheManager::new(tmp_dir.path()));
@@ -119,6 +140,8 @@ fn test_double_faced_card_image_extraction() {
     let face1 = ScryfallCardFace {
         name: "Delver of Secrets".to_string(),
         printed_name: None,
+        printed_text: None,
+        printed_type_line: None,
         mana_cost: Some("{U}".to_string()),
         type_line: Some("Creature — Human Wizard".to_string()),
         oracle_text: None,
@@ -131,11 +154,16 @@ fn test_double_faced_card_image_extraction() {
             art_crop: Some("https://cards.scryfall.io/art/front/delver.jpg".to_string()),
             border_crop: None,
         }),
+        power: Some("1".to_string()),
+        toughness: Some("1".to_string()),
+        loyalty: None,
     };
 
     let face2 = ScryfallCardFace {
         name: "Insectile Aberration".to_string(),
         printed_name: None,
+        printed_text: None,
+        printed_type_line: None,
         mana_cost: None,
         type_line: Some("Creature — Human Insect".to_string()),
         oracle_text: None,
@@ -148,6 +176,9 @@ fn test_double_faced_card_image_extraction() {
             art_crop: None,
             border_crop: None,
         }),
+        power: Some("3".to_string()),
+        toughness: Some("2".to_string()),
+        loyalty: None,
     };
 
     let card = ScryfallCard {
@@ -155,6 +186,8 @@ fn test_double_faced_card_image_extraction() {
         oracle_id: Some("delver-oracle".to_string()),
         name: "Delver of Secrets // Insectile Aberration".to_string(),
         printed_name: None,
+        printed_text: None,
+        printed_type_line: None,
         lang: Some("en".to_string()),
         set: "isd".to_string(),
         set_name: "Innistrad".to_string(),
@@ -162,16 +195,23 @@ fn test_double_faced_card_image_extraction() {
         released_at: Some("2011-09-30".to_string()),
         rarity: "common".to_string(),
         mana_cost: Some("{U}".to_string()),
+        cmc: Some(1.0),
         type_line: Some("Creature — Human Wizard // Creature — Human Insect".to_string()),
         oracle_text: None,
         colors: Some(vec!["U".to_string()]),
         color_identity: Some(vec!["U".to_string()]),
+        power: Some("1".to_string()),
+        toughness: Some("1".to_string()),
+        loyalty: None,
         image_uris: None, // Multi-faced cards have image_uris on faces, not root
         card_faces: Some(vec![face1, face2]),
         finishes: vec!["nonfoil".to_string()],
         prices: None,
+        purchase_uris: None,
+        legalities: None,
         scryfall_uri: None,
         prints_search_uri: None,
+        edhrec_rank: None,
         games: None,
         digital: Some(false),
         artist: None,

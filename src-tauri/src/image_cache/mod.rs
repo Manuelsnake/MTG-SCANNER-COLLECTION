@@ -13,6 +13,46 @@ use crate::error::{AppError, AppResult};
 const USER_AGENT_VALUE: &str =
     "MTGCollectionManager/0.2.0 (https://github.com/Manuelsnake/MTG-SCANNER-COLLECTION)";
 
+fn image_data_url(path: &Path) -> Option<String> {
+    let bytes = fs::read(path).ok()?;
+    if bytes.is_empty() {
+        return None;
+    }
+    let mime = if bytes.starts_with(b"\x89PNG\r\n\x1a\n") {
+        "image/png"
+    } else if bytes.starts_with(b"RIFF") && bytes.get(8..12) == Some(b"WEBP") {
+        "image/webp"
+    } else {
+        "image/jpeg"
+    };
+    Some(format!(
+        "data:{mime};base64,{}",
+        BASE64_STANDARD.encode(bytes)
+    ))
+}
+
+fn scryfall_image_url(remote: &str, size: &str) -> Option<String> {
+    let mut url = reqwest::Url::parse(remote).ok()?;
+    if url.scheme() != "https" || url.host_str() != Some("cards.scryfall.io") {
+        return None;
+    }
+    let (variant, rest) = url.path().trim_start_matches('/').split_once('/')?;
+    let modern = matches!(variant, "thumb" | "grid" | "display" | "art");
+    if !modern && !matches!(variant, "small" | "normal" | "large" | "art_crop") {
+        return None;
+    }
+    let target = match (modern, size) {
+        (true, "small") => "thumb",
+        (true, "normal") => "grid",
+        (true, "large") => "display",
+        (true, "art_crop") => "art",
+        (false, size) => size,
+        _ => return None,
+    };
+    url.set_path(&format!("/{target}/{rest}"));
+    Some(url.into())
+}
+
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct ImageCacheStats {
     pub total_images: u32,
@@ -106,15 +146,8 @@ impl ImageCacheManager {
         scryfall_id: &str,
         preferred_size: &str,
     ) -> Option<String> {
-        if let Some((path, _)) = self.find_cached_image(scryfall_id, preferred_size) {
-            if let Ok(bytes) = fs::read(&path) {
-                if !bytes.is_empty() {
-                    let encoded = BASE64_STANDARD.encode(&bytes);
-                    return Some(format!("data:image/jpeg;base64,{encoded}"));
-                }
-            }
-        }
-        None
+        let (path, _) = self.find_cached_image(scryfall_id, preferred_size)?;
+        image_data_url(&path)
     }
 
     /// Retrieve cached image as data URL (data:image/jpeg;base64,...)
@@ -225,55 +258,87 @@ impl ImageCacheManager {
         remote_url: Option<&str>,
         size: &str,
     ) -> AppResult<Option<String>> {
+        self.get_image_with_access(scryfall_id, remote_url, size, true)
+            .await
+    }
+
+    pub async fn get_image_with_access(
+        &self,
+        scryfall_id: &str,
+        remote_url: Option<&str>,
+        size: &str,
+        allow_download: bool,
+    ) -> AppResult<Option<String>> {
         let clean_id = scryfall_id.trim();
-        if clean_id.is_empty() {
+        if clean_id.is_empty()
+            || !clean_id
+                .bytes()
+                .all(|byte| byte.is_ascii_alphanumeric() || matches!(byte, b'-' | b'_'))
+        {
             return Ok(None);
         }
-
-        // 1. If any cached version of this card exists on disk, return it immediately
-        if let Some(cached) = self.get_base64_with_fallback(clean_id, size) {
-            return Ok(Some(cached));
+        let size = match size {
+            "small" => "small",
+            "large" => "large",
+            "art_crop" => "art_crop",
+            _ => "normal",
+        };
+        let remote = remote_url.map(str::trim).filter(|url| !url.is_empty());
+        let back = remote
+            .and_then(|url| reqwest::Url::parse(url).ok())
+            .is_some_and(|url| {
+                url.host_str() == Some("cards.scryfall.io")
+                    && url.path_segments().and_then(|mut segments| segments.nth(1)) == Some("back")
+            });
+        let cache_id = if back {
+            format!("{clean_id}-back")
+        } else {
+            clean_id.to_owned()
+        };
+        let preferred: &[&str] = match size {
+            "small" => &["small", "normal", "large", "png"],
+            "normal" => &["normal", "large", "png"],
+            "large" => &["large", "png"],
+            _ => &["art_crop"],
+        };
+        if let Some(image) = preferred
+            .iter()
+            .find_map(|candidate| image_data_url(&self.get_file_path(&cache_id, candidate)))
+        {
+            return Ok(Some(image));
+        }
+        if !allow_download {
+            return Ok(self.get_base64_with_fallback(&cache_id, size));
         }
 
-        // 2. If remote_url is provided, attempt download and caching
-        if let Some(url) = remote_url {
-            let trimmed = url.trim();
-            if !trimmed.is_empty() {
-                match self.download_and_cache(clean_id, trimmed, size).await {
-                    Ok(_) => return Ok(self.get_base64_with_fallback(clean_id, size)),
-                    Err(e) => {
-                        warn!(
-                            "Could not download and cache image for {clean_id} from {trimmed}: {e}"
-                        );
+        // Fetch the requested resolution before falling back to an existing
+        // thumbnail. Derive the exact size while preserving the printing/face.
+        let mut urls = Vec::new();
+        if let Some(url) = remote {
+            urls.push(scryfall_image_url(url, size).unwrap_or_else(|| url.to_owned()));
+        }
+        if uuid::Uuid::parse_str(clean_id).is_ok() {
+            let face = if back { "back" } else { "front" };
+            let canonical = format!(
+                "https://cards.scryfall.io/{size}/{face}/{}/{}/{clean_id}.jpg",
+                &clean_id[..1],
+                &clean_id[1..2]
+            );
+            if !urls.contains(&canonical) {
+                urls.push(canonical);
+            }
+        }
+        for url in urls {
+            match self.download_and_cache(&cache_id, &url, size).await {
+                Ok(path) => {
+                    if let Some(image) = image_data_url(&path) {
+                        return Ok(Some(image));
                     }
                 }
+                Err(error) => warn!("Could not refresh card image for {cache_id}: {error}"),
             }
         }
-
-        // 3. Scryfall CDN fallback: If no remote_url was provided or download failed,
-        // construct canonical Scryfall CDN front face URL if clean_id is a 36-char UUID.
-        if clean_id.len() == 36 && clean_id.chars().all(|c| c.is_ascii_hexdigit() || c == '-') {
-            let c1 = &clean_id[0..1];
-            let c2 = &clean_id[1..2];
-            let cdn_size = match size {
-                "small" => "small",
-                "large" => "large",
-                "art_crop" => "art_crop",
-                _ => "normal",
-            };
-            let cdn_url =
-                format!("https://cards.scryfall.io/{cdn_size}/front/{c1}/{c2}/{clean_id}.jpg");
-            if self
-                .download_and_cache(clean_id, &cdn_url, size)
-                .await
-                .is_ok()
-            {
-                return Ok(self.get_base64_with_fallback(clean_id, size));
-            }
-        }
-
-        // 4. Final check for any fallback size that may exist
-        Ok(self.get_base64_with_fallback(clean_id, size))
+        Ok(self.get_base64_with_fallback(&cache_id, size))
     }
 
     /// Clear all cached image files on disk

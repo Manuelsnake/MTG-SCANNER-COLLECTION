@@ -3,6 +3,9 @@ import ReactDOM from "react-dom/client";
 import { App } from "./App";
 import { I18nProvider } from "./i18n";
 import "./index.css";
+import { applyManaAppearance, loadManaAppearance } from "./theme/manaTheme";
+
+applyManaAppearance(loadManaAppearance());
 
 ReactDOM.createRoot(document.getElementById("root") as HTMLElement).render(
   <React.StrictMode>

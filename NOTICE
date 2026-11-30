@@ -1,81 +1,50 @@
-MTG Collection Manager
+ManaTeca — Scry & Tell
 Copyright 2026 MTG Collection Manager Contributors
 
-This product is licensed under the Apache License, Version 2.0.
-See the LICENSE file for details.
+The original application code is licensed under the Apache License,
+Version 2.0. See LICENSE. This notice retains the historical contributor
+name. Third-party code and assets retain their respective terms.
 
-================================================================================
-Current Repository Scope (Milestone 0)
-================================================================================
+Third-Party Components & Redistribution Notices:
 
-This repository currently contains only the initial project structure, governance
-documents, and workflow definitions. No third-party compiled binaries, external
-source code modules, or machine learning model weights are bundled or distributed
-in this initial repository state.
+1. XMage & XMage Nexus (MIT)
+   The embedded XMage Nexus client and Mage.Proxy are based on XMage Nexus
+   0.7.1, commit c1c445e543b56165ead8017d08315fadebb8df70 (MIT License).
+   The project preserves the Nexus, Lucide (ISC), and idb-keyval (Apache 2.0)
+   notices under src/pages/duels/xmage/nexus/. XMage 1.4.63-V1 provides the
+   rules engine and card catalog (MIT License).
 
-================================================================================
-Planned Third-Party Components and Architectural Dependencies
-================================================================================
+2. OpenJDK 17 (17.0.20.1 — GPLv2 with Classpath Exception)
+   The packaged Duels runtime includes an OpenJDK 17.0.20.1 JRE licensed
+   under the GNU General Public License, version 2, with the Classpath
+   Exception (https://openjdk.org/legal/gplv2+ce.html). All upstream legal
+   notices are preserved inside the packaged runtime under jre/legal/.
+   Corresponding OpenJDK 17 source code is available upstream at
+   https://github.com/openjdk/jdk17u (and https://jdk.java.net/17/), and
+   written source-code requests for distributed JRE binaries are honored
+   per GPLv2 Section 3.
 
-The architectural design of MTG Collection Manager anticipates extracting,
-adapting, or interfacing with the following external third-party components in
-future development milestones:
+3. Local AI Assistant (llama.cpp — MIT, LLVM OpenMP — Apache 2.0 w/ LLVM Exception)
+   The optional Windows assistant uses llama.cpp (MIT) and LLVM OpenMP.
+   Its packaged runtime includes LICENSE-llama.cpp.txt and LICENSE-LLVM-OpenMP.
+   Optional Qwen2.5 GGUF model downloads carry their respective model terms.
 
-1. Cardloader (Planned extraction in future milestones)
-   - Origin: https://github.com/ximilar-com/cardloader
-   - Copyright (c) 2024-2026 Ximilar s.r.o.
-   - License: Apache License, Version 2.0
-   - Planned use: Selected modular components (e.g. TWAIN sidecar and download
-     routines) will be evaluated and adapted. When integrated, original copyright
-     notices and file-level modification notices will be preserved in the respective
-     source files as required by Section 4(b) and 4(c) of Apache-2.0.
+4. Recognition Worker (OpenCV, Tesseract OCR, ONNX Runtime, MobileNetV4, YuNet)
+   The recognition worker uses OpenCV (Apache 2.0), Tesseract OCR (Apache 2.0),
+   ONNX Runtime (MIT), MobileNetV4 (Apache 2.0), and YuNet (MIT,
+   YUNET-LICENSE.txt). Packaged worker distributions must retain the
+   corresponding third-party notices and OCR language data attributions.
 
-2. TWAIN Data Source Manager (Planned runtime dependency on Windows)
-   - Origin: https://github.com/twain/twain-dsm
-   - Copyright (c) TWAIN Working Group
-   - License: GNU Lesser General Public License (LGPL), Version 2.1
-   - Planned use: The Windows TWAIN helper sidecar plans to dynamically load
-     the official 32-bit TWAINDSM.dll at runtime. The TWAINDSM binary is not
-     currently bundled in this repository.
+5. Desktop Shell, UI, Data & APIs
+   Built with Tauri (MIT / Apache 2.0), Rust & rusqlite (MIT / Apache 2.0),
+   SQLite (Public Domain), React (MIT), and NSIS (zlib/libpng).
+   Runtime integrations: Scryfall API, Commander Spellbook (MIT / Open Data),
+   and CardTrader API v2 (user-supplied credentials). See docs/CREDITS.md for
+   full attribution, dependencies, music sources, and asset status.
 
-3. llama.cpp (Planned local inference engine)
-   - Origin: https://github.com/ggml-org/llama.cpp
-   - Copyright (c) 2023-2026 Georgi Gerganov and contributors
-   - License: MIT License
-   - Planned use: Future integration via Rust bindings (llama-cpp-2) for optional
-     local vision-language model inference. Not currently compiled or included.
-
-4. Liquid AI LFM Models (Planned optional user downloads)
-   - Origin: https://www.liquid.ai / Hugging Face (LiquidAI)
-   - License: LFM Open License v1.0
-   - Planned use: Supported as an optional on-demand download initiated directly
-     by the user. Model weights are never bundled with this project's source code
-     or distributed installers.
-
-================================================================================
-Wizards of the Coast Official Fan Content Disclaimer
-================================================================================
-
-Wizards of the Coast, Magic: The Gathering, and their logos are trademarks of
-Wizards of the Coast LLC in the United States and other countries.
-(c) 1993-2026 Wizards. All Rights Reserved.
-
-MTG Collection Manager is unofficial Fan Content permitted under the Fan Content
-Policy. Not approved/endorsed by Wizards. Portions of the materials used are
-property of Wizards of the Coast. (c) Wizards of the Coast LLC.
-
-MTG Collection Manager is not affiliated with, endorsed, sponsored, or
-specifically approved by Wizards of the Coast LLC. MTG Collection Manager
-may use the trademarks and other intellectual property of Wizards of the Coast
-LLC, which is permitted under Wizards' Fan Content Policy:
-https://company.wizards.com/en/legal/fancontentpolicy
-
-For more information about Wizards of the Coast or any of Wizards' trademarks
-or other intellectual property, please visit their website at:
-https://company.wizards.com/
-
-This application is an independent, unofficial software tool for collection
-cataloguing. Original software code created by the MTG Collection Manager
-project is copyrighted by its contributors under the Apache License, Version 2.0,
-and does not claim ownership of any intellectual property belonging to Wizards
-of the Coast LLC.
+6. Wizards of the Coast Fan Content Policy
+   ManaTeca is unofficial Fan Content permitted under the Fan Content Policy.
+   Not approved or endorsed by Wizards. Portions of the materials used are
+   property of Wizards of the Coast. © Wizards of the Coast LLC.
+   Magic: The Gathering, Wizards of the Coast and their logos are trademarks
+   of Wizards of the Coast LLC. See https://company.wizards.com/en/legal/fancontentpolicy.

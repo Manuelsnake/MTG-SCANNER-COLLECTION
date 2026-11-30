@@ -65,6 +65,9 @@ jobs:
             --no-progress
             --exclude "https://company.wizards.com/.*"
             --exclude "https://img.shields.io/.*"
+            --exclude "https://www.patreon.com/.*"
+            --exclude "https://x.com/.*"
+            --exclude "https://www.instagram.com/.*"
             README.md README.it.md
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
@@ -88,12 +91,21 @@ jobs:
       - name: TypeScript Typecheck
         run: npx tsc --noEmit
 
+      - name: Assistant Help Tests
+        run: node --experimental-strip-types --test tests/assistantHelp.test.mjs
+
+      - name: Assistant Help UI References (advisory)
+        continue-on-error: true
+        run: node --experimental-strip-types --test tests/assistantHelpReferences.test.mjs
+
       - name: Frontend Build
         run: npm run build
 
   rust-checks-and-tests:
     name: Rust Quality, Tests & Build (Windows)
     runs-on: windows-latest
+    env:
+      TAURI_CONFIG: '{"bundle":{"resources":[],"icon":["icons/32x32.png","icons/128x128.png","icons/128x128@2x.png","icons/icon.icns","icons/icon.ico"]}}'
     steps:
       - name: Checkout repository
         uses: actions/checkout@v6

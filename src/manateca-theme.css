@@ -1,0 +1,1036 @@
+@layer theme, base, components, utilities;
+
+:root {
+  color-scheme: dark;
+  /* Codex / Grimorio / Pergamena palette (art-director #62) */
+  --codex-leather-deep: #130f0c;
+  --codex-leather: #1c1612;
+  --codex-parchment-dark: #241d17;
+  --codex-parchment-warm: #2c231b;
+  --codex-ink-paper: #efe6d5;
+  --codex-ink-muted: #b5a690;
+  --codex-brass: #b89254;
+  --codex-gold: #e2c285;
+  --codex-cobalt: #3c5f8a;
+  --codex-wax-red: #9b3b34;
+  --codex-sage: #4a7c59;
+  --codex-shadow: 0 4px 14px rgba(8, 5, 2, 0.55);
+  --codex-border: rgba(184, 146, 84, 0.28);
+
+  --mana-night: var(--codex-leather-deep);
+  --mana-night-deep: #0d0a08;
+  --mana-surface: var(--codex-leather);
+  --mana-surface-raised: var(--codex-parchment-dark);
+  --mana-surface-glow: var(--codex-parchment-warm);
+  --mana-border-subtle: rgba(181, 166, 144, 0.16);
+  --mana-border-accent: rgba(184, 146, 84, 0.45);
+  --mana-frame: rgba(181, 166, 144, 0.2);
+  --mana-frame-bright: rgba(184, 146, 84, 0.5);
+  --mana-brass: var(--codex-brass);
+  --mana-gold: var(--codex-gold);
+  --mana-gold-soft: #cbb483;
+  --mana-paper: var(--codex-ink-paper);
+  --mana-muted: var(--codex-ink-muted);
+  --mana-ice: #e2c285;
+  --mana-blue: var(--codex-cobalt);
+  --mana-blue-deep: #2a4566;
+  --mana-accent: var(--codex-cobalt);
+  --mana-accent-hover: #4b73a3;
+  --mana-semantic-emerald: var(--codex-sage);
+  --mana-semantic-amber: #d9a441;
+  --mana-semantic-rose: var(--codex-wax-red);
+  --mana-nav-active: var(--codex-parchment-warm);
+  --mana-nav-active-border: var(--codex-brass);
+  --mana-panel-fill: var(--codex-leather);
+  --mana-shadow-sm: 0 2px 8px rgba(8, 5, 2, 0.4);
+  --mana-shadow-md: 0 10px 28px rgba(8, 5, 2, 0.6);
+  --mana-inset: inset 0 1px 0 rgba(239, 230, 213, 0.05);
+  --mana-button-fill: var(--codex-parchment-dark);
+  --mana-primary-fill: var(--codex-cobalt);
+  --mana-shadow-card: var(--codex-shadow);
+}
+
+/* Preset variations controlled from Impostazioni > Interfaccia */
+body[data-mana-style="arcane-night"] {
+  --mana-night: #090a18;
+  --mana-surface: #111428;
+  --mana-surface-raised: #1a1e3b;
+  --mana-border-subtle: rgba(167, 139, 250, 0.18);
+  --mana-border-accent: rgba(192, 132, 252, 0.45);
+  --mana-frame: rgba(167, 139, 250, 0.2);
+  --mana-frame-bright: rgba(192, 132, 252, 0.4);
+  --mana-brass: #a78bfa;
+  --mana-gold: #ddd6fe;
+  --mana-blue: #6366f1;
+  --mana-accent: #6366f1;
+  --mana-accent-hover: #797df7;
+  --mana-nav-active: #1a1e3b;
+  --mana-nav-active-border: #6366f1;
+  --mana-panel-fill: #111428;
+  --mana-button-fill: #1a1e3b;
+  --mana-primary-fill: #6366f1;
+}
+
+body[data-mana-style="dark-classic"] {
+  --mana-night: #080c14;
+  --mana-surface: #0f172a;
+  --mana-surface-raised: #1e293b;
+  --mana-border-subtle: rgba(148, 163, 184, 0.15);
+  --mana-border-accent: rgba(203, 213, 225, 0.35);
+  --mana-frame: rgba(148, 163, 184, 0.18);
+  --mana-frame-bright: rgba(203, 213, 225, 0.35);
+  --mana-brass: #94a3b8;
+  --mana-gold: #e2e8f0;
+  --mana-blue: #3b82f6;
+  --mana-accent: #3b82f6;
+  --mana-accent-hover: #60a5fa;
+  --mana-nav-active: #1e293b;
+  --mana-nav-active-border: #3b82f6;
+  --mana-panel-fill: #0f172a;
+  --mana-button-fill: #1e293b;
+  --mana-primary-fill: #3b82f6;
+}
+
+body[data-mana-fx="0"] * {
+  box-shadow: none !important;
+  text-shadow: none !important;
+}
+
+body[data-mana-bg="0"] .manateca-shell.manateca-shell {
+  background: var(--mana-night);
+}
+
+/* =========================================================================
+   GLOBAL SHELL & SIDEBAR RAIL
+   ========================================================================= */
+.manateca-shell.manateca-shell {
+  background:
+    radial-gradient(ellipse 60rem 35rem at 75% 0%, rgba(59, 111, 216, 0.07), transparent 70%),
+    var(--mana-night);
+  color: var(--mana-paper);
+}
+
+.manateca-shell .manateca-navbar {
+  background: var(--mana-night);
+  border-right: 1px solid var(--mana-border-subtle);
+  box-shadow: 2px 0 12px rgba(2, 6, 14, 0.35);
+}
+
+body[data-mana-bg="0"] .manateca-shell .manateca-navbar {
+  background: var(--mana-night);
+}
+
+.manateca-shell .workspace-brand b {
+  color: var(--mana-paper);
+  text-shadow: none;
+}
+.manateca-shell .workspace-brand small {
+  color: var(--mana-brass);
+}
+.manateca-shell .workspace-brand img {
+  border: 1px solid rgba(184, 150, 90, 0.4);
+  box-shadow: var(--mana-shadow-sm);
+}
+
+.manateca-shell .workspace-nav-group {
+  border-color: var(--mana-border-subtle);
+}
+.manateca-shell .workspace-nav-group p {
+  color: var(--mana-brass);
+  font-family: Georgia, "Times New Roman", serif;
+  letter-spacing: 0.06em;
+}
+.manateca-shell .workspace-nav-link {
+  color: var(--mana-muted);
+  border: 1px solid transparent;
+  transition: all 120ms ease;
+}
+.manateca-shell .workspace-nav-link:hover {
+  background: var(--mana-surface);
+  border-color: var(--mana-border-subtle);
+  color: #ffffff;
+}
+.manateca-shell .workspace-nav-link svg {
+  color: var(--mana-muted);
+}
+.manateca-shell .workspace-nav-link:hover svg {
+  color: #ffffff;
+}
+.manateca-shell .workspace-nav-link[aria-current] {
+  border-color: rgba(59, 111, 216, 0.4);
+  background: var(--mana-surface-raised);
+  box-shadow: inset 3px 0 0 var(--mana-accent);
+  color: #ffffff;
+  font-weight: 600;
+}
+.manateca-shell .workspace-nav-link[aria-current] svg {
+  color: var(--mana-accent);
+}
+
+.manateca-shell .workspace-database {
+  border-color: var(--mana-border-subtle);
+  color: var(--mana-muted);
+}
+.manateca-shell .workspace-language button[aria-pressed="true"] {
+  background: var(--mana-surface-raised);
+  border: 1px solid rgba(59, 111, 216, 0.4);
+  color: #ffffff;
+}
+
+/* =========================================================================
+   WORKSPACE HEADINGS & GLOBAL TYPOGRAPHY
+   ========================================================================= */
+.manateca-shell .workspace-heading {
+  border-bottom: 1px solid var(--mana-border-subtle);
+  column-gap: clamp(9px, 1.3cqw, 20px);
+}
+.manateca-shell .workspace-heading h1 {
+  color: var(--mana-paper);
+  text-shadow: none;
+}
+.manateca-shell .workspace-heading-icon {
+  position: relative;
+  border: 1px solid rgba(184, 150, 90, 0.35);
+  background: var(--mana-surface-raised);
+  color: var(--mana-gold);
+  box-shadow: var(--mana-shadow-sm);
+}
+.manateca-shell .workspace-heading .workspace-actions { margin-inline-start: auto; }
+.manateca-shell .workspace-heading .workspace-actions > * { max-inline-size: 100%; }
+.manateca-shell .workspace-main :is(.workspace-kicker, .workspace-empty svg) {
+  color: var(--mana-brass);
+}
+
+/* =========================================================================
+   SHARED FANTASY SURFACES (NON-DUELS WORKSPACE + DUELS LOBBY)
+   ========================================================================= */
+.manateca-shell .workspace-main:not(:has(.mana-nexus)) :is(
+  .workspace-panel, .workspace-disclosure, .workspace-metrics, .collection-folder,
+  .catalog-command-bar, .settings-index, .commander-mode,
+  .storage-drawer-panel, .storage-drawer-header, .storage-item-card,
+  [data-deck-tile], .mana-ornate-card, .mana-hub-card,
+  div.bg-slate-900.border, section.bg-slate-900.border, article.bg-slate-900.border, details.bg-slate-900.border
+) {
+  background: var(--mana-panel-fill);
+  border-color: var(--mana-border-subtle);
+  box-shadow: var(--mana-shadow-sm);
+}
+
+.manateca-shell .workspace-main:not(:has(.mana-nexus)) :is(.workspace-section-header, .workspace-toolbar) {
+  border-color: var(--mana-border-subtle);
+  background: var(--mana-surface-raised);
+  box-shadow: none;
+}
+
+.manateca-shell .workspace-main .workspace-metrics > div {
+  border-inline-end-color: var(--mana-border-subtle);
+}
+.manateca-shell .workspace-main .workspace-metrics dd {
+  color: var(--mana-paper);
+  text-shadow: none;
+  font-variant-numeric: tabular-nums;
+}
+
+.manateca-shell .workspace-main .workspace-empty {
+  border: 1px dashed rgba(184, 150, 90, 0.35);
+  border-radius: 0.75rem;
+  background: rgba(15, 23, 38, 0.5);
+}
+
+/* Inventory & Deck Card Tiles */
+.manateca-shell .inventory-art-tile,
+.manateca-shell .inventory-card-grid > div {
+  border: 1px solid #7d6543 !important;
+  background: linear-gradient(160deg, #132138, #08101f) !important;
+  box-shadow: inset 0 1px 0 rgba(247, 217, 150, 0.28), 0 6px 18px rgba(1, 5, 14, 0.65);
+}
+.manateca-shell .inventory-art-tile:hover,
+.manateca-shell .inventory-card-grid > div:hover {
+  border-color: var(--mana-gold) !important;
+  box-shadow: 0 0 0 1px rgba(247, 217, 150, 0.45), 0 10px 26px rgba(20, 74, 168, 0.35);
+}
+
+/* Inputs, Selects & Textareas */
+:is(.manateca-shell .workspace-main, .workspace-dialog) :is(
+  input:not([type="checkbox"],[type="radio"],[type="range"],[type="color"]), select, textarea
+) {
+  max-inline-size: 100%;
+  border-color: #5b687f;
+  background-color: #081222;
+  color: var(--mana-paper);
+  box-shadow: inset 0 1px 4px rgba(0, 0, 0, 0.55);
+}
+:is(.manateca-shell .workspace-main, .workspace-dialog) select {
+  color-scheme: dark;
+  text-overflow: ellipsis;
+}
+:is(.manateca-shell .workspace-main, .workspace-dialog) :is(input, select, textarea, button, summary):focus-visible {
+  outline: 2px solid var(--mana-ice);
+  outline-offset: 2px;
+}
+:is(.manateca-shell .workspace-main, .workspace-dialog) :is(label, dd, .workspace-description) {
+  overflow-wrap: anywhere;
+}
+
+/* Buttons (Secondary & Primary Sobriety) */
+.manateca-shell .workspace-button,
+.manateca-shell .duel-button,
+.workspace-dialog button.bg-slate-800,
+.manateca-shell .workspace-main:not(:has(.mana-nexus)) button.bg-slate-800.border,
+.manateca-shell .workspace-main:not(:has(.mana-nexus)) label.bg-slate-800.border {
+  background: var(--mana-button-fill);
+  border-color: rgba(148, 163, 184, 0.2);
+  color: var(--mana-paper);
+  box-shadow: var(--mana-shadow-sm);
+  transition: all 120ms ease;
+}
+
+.manateca-shell .workspace-button:hover:not(:disabled),
+.manateca-shell .duel-button:hover:not(:disabled),
+.manateca-shell .workspace-main:not(:has(.mana-nexus)) button.bg-slate-800.border:hover:not(:disabled) {
+  border-color: rgba(148, 163, 184, 0.35);
+  background: #1e2c45;
+}
+
+.manateca-shell .workspace-button.is-primary,
+.manateca-shell .duel-button.primary,
+.workspace-dialog button.bg-indigo-600,
+.manateca-shell .workspace-main:not(:has(.mana-nexus)) button.bg-indigo-600 {
+  background: var(--mana-primary-fill);
+  border: 1px solid #4b7ee6;
+  box-shadow: var(--mana-shadow-sm);
+  color: #ffffff;
+  text-shadow: none;
+}
+.manateca-shell .workspace-button.is-primary:hover:not(:disabled),
+.manateca-shell .duel-button.primary:hover:not(:disabled),
+.manateca-shell .workspace-main:not(:has(.mana-nexus)) button.bg-indigo-600:hover:not(:disabled) {
+  background: var(--mana-accent-hover);
+  border-color: #60a5fa;
+  box-shadow: var(--mana-shadow-md);
+}
+
+/* =========================================================================
+   MODALS & DIALOGS
+   ========================================================================= */
+body .workspace-overlay { background: rgba(3, 7, 16, 0.86); backdrop-filter: blur(4px); }
+body .workspace-dialog {
+  position: relative;
+  min-width: 0;
+  background: var(--mana-surface);
+  border: 1px solid var(--mana-border-subtle);
+  box-shadow: var(--mana-shadow-md);
+}
+body[data-mana-frames="1"] .workspace-dialog::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  border: 12px solid transparent;
+  border-image: url('./assets/arcane/ornate-panel-frame.svg') 24 / 12px / 0 stretch;
+  pointer-events: none;
+  z-index: 4;
+}
+body .workspace-dialog-header {
+  position: relative;
+  z-index: 1;
+  min-width: 0;
+  padding-inline: 22px;
+  padding-block: 14px;
+  background: linear-gradient(100deg, #1b2f4d, #111f37);
+  border-color: rgba(201, 157, 94, 0.38);
+  box-shadow: inset 3px 0 0 var(--mana-gold);
+}
+body .workspace-dialog-header :is(h2, h3, .min-w-0) {
+  min-width: 0;
+}
+body .workspace-dialog-body {
+  position: relative;
+  z-index: 1;
+  min-width: 0;
+  overflow-x: hidden;
+  scrollbar-gutter: stable;
+}
+body .workspace-dialog-footer {
+  position: relative;
+  z-index: 1;
+  flex-shrink: 0;
+  padding-inline: 22px;
+}
+body .workspace-dialog :is([role="tab"], [aria-pressed="true"]:not([type="submit"])) {
+  border-color: #c8a269;
+}
+
+/* Commander Picker Modal ("Scegli il comandante dal mazzo") */
+body .workspace-dialog:has(.commander-picker-body) .workspace-dialog-body {
+  padding: 18px 24px 22px;
+}
+body .workspace-dialog .commander-picker-body {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  min-width: 0;
+}
+body .workspace-dialog .commander-picker-search {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 44px;
+  padding: 0 12px 0 14px;
+  border: 1px solid #4e6284;
+  border-radius: 10px;
+  background: #071021;
+  box-shadow: inset 0 1px 4px rgba(0, 0, 0, 0.6);
+  transition: border-color 140ms ease, box-shadow 140ms ease;
+}
+body .workspace-dialog .commander-picker-search:focus-within {
+  border-color: var(--mana-gold);
+  box-shadow: 0 0 0 2px rgba(103, 185, 255, 0.34), inset 0 1px 4px rgba(0, 0, 0, 0.6);
+}
+body .workspace-dialog .commander-picker-search-icon {
+  width: 16px;
+  height: 16px;
+  flex: none;
+  color: #9ab0d2;
+  pointer-events: none;
+}
+body .workspace-dialog .commander-picker-search input,
+body .workspace-dialog .commander-picker-search input:focus,
+body .workspace-dialog .commander-picker-search input:focus-visible {
+  flex: 1 1 auto;
+  min-width: 0;
+  margin: 0;
+  padding: 10px 0;
+  border: 0 !important;
+  border-radius: 0;
+  background: transparent !important;
+  box-shadow: none !important;
+  outline: none !important;
+  color: var(--mana-paper);
+  font-size: 0.92rem;
+  line-height: 1.35;
+}
+body .workspace-dialog .commander-picker-search input::placeholder {
+  color: #8798b4;
+}
+body .workspace-dialog .commander-picker-search-clear {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 26px;
+  height: 26px;
+  flex: none;
+  border: 0;
+  border-radius: 6px;
+  background: rgba(148, 163, 184, 0.14);
+  color: #cbd5e1;
+  transition: background-color 140ms ease, color 140ms ease;
+}
+body .workspace-dialog .commander-picker-search-clear:hover {
+  background: rgba(148, 163, 184, 0.28);
+  color: #ffffff;
+}
+body .workspace-dialog .commander-picker-card {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  min-width: 0;
+  min-height: 74px;
+  padding: 10px 12px;
+  border: 1px solid #334563;
+  border-radius: 12px;
+  background: linear-gradient(160deg, rgba(16, 29, 51, 0.92), rgba(8, 16, 30, 0.96));
+  text-align: left;
+  transition: border-color 140ms ease, background 140ms ease, box-shadow 140ms ease;
+}
+body .workspace-dialog .commander-picker-card:hover {
+  border-color: #d6a95a;
+  background: linear-gradient(160deg, rgba(22, 41, 72, 0.96), rgba(10, 20, 38, 0.98));
+}
+body .workspace-dialog .commander-picker-card[data-selected="true"] {
+  border-color: #ebc06f;
+  background: linear-gradient(160deg, rgba(28, 49, 86, 0.96), rgba(11, 22, 42, 0.98));
+  box-shadow: inset 0 1px 0 rgba(255, 232, 166, 0.25), 0 0 14px rgba(235, 192, 111, 0.2);
+}
+
+.manateca-shell .workspace-main [role="tooltip"],
+body .workspace-dialog [role="tooltip"] {
+  background: #0d1a2f;
+  border: 1px solid var(--mana-brass);
+  border-radius: 0.45rem;
+  color: var(--mana-paper);
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.65);
+}
+
+/* =========================================================================
+   BACHECA (DASHBOARD) HERO & 6-CARD NAVIGATION HUB
+   ========================================================================= */
+.manateca-shell .dashboard-hero {
+  position: relative;
+  border: 1px solid var(--mana-border-subtle);
+  border-radius: 12px;
+  background:
+    linear-gradient(96deg, rgba(8, 13, 22, 0.96) 0%, rgba(15, 23, 38, 0.88) 50%, rgba(15, 23, 38, 0.55) 100%),
+    url('./assets/arcane/bacheca-hero-castle.webp') 72% 45% / cover no-repeat,
+    var(--mana-surface);
+  box-shadow: var(--mana-shadow-md);
+}
+
+body[data-mana-bg="0"] .manateca-shell .dashboard-hero {
+  background: var(--mana-panel-fill);
+}
+
+.manateca-shell .dashboard-hero::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(ellipse 60% 70% at 68% 35%, rgba(59, 111, 216, 0.08), transparent 72%);
+  pointer-events: none;
+}
+
+.manateca-shell .dashboard-hero-copy h1 {
+  color: var(--mana-paper);
+  background: none;
+  -webkit-background-clip: border-box;
+  background-clip: border-box;
+  text-shadow: none;
+  filter: none;
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: clamp(1.45rem, 2.2vw, 2.1rem);
+  font-weight: 600;
+  line-height: 1.15;
+}
+
+.manateca-shell .dashboard-featured {
+  border-left: 1px solid var(--mana-border-subtle);
+}
+
+.manateca-shell .dashboard-archive-mark {
+  background: transparent;
+}
+body:not([data-mana-bg="0"]) .manateca-shell .dashboard-archive-mark svg {
+  opacity: 0;
+}
+
+.mana-hub-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.95rem;
+}
+
+@media (max-width: 1024px) {
+  .mana-hub-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 640px) {
+  .mana-hub-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+.mana-hub-card {
+  display: flex;
+  align-items: center;
+  gap: 0.95rem;
+  padding: 0.9rem 1.1rem;
+  border: 1px solid var(--mana-border-subtle);
+  border-radius: 10px;
+  background: var(--mana-surface);
+  text-align: left;
+  cursor: pointer;
+  box-shadow: var(--mana-shadow-sm);
+  transition: transform 140ms ease, border-color 140ms ease, box-shadow 140ms ease;
+}
+
+.mana-hub-card:hover {
+  transform: translateY(-2px);
+  border-color: var(--mana-border-accent);
+  box-shadow: var(--mana-shadow-md);
+}
+
+.mana-hub-icon {
+  flex: none;
+  width: 2.75rem;
+  height: 2.75rem;
+  display: grid;
+  place-items: center;
+  border-radius: 8px;
+  border: 1px solid rgba(184, 150, 90, 0.35);
+  background: var(--mana-surface-raised);
+  color: var(--mana-gold);
+  box-shadow: none;
+}
+
+.mana-hub-copy {
+  min-width: 0;
+  flex: 1;
+}
+
+.mana-hub-copy strong {
+  display: block;
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: 1.02rem;
+  font-weight: 700;
+  color: var(--mana-paper);
+  letter-spacing: 0.015em;
+}
+
+.mana-hub-copy small {
+  display: block;
+  margin-top: 0.18rem;
+  font-size: 0.78rem;
+  color: var(--mana-muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.mana-hub-arrow {
+  flex: none;
+  color: var(--mana-muted);
+  opacity: 0.75;
+  transition: transform 140ms ease, opacity 140ms ease, color 140ms ease;
+}
+
+.mana-hub-card:hover .mana-hub-arrow {
+  transform: translateX(3px);
+  opacity: 1;
+  color: var(--mana-gold);
+}
+
+/* =========================================================================
+   MAZZI (DECK BUILDER) WORKBENCH, BANNER & CRYSTAL MANA CURVE
+   ========================================================================= */
+.mana-deck-workbench {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 340px;
+  gap: 1rem;
+  align-items: start;
+}
+
+.mana-deck-workbench.is-sidebar-closed {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+@media (max-width: 1120px) {
+  .mana-deck-workbench {
+    grid-template-columns: 1fr;
+  }
+}
+
+.mana-deck-sidebar {
+  border: 1px solid var(--mana-frame);
+  border-radius: 0.9rem;
+  background: var(--mana-panel-fill);
+  box-shadow: var(--mana-shadow-card);
+  padding: 0.75rem;
+}
+
+.mana-deck-sidebar-title {
+  margin-bottom: 0.65rem;
+  padding-bottom: 0.5rem;
+  border-bottom: 1px solid rgba(201, 157, 94, 0.28);
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: 0.92rem;
+  font-weight: 700;
+  color: var(--mana-gold);
+}
+
+.mana-deck-nav-list {
+  display: grid;
+  gap: 0.45rem;
+  max-height: 440px;
+  overflow-y: auto;
+  padding-right: 2px;
+}
+
+.mana-deck-nav-item {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+  width: 100%;
+  padding: 0.5rem 0.6rem;
+  border-radius: 0.65rem;
+  border: 1px solid rgba(114, 98, 72, 0.45);
+  background: rgba(8, 16, 30, 0.72);
+  text-align: left;
+  cursor: pointer;
+  transition: border-color 140ms ease, background-color 140ms ease, box-shadow 140ms ease;
+}
+
+.mana-deck-nav-item:hover {
+  border-color: var(--mana-brass);
+  background: rgba(18, 35, 62, 0.85);
+}
+
+.mana-deck-nav-item.is-active {
+  border-color: #84b8ff;
+  background: linear-gradient(135deg, rgba(35, 86, 176, 0.55), rgba(14, 29, 58, 0.92));
+  box-shadow: inset 2px 0 0 var(--mana-gold), 0 0 14px rgba(59, 130, 246, 0.28);
+}
+
+.mana-deck-banner {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1.3fr) minmax(240px, 1fr);
+  gap: 1rem;
+  padding: 1rem 1.15rem;
+  border: 1px solid var(--mana-frame-bright);
+  border-radius: 0.95rem;
+  background: var(--mana-panel-fill);
+  box-shadow: var(--mana-shadow-card);
+  overflow: hidden;
+}
+
+@media (max-width: 900px) {
+  .mana-deck-banner {
+    grid-template-columns: 1fr;
+  }
+}
+
+.mana-mana-curve {
+  border: 1px solid rgba(201, 157, 94, 0.36);
+  border-radius: 0.75rem;
+  background: rgba(5, 11, 23, 0.78);
+  padding: 0.75rem 0.9rem;
+}
+
+.mana-mana-bar {
+  background: linear-gradient(180deg, #74c4ff 0%, #2b74f0 48%, #1644a4 100%);
+  border: 1px solid rgba(169, 217, 255, 0.75);
+  border-bottom: 0;
+  box-shadow: 0 0 12px rgba(62, 148, 255, 0.45);
+}
+
+.mana-validity-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.35rem 0.75rem;
+  border-radius: 999px;
+  font-size: 0.76rem;
+  font-weight: 700;
+  border: 1px solid rgba(110, 231, 183, 0.45);
+  background: linear-gradient(180deg, rgba(16, 94, 68, 0.55), rgba(8, 52, 38, 0.78));
+  color: #a7f3d0;
+}
+
+.mana-validity-badge.is-draft {
+  border-color: rgba(251, 191, 36, 0.48);
+  background: linear-gradient(180deg, rgba(120, 74, 16, 0.55), rgba(66, 38, 8, 0.78));
+  color: #fde68a;
+}
+
+/* =========================================================================
+   IMPOSTAZIONI (SETTINGS) CATEGORY TABS & THEME PRESET PICKER
+   ========================================================================= */
+.mana-settings-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+  padding: 0.45rem;
+  border: 1px solid var(--mana-frame);
+  border-radius: 0.85rem;
+  background: rgba(7, 14, 28, 0.86);
+  box-shadow: var(--mana-inset);
+}
+
+.mana-settings-tab {
+  padding: 0.45rem 0.9rem;
+  border-radius: 0.6rem;
+  border: 1px solid transparent;
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: var(--mana-muted);
+  cursor: pointer;
+  transition: all 140ms ease;
+}
+
+.mana-settings-tab:hover {
+  color: var(--mana-paper);
+  background: rgba(28, 49, 82, 0.55);
+}
+
+.mana-settings-tab.is-active {
+  border-color: #82b5ff;
+  background: var(--mana-primary-fill);
+  color: #fff;
+  box-shadow: 0 0 14px rgba(56, 132, 244, 0.36);
+}
+
+.mana-theme-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.85rem;
+}
+
+@media (max-width: 760px) {
+  .mana-theme-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+.mana-theme-card {
+  display: flex;
+  flex-direction: column;
+  gap: 0.55rem;
+  padding: 0.75rem;
+  border-radius: 0.85rem;
+  border: 1px solid rgba(122, 98, 66, 0.6);
+  background: rgba(7, 14, 28, 0.82);
+  text-align: left;
+  cursor: pointer;
+  transition: border-color 140ms ease, transform 140ms ease, box-shadow 140ms ease;
+}
+
+.mana-theme-card:hover {
+  border-color: var(--mana-gold);
+  transform: translateY(-1px);
+}
+
+.mana-theme-card.is-selected {
+  border-color: #89bfff;
+  background: linear-gradient(160deg, rgba(24, 58, 114, 0.72), rgba(9, 19, 38, 0.94));
+  box-shadow: inset 0 0 0 1px rgba(247, 217, 150, 0.45), 0 0 18px rgba(48, 122, 240, 0.32);
+}
+
+.mana-theme-preview {
+  height: 54px;
+  border-radius: 0.55rem;
+  border: 1px solid rgba(226, 188, 118, 0.45);
+  position: relative;
+  overflow: hidden;
+}
+
+.mana-switch-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0.72rem 0.9rem;
+  border-radius: 0.75rem;
+  border: 1px solid rgba(122, 98, 66, 0.35);
+  background: rgba(6, 13, 26, 0.72);
+}
+
+/* =========================================================================
+   DUELLI LOBBY (.commander-menu) DARK FANTASY CONSISTENCY
+   ========================================================================= */
+.manateca-shell .commander-menu {
+  background:
+    linear-gradient(180deg, rgba(6, 13, 26, 0.88), rgba(6, 13, 26, 0.92)),
+    url('./assets/arcane/bacheca-hero-castle.webp') center / cover no-repeat;
+  border: 1px solid var(--mana-frame);
+  border-radius: 1rem;
+  box-shadow: var(--mana-shadow-card);
+}
+
+.manateca-shell .commander-intro h1 {
+  font-family: Georgia, "Times New Roman", serif;
+  color: var(--mana-gold);
+}
+
+@container (max-width: 840px) {
+  .manateca-shell .workspace-heading .workspace-actions { margin-inline-start: 0; }
+}
+
+/* Preserved Battlefield Full-Width Sidebar Rail Behavior */
+@media (min-width: 1300px) and (min-height: 700px) {
+  body:not(.manateca-duels-immersive) .manateca-shell:has(.nexus-experimental[data-duels-theme="arcane"] > .mana-nexus) {
+    --workspace-rail: clamp(174px, 11.4vw, 214px);
+  }
+  .manateca-shell:has(.nexus-experimental[data-duels-theme="arcane"] > .mana-nexus) .workspace-nav-text,
+  .manateca-shell:has(.nexus-experimental[data-duels-theme="arcane"] > .mana-nexus) .workspace-brand div,
+  .manateca-shell:has(.nexus-experimental[data-duels-theme="arcane"] > .mana-nexus) .workspace-nav-group p,
+  .manateca-shell:has(.nexus-experimental[data-duels-theme="arcane"] > .mana-nexus) .workspace-database span:not(.workspace-status) {
+    display: revert;
+  }
+  .manateca-shell:has(.nexus-experimental[data-duels-theme="arcane"] > .mana-nexus) .workspace-nav-link {
+    justify-content: flex-start;
+    min-height: 32px;
+  }
+  .manateca-shell:has(.nexus-experimental[data-duels-theme="arcane"] > .mana-nexus) .workspace-brand {
+    gap: 8px;
+    justify-content: flex-start;
+    min-width: 0;
+    padding-inline: 2px;
+  }
+  .manateca-shell:has(.nexus-experimental[data-duels-theme="arcane"] > .mana-nexus) .workspace-brand img {
+    width: clamp(32px, 2.2vw, 40px);
+    height: auto;
+  }
+  .manateca-shell:has(.nexus-experimental[data-duels-theme="arcane"] > .mana-nexus) .workspace-brand b {
+    font-size: clamp(1.02rem, 1.18vw, 1.32rem);
+    line-height: 1.05;
+  }
+  .manateca-shell:has(.nexus-experimental[data-duels-theme="arcane"] > .mana-nexus) .workspace-brand small {
+    font-size: clamp(0.49rem, 0.58vw, 0.63rem);
+    white-space: nowrap;
+  }
+  .manateca-shell:has(.nexus-experimental[data-duels-theme="arcane"] > .mana-nexus) .workspace-database {
+    justify-content: flex-start;
+    padding-inline: 4px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .manateca-shell *,
+  .manateca-shell *::before,
+  .manateca-shell *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* =========================================================================
+   MANATECA SHARED UTILITIES (.mana-card, .mana-pill, .mana-segmented, etc.)
+   ========================================================================= */
+.mana-card {
+  background: var(--mana-surface);
+  border: 1px solid var(--mana-border-subtle);
+  border-radius: 10px;
+  box-shadow: var(--mana-shadow-sm);
+  transition: border-color 140ms ease, box-shadow 140ms ease;
+}
+
+.mana-card:hover {
+  border-color: var(--mana-border-accent);
+}
+
+.mana-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.2rem 0.65rem;
+  border-radius: 9999px;
+  font-size: 0.75rem;
+  font-weight: 600;
+  min-height: 28px;
+  line-height: 1;
+  border: 1px solid var(--mana-border-subtle);
+  background: var(--mana-surface-raised);
+  color: var(--mana-paper);
+}
+
+.mana-pill.is-emerald {
+  border-color: rgba(52, 211, 153, 0.35);
+  background: rgba(52, 211, 153, 0.1);
+  color: #6ee7b7;
+}
+
+.mana-pill.is-amber {
+  border-color: rgba(251, 191, 36, 0.35);
+  background: rgba(251, 191, 36, 0.1);
+  color: #fde68a;
+}
+
+.mana-pill.is-rose {
+  border-color: rgba(248, 113, 113, 0.35);
+  background: rgba(248, 113, 113, 0.1);
+  color: #fca5a5;
+}
+
+.mana-segmented {
+  display: inline-flex;
+  align-items: center;
+  padding: 3px;
+  border-radius: 8px;
+  background: var(--mana-surface);
+  border: 1px solid var(--mana-border-subtle);
+  gap: 2px;
+  min-height: 32px;
+}
+
+.mana-segmented > button,
+.mana-segmented > a {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 4px 10px;
+  border-radius: 6px;
+  font-size: 0.78rem;
+  font-weight: 550;
+  color: var(--mana-muted);
+  border: 1px solid transparent;
+  transition: all 120ms ease;
+  min-height: 26px;
+}
+
+.mana-segmented > button:hover,
+.mana-segmented > a:hover {
+  color: var(--mana-paper);
+  background: var(--mana-surface-raised);
+}
+
+.mana-segmented > button.is-active,
+.mana-segmented > button[aria-selected="true"],
+.mana-segmented > a.is-active {
+  background: var(--mana-accent);
+  color: #ffffff;
+  border-color: rgba(255, 255, 255, 0.18);
+  box-shadow: var(--mana-shadow-sm);
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+/* =========================================================================
+   CODEX / GRIMORIO / PERGAMENA - shared classes + warm overrides
+   ========================================================================= */
+.codex-paper-grain { position: relative; background-color: var(--codex-parchment-dark); border: 1px solid var(--codex-border); border-radius: 8px; box-shadow: var(--codex-shadow); }
+.codex-paper-grain::before {
+  content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; opacity: 0.035; z-index: 0;
+  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='180' height='180'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 1 0 0 0 0 0.9 0 0 0 0 0.7 0 0 0 1 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
+}
+.codex-paper-grain > * { position: relative; z-index: 1; }
+.codex-deckle-edge { border: 1px solid var(--codex-border); border-radius: 6px 10px 7px 11px / 10px 6px 11px 7px; background-color: var(--codex-parchment-dark); box-shadow: var(--codex-shadow), inset 0 0 0 3px rgba(28, 22, 18, 0.6); }
+.codex-bookmark-tab { display: inline-flex; align-items: center; gap: 6px; padding: 6px 14px; min-height: 32px; border: 1px solid var(--codex-border); border-top: 2px solid transparent; border-radius: 3px 3px 10px 10px / 3px 3px 12px 12px; background: var(--codex-leather); color: var(--codex-ink-muted); font-size: 0.78rem; font-weight: 600; cursor: pointer; transition: all 120ms ease; }
+.codex-bookmark-tab:hover { color: var(--codex-ink-paper); background: var(--codex-parchment-dark); }
+.codex-bookmark-tab.is-active, .codex-bookmark-tab[aria-selected="true"] { background: var(--codex-parchment-warm); color: var(--codex-ink-paper); border-top-color: var(--codex-gold); border-color: var(--codex-brass); }
+.codex-tabs { display: flex; flex-wrap: wrap; gap: 4px; }
+
+.manateca-shell .workspace-brand b { font-family: Georgia, "Times New Roman", serif; letter-spacing: 0.02em; }
+.manateca-shell .manateca-navbar { background: var(--codex-leather); border-right: 1px solid var(--codex-brass); box-shadow: inset -3px 0 0 rgba(0, 0, 0, 0.25), 2px 0 12px rgba(8, 5, 2, 0.5); }
+.manateca-shell .workspace-nav-group { border-top-color: var(--codex-border); }
+.manateca-shell .workspace-nav-link { color: var(--codex-ink-muted); }
+.manateca-shell .workspace-nav-link svg { color: var(--codex-ink-muted); }
+.manateca-shell .workspace-nav-link:hover { background: var(--codex-parchment-dark); border-color: var(--codex-border); color: var(--codex-ink-paper); }
+.manateca-shell .workspace-nav-link:hover svg { color: var(--codex-gold); }
+.manateca-shell .workspace-nav-link[aria-current] { background: var(--codex-parchment-warm); border-color: var(--codex-brass); box-shadow: inset 3px 0 0 var(--codex-gold); color: var(--codex-ink-paper); }
+.manateca-shell .workspace-nav-link[aria-current] svg { color: var(--codex-gold); }
+.manateca-shell .workspace-language button[aria-pressed="true"] { background: var(--codex-parchment-warm); border-color: var(--codex-brass); color: var(--codex-gold); }
+.manateca-shell .workspace-database { border-top-color: var(--codex-border); color: var(--codex-ink-muted); }
+.manateca-shell .workspace-status.is-ready { background: var(--codex-sage); }
+
+.manateca-shell .workspace-heading { border-bottom-color: var(--codex-border); }
+.manateca-shell .workspace-heading h1, .manateca-shell .workspace-section-header h2 { color: var(--codex-ink-paper); }
+.manateca-shell .workspace-heading-icon { background: var(--codex-parchment-warm); border-color: var(--codex-brass); color: var(--codex-gold); }
+.manateca-shell .workspace-kicker { color: var(--codex-brass); }
+.manateca-shell .workspace-description { color: var(--codex-ink-muted); }
+.manateca-shell .workspace-button { background: var(--codex-parchment-dark); border-color: var(--codex-border); color: var(--codex-ink-paper); }
+.manateca-shell .workspace-button:hover:not(:disabled) { background: var(--codex-parchment-warm); border-color: var(--codex-brass); }
+.manateca-shell .workspace-button.is-primary { background: var(--codex-brass); border-color: var(--codex-gold); color: #1c1612; }
+.manateca-shell .workspace-button.is-primary:hover:not(:disabled) { background: var(--codex-gold); border-color: var(--codex-gold); }
+.manateca-shell .workspace-text-button { color: var(--codex-gold); }
+.manateca-shell .workspace-panel, .manateca-shell .workspace-metrics, .manateca-shell .workspace-disclosure { background: var(--codex-leather); border-color: var(--codex-border); }
+.manateca-shell .workspace-section-header, .manateca-shell .workspace-toolbar { background: var(--codex-parchment-dark); border-color: var(--codex-border); }
+.manateca-shell .workspace-metrics dt, .manateca-shell .workspace-empty { color: var(--codex-ink-muted); }
+.manateca-shell .workspace-metrics dd { color: var(--codex-ink-paper); }
+.manateca-shell .workspace-metrics > div { border-inline-end-color: var(--codex-border); }
+
+.manateca-shell .mana-segmented { background: var(--codex-leather); border-color: var(--codex-border); }
+.manateca-shell .mana-segmented > button:hover { background: var(--codex-parchment-dark); color: var(--codex-ink-paper); }
+.manateca-shell .mana-segmented > button.is-active, .manateca-shell .mana-segmented > button[aria-selected="true"] { background: var(--codex-parchment-warm); color: var(--codex-gold); border-color: var(--codex-brass); box-shadow: inset 0 2px 0 var(--codex-gold); }
+.manateca-shell .mana-pill { background: var(--codex-parchment-dark); border-color: var(--codex-border); color: var(--codex-ink-paper); }
+.manateca-shell .mana-pill.is-emerald { background: rgba(74, 124, 89, 0.18); border-color: rgba(74, 124, 89, 0.5); color: #9fd1ac; }
+.manateca-shell .mana-pill.is-amber { background: rgba(184, 146, 84, 0.16); border-color: rgba(184, 146, 84, 0.5); color: var(--codex-gold); }
+.manateca-shell .mana-pill.is-rose { background: rgba(155, 59, 52, 0.2); border-color: rgba(155, 59, 52, 0.55); color: #e0958f; }
+.manateca-shell .mana-mana-bar { background: linear-gradient(180deg, var(--codex-gold), var(--codex-brass)); border-color: rgba(226, 194, 133, 0.6); box-shadow: none; }
+.manateca-shell .mana-mana-curve { border-color: var(--codex-border); background: var(--codex-leather-deep); }
