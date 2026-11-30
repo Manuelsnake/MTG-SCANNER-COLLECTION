@@ -307,12 +307,8 @@ pub fn is_card_eligible_as_commander(card: &CatalogCard) -> bool {
         .and_then(|f| f.oracle_text.as_deref())
         .unwrap_or(&card.oracle_text)
         .to_lowercase();
-    if front_oracle.contains("can be your commander")
+    front_oracle.contains("can be your commander")
         || front_oracle.contains("può essere il tuo comandante")
-    {
-        return true;
-    }
-    false
 }
 
 pub fn has_generic_partner(card: &CatalogCard) -> bool {
