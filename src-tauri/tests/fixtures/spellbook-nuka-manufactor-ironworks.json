@@ -1,0 +1,241 @@
+{
+  "id": "1575-4231-4659",
+  "of": [
+    {
+      "id": 28979
+    }
+  ],
+  "salt": null,
+  "uses": [
+    {
+      "card": {
+        "id": 1575,
+        "name": "Nuka-Cola Vending Machine",
+        "faces": 1,
+        "spoiler": false,
+        "oracleId": "6cfb03e5-aca6-4fe2-a3f1-93e1f0cbf9e1",
+        "typeLine": "Artifact",
+        "imageUriBackPng": null,
+        "imageUriFrontPng": "https://cards.scryfall.io/png/front/b/d/bd5cc052-7175-4bb8-a52c-f1fb80cb731a.png?1783904267",
+        "imageUriBackLarge": null,
+        "imageUriBackSmall": null,
+        "imageUriBackNormal": null,
+        "imageUriFrontLarge": "https://cards.scryfall.io/display/front/b/d/bd5cc052-7175-4bb8-a52c-f1fb80cb731a.webp?1783904267",
+        "imageUriFrontSmall": "https://cards.scryfall.io/thumb/front/b/d/bd5cc052-7175-4bb8-a52c-f1fb80cb731a.webp?1783904267",
+        "layoutRotationFront": null,
+        "imageUriFrontNormal": "https://cards.scryfall.io/grid/front/b/d/bd5cc052-7175-4bb8-a52c-f1fb80cb731a.webp?1783904267",
+        "imageUriBackArtCrop": null,
+        "imageUriFrontArtCrop": "https://cards.scryfall.io/art/front/b/d/bd5cc052-7175-4bb8-a52c-f1fb80cb731a.webp?1783904267"
+      },
+      "quantity": 1,
+      "usedFace": null,
+      "zoneLocations": [
+        "B"
+      ],
+      "exileCardState": "",
+      "mustBeCommander": false,
+      "libraryCardState": "",
+      "graveyardCardState": "",
+      "battlefieldCardState": ""
+    },
+    {
+      "card": {
+        "id": 4231,
+        "name": "Academy Manufactor",
+        "faces": 1,
+        "spoiler": false,
+        "oracleId": "f36d1d8b-8303-44a9-ab56-531931641ea2",
+        "typeLine": "Artifact Creature — Assembly-Worker",
+        "imageUriBackPng": null,
+        "imageUriFrontPng": "https://cards.scryfall.io/png/front/7/6/76480f4d-ad6d-4ed6-82c6-fa12abc22557.png?1783911891",
+        "imageUriBackLarge": null,
+        "imageUriBackSmall": null,
+        "imageUriBackNormal": null,
+        "imageUriFrontLarge": "https://cards.scryfall.io/display/front/7/6/76480f4d-ad6d-4ed6-82c6-fa12abc22557.webp?1783911891",
+        "imageUriFrontSmall": "https://cards.scryfall.io/thumb/front/7/6/76480f4d-ad6d-4ed6-82c6-fa12abc22557.webp?1783911891",
+        "layoutRotationFront": null,
+        "imageUriFrontNormal": "https://cards.scryfall.io/grid/front/7/6/76480f4d-ad6d-4ed6-82c6-fa12abc22557.webp?1783911891",
+        "imageUriBackArtCrop": null,
+        "imageUriFrontArtCrop": "https://cards.scryfall.io/art/front/7/6/76480f4d-ad6d-4ed6-82c6-fa12abc22557.webp?1783911891"
+      },
+      "quantity": 1,
+      "usedFace": null,
+      "zoneLocations": [
+        "B"
+      ],
+      "exileCardState": "",
+      "mustBeCommander": false,
+      "libraryCardState": "",
+      "graveyardCardState": "",
+      "battlefieldCardState": ""
+    },
+    {
+      "card": {
+        "id": 4659,
+        "name": "Krark-Clan Ironworks",
+        "faces": 1,
+        "spoiler": false,
+        "oracleId": "68e1f7e0-a9b3-437f-8086-0c0cb85f2880",
+        "typeLine": "Artifact",
+        "imageUriBackPng": null,
+        "imageUriFrontPng": "https://cards.scryfall.io/png/front/c/6/c60174d6-1f9d-4870-b3db-34d6fcb3f6ab.png?1783944378",
+        "imageUriBackLarge": null,
+        "imageUriBackSmall": null,
+        "imageUriBackNormal": null,
+        "imageUriFrontLarge": "https://cards.scryfall.io/display/front/c/6/c60174d6-1f9d-4870-b3db-34d6fcb3f6ab.webp?1783944378",
+        "imageUriFrontSmall": "https://cards.scryfall.io/thumb/front/c/6/c60174d6-1f9d-4870-b3db-34d6fcb3f6ab.webp?1783944378",
+        "layoutRotationFront": null,
+        "imageUriFrontNormal": "https://cards.scryfall.io/grid/front/c/6/c60174d6-1f9d-4870-b3db-34d6fcb3f6ab.webp?1783944378",
+        "imageUriBackArtCrop": null,
+        "imageUriFrontArtCrop": "https://cards.scryfall.io/art/front/c/6/c60174d6-1f9d-4870-b3db-34d6fcb3f6ab.webp?1783944378"
+      },
+      "quantity": 1,
+      "usedFace": null,
+      "zoneLocations": [
+        "B"
+      ],
+      "exileCardState": "",
+      "mustBeCommander": false,
+      "libraryCardState": "",
+      "graveyardCardState": "",
+      "battlefieldCardState": ""
+    }
+  ],
+  "notes": "",
+  "prices": {
+    "tcgplayer": "32.32",
+    "cardmarket": "37.50",
+    "cardkingdom": "48.47"
+  },
+  "status": "OK",
+  "spoiler": false,
+  "identity": "C",
+  "includes": [
+    {
+      "id": 26301
+    },
+    {
+      "id": 26341
+    },
+    {
+      "id": 26876
+    },
+    {
+      "id": 27872
+    },
+    {
+      "id": 27502
+    },
+    {
+      "id": 28979
+    },
+    {
+      "id": 30143
+    },
+    {
+      "id": 31055
+    }
+  ],
+  "produces": [
+    {
+      "feature": {
+        "id": 2408,
+        "name": "Infinite artifact ETB",
+        "status": "H",
+        "uncountable": true
+      },
+      "quantity": 1
+    },
+    {
+      "feature": {
+        "id": 587,
+        "name": "Infinite artifact tokens",
+        "status": "C",
+        "uncountable": true
+      },
+      "quantity": 1
+    },
+    {
+      "feature": {
+        "id": 11,
+        "name": "Infinite colorless mana",
+        "status": "S",
+        "uncountable": true
+      },
+      "quantity": 1
+    },
+    {
+      "feature": {
+        "id": 75,
+        "name": "Infinite tapped Treasure tokens",
+        "status": "S",
+        "uncountable": true
+      },
+      "quantity": 1
+    },
+    {
+      "feature": {
+        "id": 74,
+        "name": "Infinite tapped Food tokens",
+        "status": "H",
+        "uncountable": true
+      },
+      "quantity": 1
+    },
+    {
+      "feature": {
+        "id": 871,
+        "name": "Infinite tapped Clue tokens",
+        "status": "H",
+        "uncountable": true
+      },
+      "quantity": 1
+    },
+    {
+      "feature": {
+        "id": 24,
+        "name": "Infinite card draw",
+        "status": "S",
+        "uncountable": true
+      },
+      "quantity": 1
+    },
+    {
+      "feature": {
+        "id": 61,
+        "name": "Infinite draw triggers",
+        "status": "H",
+        "uncountable": true
+      },
+      "quantity": 1
+    }
+  ],
+  "requires": [],
+  "legalities": {
+    "brawl": false,
+    "predh": false,
+    "legacy": true,
+    "modern": false,
+    "pauper": false,
+    "alchemy": false,
+    "pioneer": false,
+    "vintage": true,
+    "standard": false,
+    "commander": true,
+    "premodern": false,
+    "oathbreaker": true,
+    "standardBrawl": false,
+    "pauperCommander": false,
+    "competitiveBrawl": false,
+    "pauperCommanderMain": false
+  },
+  "popularity": 21944,
+  "bracketTag": "E",
+  "description": "Activate Krark-Clan Ironworks by sacrificing a Food, adding {C}{C}.\nNuka-Cola Vending Machine triggers, creating a tapped Treasure artifact token, a tapped Clue artifact token and a tapped Food artifact token.\nRepeat.",
+  "manaNeeded": "",
+  "variantCount": 14,
+  "saltVoteCount": 1,
+  "manaValueNeeded": 0,
+  "easyPrerequisites": "",
+  "notablePrerequisites": "You control at least one Food."
+}

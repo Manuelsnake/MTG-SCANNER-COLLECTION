@@ -1,0 +1,22 @@
+--- a/org/mage/proxy/ManagedLocalAccess.java
++++ b/org/mage/proxy/ManagedLocalAccess.java
+@@ -18,10 +18,17 @@
+     ManagedLocalAccess(Config config, byte[] credential) {
+         this.credential = credential.clone();
+         authority = "127.0.0.1:" + config.getHttpPort();
+-        origin = "http://" + authority;
++        String pairingOrigin = "http://" + authority;
++        var allowedOrigins = config.getAllowedOrigins();
++        if (allowedOrigins.equals(java.util.Set.of(pairingOrigin))) {
++            origin = pairingOrigin;
++        } else if (allowedOrigins.equals(java.util.Set.of("http://tauri.localhost"))) {
++            origin = "http://tauri.localhost";
++        } else {
++            throw new IllegalArgumentException("ManaTeca requires one exact supported browser origin");
++        }
+         socket = "ws://127.0.0.1:" + config.getWsPort() + "/manateca";
+         serverPort = config.getServerPort();
+         if (!"127.0.0.1".equals(config.getBindAddress())
+                 || !"127.0.0.1".equals(config.getServerHost())
+-                || !config.getAllowedOrigins().equals(java.util.Set.of(origin))
+                 || serverPort < 1 || serverPort > 65535) {

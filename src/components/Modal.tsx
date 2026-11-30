@@ -1,5 +1,6 @@
-import React, { useEffect } from "react";
+import React, { useEffect, useRef } from "react";
 import { X } from "lucide-react";
+import { useI18n } from "../i18n";
 
 interface ModalProps {
   isOpen: boolean;
@@ -16,37 +17,49 @@ export const Modal: React.FC<ModalProps> = ({
   children,
   maxWidth = "max-w-lg",
 }) => {
+  const { t } = useI18n();
+  const dialog = useRef<HTMLDivElement>(null);
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
-      if (e.key === "Escape") onClose();
+      if (e.key !== "Escape") return;
+      const dialogs = document.querySelectorAll('[role="dialog"]');
+      if (dialogs.item(dialogs.length - 1) === dialog.current) {
+        e.stopImmediatePropagation();
+        onClose();
+      }
     };
     if (isOpen) {
-      window.addEventListener("keydown", handleKeyDown);
+      window.addEventListener("keydown", handleKeyDown, true);
     }
-    return () => window.removeEventListener("keydown", handleKeyDown);
+    return () => window.removeEventListener("keydown", handleKeyDown, true);
   }, [isOpen, onClose]);
 
   if (!isOpen) return null;
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/70 backdrop-blur-xs"
+      className="workspace-overlay fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4"
       onClick={onClose}
     >
       <div
-        className={`w-full ${maxWidth} bg-slate-900 border border-slate-700/80 rounded-xl shadow-2xl overflow-hidden flex flex-col max-h-[90vh] animate-in fade-in zoom-in-95 duration-150`}
+        ref={dialog}
+        role="dialog"
+        aria-modal="true"
+        aria-label={title}
+        className={`workspace-dialog w-full ${maxWidth} flex max-h-[93dvh] flex-col overflow-hidden`}
         onClick={(e) => e.stopPropagation()}
       >
-        <div className="flex items-center justify-between px-6 py-4 border-b border-slate-800 bg-slate-900/90">
-          <h3 className="text-lg font-semibold text-slate-100">{title}</h3>
+        <div className="workspace-dialog-header flex items-center justify-between gap-3 px-5 py-3.5">
+          <h3 className="min-w-0 truncate">{title}</h3>
           <button
             onClick={onClose}
-            className="p-1 rounded-lg text-slate-400 hover:text-slate-100 hover:bg-slate-800 transition-colors"
+            aria-label={t("common.close")}
+            className="p-1.5 rounded-lg text-slate-400 hover:text-slate-100 hover:bg-slate-800 transition-colors shrink-0"
           >
             <X className="w-5 h-5" />
           </button>
         </div>
-        <div className="p-6 overflow-y-auto">{children}</div>
+        <div className="workspace-dialog-body flex-1 min-w-0 min-h-0 overflow-y-auto overflow-x-hidden px-5 py-4">{children}</div>
       </div>
     </div>
   );

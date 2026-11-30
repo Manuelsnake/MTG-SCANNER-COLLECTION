@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 560 230" fill="none">
+  <defs>
+    <radialGradient id="light">
+      <stop stop-color="#ffe1a3"/><stop offset=".46" stop-color="#f2a45e" stop-opacity=".62"/><stop offset="1" stop-color="#bd704c" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <circle cx="280" cy="116" r="86" fill="url(#light)" opacity=".35"/>
+  <g stroke="#e6a468">
+    <ellipse cx="280" cy="115" rx="183" ry="76" opacity=".5"/>
+    <ellipse cx="280" cy="115" rx="162" ry="66" opacity=".7"/>
+    <ellipse cx="280" cy="115" rx="139" ry="56" opacity=".32"/>
+    <ellipse cx="280" cy="115" rx="96" ry="55" opacity=".5" transform="rotate(-12 280 115)"/>
+    <path d="M280 33 438 115 280 197 122 115Z M280 25v180M0 115h560" opacity=".39"/>
+    <path d="m112 115 10-5 10 5-10 5zm316 0 10-5 10 5-10 5zm-156-76 8-7 8 7-8 7zm0 152 8-7 8 7-8 7z" fill="#b77846" opacity=".8"/>
+  </g>
+  <g stroke="#ffe0a0" stroke-linejoin="round">
+    <path d="M280 163c-7-21-20-36-41-48 13 2 25 8 33 15l8-57 8 57c8-7 20-13 33-15-21 12-34 27-41 48Z" fill="url(#light)"/>
+    <path d="M280 147c0-18 11-27 22-31-11-4-22-13-22-31 0 18-11 27-22 31 11 4 22 13 22 31Z" fill="#ffbe71"/>
+  </g>
+</svg>

@@ -1,3 +1,4 @@
+import { WorkspaceHeading } from "../components/WorkspaceHeading";
 import React, { useState } from "react";
 import {
   Edit2,
@@ -9,6 +10,8 @@ import {
   X,
 } from "lucide-react";
 import { Modal } from "../components/Modal";
+import { CardZoomModal } from "../components/CardZoomModal";
+import { InventoryTransfer } from "./CsvImport";
 import { useI18n } from "../i18n";
 import type { CollectionSummary, InventoryItemDetail } from "../types";
 
@@ -21,6 +24,7 @@ interface CollectionsPageProps {
   onRemoveFromCollection: (collectionId: string, inventoryItemId: string) => Promise<void>;
   isCreateModalOpen: boolean;
   setIsCreateModalOpen: (open: boolean) => void;
+  onRefresh: () => Promise<void>;
 }
 
 export const CollectionsPage: React.FC<CollectionsPageProps> = ({
@@ -32,10 +36,12 @@ export const CollectionsPage: React.FC<CollectionsPageProps> = ({
   onRemoveFromCollection,
   isCreateModalOpen,
   setIsCreateModalOpen,
+  onRefresh,
 }) => {
   const { t, formatNumber } = useI18n();
   const [selectedCollection, setSelectedCollection] = useState<CollectionSummary | null>(null);
   const [renamingCollection, setRenamingCollection] = useState<CollectionSummary | null>(null);
+  const [inspected, setInspected] = useState<InventoryItemDetail | null>(null);
 
   // Form states
   const [name, setName] = useState("");
@@ -87,28 +93,15 @@ export const CollectionsPage: React.FC<CollectionsPageProps> = ({
 
   // Get items assigned to the selected collection
   const collectionCards = selectedCollection
-    ? inventory.filter((item) => item.collection_ids.includes(selectedCollection.id))
+    ? inventory.filter((item) => item.collection_ids.includes(selectedCollection.id)).sort((a, b) =>
+      (a.printed_name || a.card_name).localeCompare(b.printed_name || b.card_name))
     : [];
 
   return (
     <div className="space-y-6">
-      {/* Header and Actions */}
-      <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-4">
-        <div>
-          <h2 className="text-xl font-bold text-slate-100 tracking-tight">
-            {t("collectionsPage.title")}
-          </h2>
-          <p className="text-xs text-slate-400 mt-0.5">{t("collectionsPage.subtitle")}</p>
-        </div>
-
-        <button
-          onClick={() => setIsCreateModalOpen(true)}
-          className="flex items-center justify-center gap-2 px-4 py-2 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-white font-medium text-sm transition-all shadow-md shadow-indigo-600/20"
-        >
-          <Plus className="w-4 h-4" />
-          <span>{t("collectionsPage.newCollection")}</span>
-        </button>
-      </div>
+      <WorkspaceHeading chapter="ManaTeca" title={t("collectionsPage.title")}
+        description={t("collectionsPage.subtitle")} icon={<Library />}
+        actions={<button type="button" onClick={() => setIsCreateModalOpen(true)} className="workspace-button is-primary"><Plus size={16} />{t("collectionsPage.newCollection")}</button>} />
 
       {/* Collections Grid */}
       {collections.length === 0 ? (
@@ -128,13 +121,13 @@ export const CollectionsPage: React.FC<CollectionsPageProps> = ({
           </button>
         </div>
       ) : (
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+        <div className="collection-index">
           {collections.map((col) => {
             const isSelected = selectedCollection?.id === col.id;
             return (
               <div
                 key={col.id}
-                className={`bg-slate-900 border rounded-xl p-5 flex flex-col justify-between transition-all ${
+                className={`collection-folder ${
                   isSelected
                     ? "border-indigo-500 shadow-lg shadow-indigo-500/10"
                     : "border-slate-800 hover:border-slate-700"
@@ -146,7 +139,7 @@ export const CollectionsPage: React.FC<CollectionsPageProps> = ({
                       <div className="p-2 rounded-lg bg-indigo-500/10 text-indigo-400 border border-indigo-500/20">
                         <Tag className="w-4 h-4" />
                       </div>
-                      <h3 className="font-semibold text-slate-100 text-base">{col.name}</h3>
+                      <h3 className="font-serif font-semibold text-slate-100 text-lg">{col.name}</h3>
                     </div>
 
                     <div className="flex items-center gap-1">
@@ -218,7 +211,7 @@ export const CollectionsPage: React.FC<CollectionsPageProps> = ({
                     }`}
                   >
                     <FolderOpen className="w-3.5 h-3.5" />
-                    <span>{isSelected ? t("common.close") : t("collectionsPage.cardsInCollection")}</span>
+                    <span>{isSelected ? t("common.close") : t("collectionsPage.cardsInCollection", { count: col.total_items })}</span>
                   </button>
                 </div>
               </div>
@@ -252,6 +245,7 @@ export const CollectionsPage: React.FC<CollectionsPageProps> = ({
             </button>
           </div>
 
+          <InventoryTransfer items={collectionCards} collections={collections} target={selectedCollection} onRefresh={onRefresh} />
           {collectionCards.length === 0 ? (
             <div className="py-8 text-center text-slate-400 text-xs">
               {t("collectionsPage.noCardsInCollection")}
@@ -272,7 +266,13 @@ export const CollectionsPage: React.FC<CollectionsPageProps> = ({
                 <tbody className="divide-y divide-slate-800/60">
                   {collectionCards.map((item) => (
                     <tr key={item.id} className="hover:bg-slate-800/30">
-                      <td className="px-4 py-2.5 font-medium text-slate-200">{item.card_name}</td>
+                      <td className="px-4 py-2.5 font-medium text-slate-200">
+                        <button type="button" className="text-left hover:text-indigo-300 hover:underline" onClick={() => setInspected(item)}>
+                          {item.printed_name || item.card_name}
+                          <span className="ml-2 text-[10px] text-slate-400">{item.language.toUpperCase()}</span>
+                        </button>
+                        {item.printed_name && item.printed_name !== item.card_name && <span className="block text-[10px] text-slate-400">{item.card_name}</span>}
+                      </td>
                       <td className="px-4 py-2.5 text-slate-400 font-mono">
                         {item.set_code} #{item.collector_number}
                       </td>
@@ -297,6 +297,7 @@ export const CollectionsPage: React.FC<CollectionsPageProps> = ({
       )}
 
       {/* Create Collection Modal */}
+      <CardZoomModal item={inspected} onClose={() => setInspected(null)} />
       <Modal
         isOpen={isCreateModalOpen}
         onClose={() => setIsCreateModalOpen(false)}

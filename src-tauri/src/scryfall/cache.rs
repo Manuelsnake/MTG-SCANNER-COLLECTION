@@ -3,7 +3,7 @@ use log::debug;
 use rusqlite::{params, Connection, OptionalExtension};
 
 use crate::error::AppResult;
-use crate::scryfall::models::ScryfallCard;
+use crate::scryfall::models::{ScryfallCard, ScryfallSet};
 
 pub const DEFAULT_CACHE_TTL_DAYS: i64 = 7;
 
@@ -32,6 +32,36 @@ impl ScryfallCache {
         }
 
         Ok(None)
+    }
+
+    pub fn get_stored_card(conn: &Connection, id: &str) -> AppResult<Option<ScryfallCard>> {
+        let raw: Option<String> = conn.query_row(
+            "SELECT raw_json FROM scryfall_cache WHERE scryfall_id = ?1", [id], |row| row.get(0),
+        ).optional()?;
+        Ok(raw.and_then(|json| serde_json::from_str(&json).ok()))
+    }
+
+    pub fn get_stored_set_page(conn: &Connection, set: &str, page: u32, language: Option<&str>) -> AppResult<Vec<ScryfallCard>> {
+        let mut stmt = conn.prepare(
+            "SELECT raw_json FROM (
+                SELECT raw_json, collector_number, scryfall_id,
+                       ROW_NUMBER() OVER (PARTITION BY collector_number, name ORDER BY (lang = 'en') DESC, scryfall_id) AS preference
+                FROM scryfall_cache WHERE set_code = ?1 AND (?3 IS NULL OR lang = ?3)
+             ) WHERE preference = 1
+             ORDER BY CAST(collector_number AS INTEGER), collector_number, scryfall_id LIMIT 176 OFFSET ?2",
+        )?;
+        let rows = stmt.query_map(params![set.to_lowercase(), u64::from(page.saturating_sub(1)) * 175, language], |row| row.get::<_, String>(0))?;
+        Ok(rows.filter_map(Result::ok).filter_map(|json| serde_json::from_str(&json).ok()).collect())
+    }
+
+    pub fn exact_name_candidates(conn: &Connection, name: &str) -> AppResult<Vec<ScryfallCard>> {
+        let mut stmt = conn.prepare(
+            "SELECT raw_json FROM scryfall_cache
+             WHERE name_normalized = ?1 OR printed_name_normalized = ?1
+             ORDER BY released_at DESC, scryfall_id LIMIT 175",
+        )?;
+        let rows = stmt.query_map([name.trim().to_lowercase()], |row| row.get::<_, String>(0))?;
+        Ok(rows.filter_map(Result::ok).filter_map(|json| serde_json::from_str(&json).ok()).collect())
     }
 
     /// Retrieve a cached card by set code, collector number, and optional language
@@ -150,7 +180,15 @@ impl ScryfallCache {
             return Ok(vec![]);
         }
 
-        let pattern = format!("%{norm}%");
+        let tokens: Vec<&str> = norm
+            .split(|c: char| !c.is_alphanumeric())
+            .filter(|s| !s.is_empty())
+            .collect();
+        let pattern = if tokens.is_empty() {
+            format!("%{norm}%")
+        } else {
+            format!("%{}%", tokens.join("%"))
+        };
         let (sql, use_lang) = if let Some(l) = lang {
             let clean = l.trim().to_lowercase();
             if !clean.is_empty() && clean != "any" {
@@ -363,5 +401,97 @@ impl ScryfallCache {
             params![now],
         )?;
         Ok(count)
+    }
+
+    /// Save sets batch into scryfall_sets_cache
+    pub fn save_sets_batch(
+        conn: &mut Connection,
+        sets: &[ScryfallSet],
+        ttl_days: i64,
+    ) -> AppResult<()> {
+        let now = Utc::now();
+        let cached_at = now.to_rfc3339();
+        let expires_at = (now + Duration::days(ttl_days)).to_rfc3339();
+
+        let tx = conn.transaction()?;
+        for s in sets {
+            tx.execute(
+                r#"
+                INSERT OR REPLACE INTO scryfall_sets_cache (
+                    id, code, name, set_type, released_at, card_count,
+                    digital, foil_only, nonfoil_only, scryfall_uri, icon_svg_uri, search_uri,
+                    cached_at, expires_at
+                ) VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10, ?11, ?12, ?13, ?14)
+                "#,
+                params![
+                    s.id,
+                    s.code.to_lowercase(),
+                    s.name,
+                    s.set_type,
+                    s.released_at,
+                    s.card_count,
+                    s.digital.unwrap_or(false) as i32,
+                    s.foil_only.unwrap_or(false) as i32,
+                    s.nonfoil_only.unwrap_or(false) as i32,
+                    s.scryfall_uri,
+                    s.icon_svg_uri,
+                    s.search_uri,
+                    cached_at,
+                    expires_at
+                ],
+            )?;
+        }
+        tx.commit()?;
+        Ok(())
+    }
+
+    /// Get all cached sets from SQLite, sorted by released_at descending
+    pub fn get_cached_sets(conn: &Connection) -> AppResult<Vec<ScryfallSet>> {
+        let mut stmt = conn.prepare(
+            r#"
+            SELECT id, code, name, set_type, released_at, card_count,
+                   digital, foil_only, nonfoil_only, scryfall_uri, icon_svg_uri, search_uri
+            FROM scryfall_sets_cache
+            ORDER BY released_at DESC, name ASC
+            "#,
+        )?;
+
+        let rows = stmt.query_map([], |row| {
+            let digital: i32 = row.get(6)?;
+            let foil_only: i32 = row.get(7)?;
+            let nonfoil_only: i32 = row.get(8)?;
+
+            Ok(ScryfallSet {
+                id: row.get(0)?,
+                code: row.get(1)?,
+                name: row.get(2)?,
+                set_type: row.get(3)?,
+                released_at: row.get(4)?,
+                card_count: row.get(5)?,
+                digital: Some(digital != 0),
+                foil_only: Some(foil_only != 0),
+                nonfoil_only: Some(nonfoil_only != 0),
+                scryfall_uri: row.get(9)?,
+                icon_svg_uri: row.get(10)?,
+                search_uri: row.get(11)?,
+            })
+        })?;
+
+        let mut sets = Vec::new();
+        for r in rows {
+            sets.push(r?);
+        }
+        Ok(sets)
+    }
+
+    /// Check if sets cache exists and is not expired
+    pub fn is_sets_cache_valid(conn: &Connection) -> AppResult<bool> {
+        let now = Utc::now().to_rfc3339();
+        let count: i64 = conn.query_row(
+            "SELECT COUNT(*) FROM scryfall_sets_cache WHERE expires_at > ?1",
+            params![now],
+            |row| row.get(0),
+        )?;
+        Ok(count > 0)
     }
 }

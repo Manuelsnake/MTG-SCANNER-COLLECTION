@@ -1,0 +1,216 @@
+﻿.deck-builder :is(.deck-identity, .deck-commander) {
+  background: var(--mana-panel-fill);
+  border: 1px solid var(--mana-frame);
+  border-radius: .75rem;
+  padding: .7rem .9rem;
+  box-shadow: var(--mana-inset);
+}
+.deck-identity {
+  display: grid;
+  grid-template-columns: minmax(0, 1.4fr) minmax(0, .8fr);
+  gap: .55rem 1rem;
+}
+@container (max-width: 540px) {
+  .deck-identity { grid-template-columns: 1fr; }
+}
+.deck-columns {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, var(--deck-column-min)), var(--deck-column-max)));
+  align-items: start;
+  gap: 1.25rem 1rem;
+}
+
+.deck-column {
+  min-width: 0;
+  padding: .5rem;
+  border: 1px solid var(--codex-border);
+  border-radius: .8rem;
+  background: var(--mana-panel-fill);
+  box-shadow: inset 0 1px 0 #b3c7ee12;
+}
+
+.deck-column-heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: .25rem .65rem;
+  margin: 0 .15rem .5rem;
+  color: var(--codex-gold);
+  font-size: .9rem;
+  font-weight: 650;
+}
+
+.deck-column-meta {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: .35rem;
+  color: var(--codex-ink-muted);
+  font-size: .72rem;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+}
+
+.deck-column-meta > span + span {
+  border-inline-start: 1px solid var(--codex-border);
+  padding-inline-start: .35rem;
+}
+
+.deck-column-pile {
+  display: grid;
+  container-type: inline-size;
+  gap: 3px;
+}
+
+.deck-column-card {
+  display: block;
+  width: 100%;
+  position: relative;
+  overflow: hidden;
+  border: 1px solid rgba(181,166,144,.28);
+  border-radius: .55rem;
+  background: var(--codex-leather);
+  transition: height 205ms cubic-bezier(.22,.78,.30,1), border-color 135ms ease, box-shadow 135ms ease;
+  overflow-anchor: none;
+}
+
+.deck-column-card.is-stacked {
+  height: 2.45rem;
+  text-align: start;
+  box-shadow: 0 2px 3px #0409119c;
+}
+
+.deck-column-card.is-stacked.is-exposed {
+  height: calc((100cqi - 2px) * 1.4 + 2px);
+}
+
+.deck-column-card:is(:hover, :focus-visible) {
+  border-color: var(--mana-brass);
+  outline: 1px solid var(--mana-gold);
+  outline-offset: -1px;
+  box-shadow: 0 0 9px #a084ec3b;
+}
+
+.deck-column-card-caption {
+  position: absolute;
+  inset: 0 0 auto;
+  height: 2.45rem;
+  display: flex;
+  align-items: center;
+  gap: .45rem;
+  padding: .25rem .55rem;
+  background: linear-gradient(90deg, #091121fa, #091121e8 68%, #09112175);
+  color: #f0f3fb;
+  font-size: .79rem;
+  font-weight: 650;
+}
+
+.deck-column-card-name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.deck-column-quantity {
+  flex: none;
+  padding: 0 .3rem;
+  border-radius: .25rem;
+  background: #253650;
+  color: #f4e1b7;
+  font-size: .72rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.deck-column-preview {
+  display: flex;
+  position: fixed;
+  z-index: 45;
+  pointer-events: none;
+  transition: left 120ms ease-out, top 120ms ease-out;
+}
+
+.deck-column-preview-image {
+  flex: 1 1 0;
+  min-width: 0;
+  position: relative;
+  overflow: hidden;
+  background: #111a30;
+  aspect-ratio: 63 / 88;
+  border-radius: .7rem;
+  box-shadow: 0 0 0 1px #a78bdb9e, 0 .65rem 2rem #01040bd9;
+}
+
+.deck-column-preview-thumb,
+.deck-column-preview-detail {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+.deck-column-preview-detail {
+  opacity: 0;
+  transition: opacity 110ms ease-out;
+}
+
+.deck-column-preview-detail.is-ready { opacity: 1; }
+
+@media (prefers-reduced-motion: reduce) {
+  .deck-column-card, .deck-column-preview, .deck-column-preview-detail { transition: none; }
+}
+
+/* =========================================================================
+   DECK BUILDER WORKBENCH & SIDEBAR - "Tavolo da Archivista"
+   ========================================================================= */
+.deck-builder-workbench {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 340px;
+  gap: 1.25rem;
+  align-items: start;
+}
+.deck-builder-workbench.is-sidebar-closed { grid-template-columns: minmax(0, 1fr); }
+@media (max-width: 1120px) {
+  .deck-builder-workbench { grid-template-columns: minmax(0, 1fr); }
+}
+
+.deck-builder-sidebar {
+  position: sticky;
+  top: 4.5rem;
+  align-self: start;
+  max-height: calc(100vh - 150px);
+  display: flex;
+  flex-direction: column;
+  border: 1px solid var(--codex-border);
+  border-radius: 8px;
+  background: var(--codex-leather);
+  box-shadow: var(--codex-shadow);
+  overflow: hidden;
+}
+.deck-builder-sidebar-tabs {
+  display: flex;
+  align-items: flex-end;
+  border-bottom: 1px solid var(--codex-brass);
+  background: var(--codex-leather-deep);
+  padding: 0.4rem 0.5rem 0;
+  gap: 0.25rem;
+}
+.deck-builder-sidebar-tabs .codex-bookmark-tab { border-bottom-left-radius: 3px; border-bottom-right-radius: 3px; margin-bottom: -1px; }
+.deck-builder-sidebar-content {
+  overflow-y: auto;
+  padding: 0.85rem;
+  flex: 1 1 auto;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.85rem;
+}
+
+/* Warm overrides for hardcoded Tailwind blues inside the deck builder */
+.deck-builder .bg-indigo-600, .deck-builder .bg-indigo-600\/80 { background-color: var(--codex-brass); color: #1c1612; }
+.deck-builder .bg-indigo-600:hover, .deck-builder .hover\:bg-indigo-500:hover { background-color: var(--codex-gold); }
+.deck-builder :is(.text-indigo-300, .text-indigo-200) { color: var(--codex-gold); }
+.deck-builder :is(.border-slate-700, .border-slate-800) { border-color: var(--codex-border); }
+.deck-builder :is(.bg-slate-950, .bg-slate-900) { background-color: var(--codex-leather-deep); }
+.deck-builder :is(.text-slate-400, .text-slate-300) { color: var(--codex-ink-muted); }
+.deck-builder :is(.text-slate-100, .text-slate-200) { color: var(--codex-ink-paper); }

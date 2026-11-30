@@ -1,11 +1,11 @@
-import React, { useCallback, useMemo, useRef, useState } from "react";
+import { CardFacts } from "./CardFacts";
+import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
   AlertCircle,
   Check,
   CheckCircle2,
   ChevronRight,
   Database,
-  ExternalLink,
   Globe,
   Layers,
   Loader2,
@@ -19,13 +19,17 @@ import { CardImage } from "./CardImage";
 import { ImageZoomModal } from "./ImageZoomModal";
 import { api } from "../services/api";
 import { useI18n } from "../i18n";
+import { formatRateLimitNotice, isScryfallRateLimitError } from "../utils/scryfallRateLimit";
 import {
   type AddScryfallCardInput,
   type CollectionSummary,
   type Location,
   type ScryfallSearchResult,
+  type StorageBoxSummary,
   SUPPORTED_LANGUAGES,
 } from "../types";
+
+const LAST_STORAGE_BOX_KEY = "manateca_last_storage_box_id";
 
 interface ScryfallSearchModalProps {
   isOpen: boolean;
@@ -70,20 +74,73 @@ export const ScryfallSearchModal: React.FC<ScryfallSearchModalProps> = ({
   const [finish, setFinish] = useState("nonfoil");
   const [condition, setCondition] = useState("NM");
   const [priceInput, setPriceInput] = useState("");
-  const [selectedLocationId, setSelectedLocationId] = useState("");
+  const [selectedLocationId, setSelectedLocationId] = useState<string>(() => {
+    try {
+      return localStorage.getItem(LAST_STORAGE_BOX_KEY) || "";
+    } catch {
+      return "";
+    }
+  });
   const [selectedCollectionIds, setSelectedCollectionIds] = useState<string[]>([]);
   const [notes, setNotes] = useState("");
+
+  // Storage boxes state & quick create
+  const [storageBoxes, setStorageBoxes] = useState<StorageBoxSummary[]>([]);
+  const [isQuickBoxOpen, setIsQuickBoxOpen] = useState(false);
+  const [quickBoxName, setQuickBoxName] = useState("");
+  const [quickBoxType, setQuickBoxType] = useState("box");
+
+  const loadStorageBoxes = useCallback(async () => {
+    try {
+      const boxes = await api.getStorageBoxes();
+      setStorageBoxes(boxes);
+    } catch (err) {
+      console.error("Failed to load storage boxes in search modal:", err);
+    }
+  }, []);
+
+  useEffect(() => {
+    if (isOpen) {
+      loadStorageBoxes();
+    }
+  }, [isOpen, loadStorageBoxes]);
+
+  const handleQuickCreateBox = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!quickBoxName.trim()) return;
+    try {
+      const created = await api.createStorageBox({
+        name: quickBoxName.trim(),
+        location_type: quickBoxType,
+      });
+      setStorageBoxes((prev) => [...prev, created]);
+      setSelectedLocationId(created.id);
+      try {
+        localStorage.setItem(LAST_STORAGE_BOX_KEY, created.id);
+      } catch {
+        // ignore
+      }
+      setIsQuickBoxOpen(false);
+      setQuickBoxName("");
+    } catch (err) {
+      console.error("Failed to quick-create storage box:", err);
+    }
+  };
 
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
   const [successMsg, setSuccessMsg] = useState<string | null>(null);
 
   const autocompleteTimeoutRef = useRef<NodeJS.Timeout | null>(null);
+  const autocompleteRevisionRef = useRef(0);
+  const searchRevisionRef = useRef(0);
+  const printingsRevisionRef = useRef(0);
 
-  // Debounced autocomplete
+  // Debounced autocomplete (>= 400ms to protect Scryfall quota)
   const handleQueryChange = (val: string) => {
     setQuery(val);
     setErrorMsg(null);
+    const rev = ++autocompleteRevisionRef.current;
 
     if (autocompleteTimeoutRef.current) {
       clearTimeout(autocompleteTimeoutRef.current);
@@ -93,12 +150,16 @@ export const ScryfallSearchModal: React.FC<ScryfallSearchModalProps> = ({
       autocompleteTimeoutRef.current = setTimeout(async () => {
         try {
           const items = await api.scryfallAutocomplete(val.trim());
-          setSuggestions(items.slice(0, 8));
-          setShowSuggestions(true);
+          if (rev === autocompleteRevisionRef.current) {
+            setSuggestions(items.slice(0, 8));
+            setShowSuggestions(true);
+          }
         } catch {
-          setSuggestions([]);
+          if (rev === autocompleteRevisionRef.current) {
+            setSuggestions([]);
+          }
         }
-      }, 200);
+      }, 400);
     } else {
       setSuggestions([]);
       setShowSuggestions(false);
@@ -106,6 +167,7 @@ export const ScryfallSearchModal: React.FC<ScryfallSearchModalProps> = ({
   };
 
   const handleSelectCard = useCallback(async (card: ScryfallSearchResult) => {
+    const rev = ++printingsRevisionRef.current;
     setSelectedCard(card);
     setActiveFaceIndex(0);
     setErrorMsg(null);
@@ -149,12 +211,21 @@ export const ScryfallSearchModal: React.FC<ScryfallSearchModalProps> = ({
       if (prints.length === 0) {
         prints = await api.scryfallGetPrintingsByName(card.name);
       }
-      setPrintings(prints.length > 0 ? prints : [card]);
+      if (rev === printingsRevisionRef.current) {
+        setPrintings(prints.length > 0 ? prints : [card]);
+      }
     } catch (err) {
       console.warn("Could not load other printings:", err);
-      setPrintings([card]);
+      if (rev === printingsRevisionRef.current) {
+        if (isScryfallRateLimitError(err)) {
+          setErrorMsg(formatRateLimitNotice(err, true));
+        }
+        setPrintings([card]);
+      }
     } finally {
-      setIsLoadingPrintings(false);
+      if (rev === printingsRevisionRef.current) {
+        setIsLoadingPrintings(false);
+      }
     }
   }, []);
 
@@ -163,6 +234,7 @@ export const ScryfallSearchModal: React.FC<ScryfallSearchModalProps> = ({
       const trimmed = searchQuery.trim();
       if (!trimmed) return;
 
+      const rev = ++searchRevisionRef.current;
       const langToUse = customLang !== undefined ? customLang : searchLang;
 
       setShowSuggestions(false);
@@ -175,17 +247,22 @@ export const ScryfallSearchModal: React.FC<ScryfallSearchModalProps> = ({
 
       try {
         const results = await api.scryfallSearch(trimmed, 1, langToUse !== "any" ? langToUse : null);
+        if (rev !== searchRevisionRef.current) return;
         setSearchResults(results);
         if (results.length === 0) {
           setErrorMsg(`No cards found on Scryfall for "${trimmed}".`);
         } else if (results.length === 1) {
-          handleSelectCard(results[0]);
+          void handleSelectCard(results[0]);
         }
       } catch (err) {
         console.error("Scryfall search failed:", err);
-        setErrorMsg(String(err));
+        if (rev === searchRevisionRef.current) {
+          setErrorMsg(isScryfallRateLimitError(err) ? formatRateLimitNotice(err, true) : String(err));
+        }
       } finally {
-        setIsSearching(false);
+        if (rev === searchRevisionRef.current) {
+          setIsSearching(false);
+        }
       }
     },
     [handleSelectCard, searchLang]
@@ -383,7 +460,7 @@ export const ScryfallSearchModal: React.FC<ScryfallSearchModalProps> = ({
               e.preventDefault();
               executeSearch(query);
             }}
-            className="flex flex-col sm:flex-row gap-2"
+            className="catalog-command-bar flex flex-col sm:flex-row gap-2"
           >
             {/* Language Selector Dropdown */}
             <div className="relative shrink-0 sm:w-56">
@@ -473,9 +550,9 @@ export const ScryfallSearchModal: React.FC<ScryfallSearchModalProps> = ({
         )}
 
         {/* 2-Column Responsive Layout */}
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 min-h-[560px]">
+        <div className="catalog-dialog-layout">
           {/* Left Column: Search Results List */}
-          <div className="lg:col-span-5 border border-slate-800 rounded-xl bg-slate-950/50 p-3.5 flex flex-col h-[560px]">
+          <div className="catalog-results workspace-panel flex min-w-0 flex-col p-3">
             <div className="flex items-center justify-between pb-2.5 mb-2.5 border-b border-slate-800/80 text-xs text-slate-400">
               <span className="font-semibold uppercase tracking-wider text-[11px] text-slate-300">
                 {searchResults.length > 0
@@ -608,7 +685,7 @@ export const ScryfallSearchModal: React.FC<ScryfallSearchModalProps> = ({
           </div>
 
           {/* Right Column: Card Details, Printing Selector & Inventory Form */}
-          <div className="lg:col-span-7 border border-slate-800 rounded-xl bg-slate-950/50 p-4 flex flex-col h-[560px] overflow-y-auto scrollbar-thin">
+          <div className="catalog-inspector workspace-panel flex min-w-0 flex-col overflow-y-auto p-4">
             {selectedCard ? (
               <form onSubmit={handleAddCardToInventory} className="space-y-4">
                 {/* Selected Card Overview Card */}
@@ -702,19 +779,11 @@ export const ScryfallSearchModal: React.FC<ScryfallSearchModalProps> = ({
                           </span>
                         )}
                       </div>
-                      {selectedCard.scryfall_uri && (
-                        <a
-                          href={selectedCard.scryfall_uri}
-                          target="_blank"
-                          rel="noreferrer"
-                          className="text-slate-400 hover:text-slate-200 inline-flex items-center gap-1 text-[11px] ml-auto transition-colors"
-                        >
-                          Scryfall <ExternalLink className="w-3 h-3" />
-                        </a>
-                      )}
                     </div>
                   </div>
                 </div>
+
+                <CardFacts card={selectedCard} />
 
                 {/* Printings & Editions Gallery */}
                 <div className="border border-slate-800 rounded-xl bg-slate-900/60 p-3">
@@ -946,20 +1015,82 @@ export const ScryfallSearchModal: React.FC<ScryfallSearchModalProps> = ({
                   </div>
 
                   <div>
-                    <label className="block text-xs font-semibold text-slate-300 mb-1">
-                      {t("scryfall.storageLocation")}
-                    </label>
+                    <div className="flex items-center justify-between mb-1">
+                      <label className="text-xs font-semibold text-slate-300">
+                        {t("scryfall.destinationBox")}
+                      </label>
+                      <button
+                        type="button"
+                        onClick={() => setIsQuickBoxOpen(!isQuickBoxOpen)}
+                        className="text-[11px] text-indigo-400 hover:text-indigo-300 font-medium flex items-center gap-0.5"
+                      >
+                        <Plus className="w-3 h-3" />
+                        <span>{t("scryfall.quickCreateBox")}</span>
+                      </button>
+                    </div>
+
+                    {isQuickBoxOpen && (
+                      <div className="mb-2 p-2 bg-slate-900 border border-indigo-500/40 rounded-lg space-y-2">
+                        <div className="flex gap-2">
+                          <input
+                            type="text"
+                            placeholder="Nome contenitore (es. Box 1)"
+                            value={quickBoxName}
+                            onChange={(e) => setQuickBoxName(e.target.value)}
+                            className="flex-1 px-2 py-1 bg-slate-950 border border-slate-700 rounded text-xs text-slate-200 focus:outline-hidden focus:border-indigo-500"
+                          />
+                          <select
+                            value={quickBoxType}
+                            onChange={(e) => setQuickBoxType(e.target.value)}
+                            className="px-2 py-1 bg-slate-950 border border-slate-700 rounded text-xs text-slate-200"
+                          >
+                            <option value="box">Box</option>
+                            <option value="binder">Binder</option>
+                            <option value="deckbox">Deckbox</option>
+                          </select>
+                        </div>
+                        <div className="flex justify-end gap-1.5">
+                          <button
+                            type="button"
+                            onClick={() => setIsQuickBoxOpen(false)}
+                            className="px-2 py-0.5 text-[10px] text-slate-400 hover:text-slate-200"
+                          >
+                            {t("common.cancel")}
+                          </button>
+                          <button
+                            type="button"
+                            onClick={handleQuickCreateBox}
+                            className="px-2.5 py-0.5 text-[10px] bg-indigo-600 hover:bg-indigo-500 text-white font-medium rounded"
+                          >
+                            {t("common.save")}
+                          </button>
+                        </div>
+                      </div>
+                    )}
+
                     <select
                       value={selectedLocationId}
-                      onChange={(e) => setSelectedLocationId(e.target.value)}
+                      onChange={(e) => {
+                        const val = e.target.value;
+                        setSelectedLocationId(val);
+                        try {
+                          localStorage.setItem(LAST_STORAGE_BOX_KEY, val);
+                        } catch {
+                          // ignore
+                        }
+                      }}
                       className="w-full bg-slate-900 border border-slate-700 rounded-lg px-2.5 py-1.5 text-xs text-slate-100 focus:outline-hidden focus:border-indigo-500"
                     >
-                      <option value="">{t("common.unassigned")}</option>
-                      {locations.map((loc) => (
-                        <option key={loc.id} value={loc.id}>
-                          {loc.name} ({loc.location_type})
-                        </option>
-                      ))}
+                      <option value="">{t("scryfall.noBoxUnassigned")}</option>
+                      {(storageBoxes.length > 0 ? storageBoxes : locations).map((loc) => {
+                        const copies =
+                          "total_copies_count" in loc ? ` (${(loc as StorageBoxSummary).total_copies_count} copie)` : "";
+                        return (
+                          <option key={loc.id} value={loc.id}>
+                            {loc.name} ({loc.location_type}){copies}
+                          </option>
+                        );
+                      })}
                     </select>
                   </div>
                 </div>

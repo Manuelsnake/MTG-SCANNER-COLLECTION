@@ -5,6 +5,11 @@ use rusqlite::{params, Connection, Transaction};
 use crate::db::schema::{
     CREATE_MIGRATIONS_TABLE, MIGRATION_001_INITIAL_SCHEMA, MIGRATION_002_SCRYFALL_CACHE,
     MIGRATION_003_IMAGE_METADATA_AND_SYNC, MIGRATION_004_MULTILINGUAL_SUPPORT,
+    MIGRATION_005_SETS_AND_WISHLIST, MIGRATION_006_STORAGE_ALLOCATIONS,
+    MIGRATION_007_VISUAL_ARTWORK_INDEX, MIGRATION_008_CARD_SEARCH_METADATA,
+    MIGRATION_009_NEURAL_ARTWORK_INDEX, MIGRATION_010_COLLECTION_TOOLS, MIGRATION_011_WISHLISTS,
+    MIGRATION_012_INVENTORY_CACHE_INDEXES, MIGRATION_013_CARD_ASSIGNMENTS,
+    MIGRATION_014_LABS_FOUNDATION, MIGRATION_015_CONTAINER_IMAGES,
 };
 use crate::error::{AppError, AppResult};
 
@@ -34,6 +39,61 @@ pub const ALL_MIGRATIONS: &[Migration] = &[
         version: 4,
         name: "004_multilingual_support",
         sql: MIGRATION_004_MULTILINGUAL_SUPPORT,
+    },
+    Migration {
+        version: 5,
+        name: "005_sets_and_wishlist",
+        sql: MIGRATION_005_SETS_AND_WISHLIST,
+    },
+    Migration {
+        version: 6,
+        name: "006_storage_allocations",
+        sql: MIGRATION_006_STORAGE_ALLOCATIONS,
+    },
+    Migration {
+        version: 7,
+        name: "007_visual_artwork_index",
+        sql: MIGRATION_007_VISUAL_ARTWORK_INDEX,
+    },
+    Migration {
+        version: 8,
+        name: "008_card_search_metadata",
+        sql: MIGRATION_008_CARD_SEARCH_METADATA,
+    },
+    Migration {
+        version: 9,
+        name: "009_neural_artwork_index",
+        sql: MIGRATION_009_NEURAL_ARTWORK_INDEX,
+    },
+    Migration {
+        version: 10,
+        name: "010_collection_tools",
+        sql: MIGRATION_010_COLLECTION_TOOLS,
+    },
+    Migration {
+        version: 11,
+        name: "011_wishlists",
+        sql: MIGRATION_011_WISHLISTS,
+    },
+    Migration {
+        version: 12,
+        name: "012_inventory_cache_indexes",
+        sql: MIGRATION_012_INVENTORY_CACHE_INDEXES,
+    },
+    Migration {
+        version: 13,
+        name: "013_card_assignments",
+        sql: MIGRATION_013_CARD_ASSIGNMENTS,
+    },
+    Migration {
+        version: 14,
+        name: "014_labs_foundation",
+        sql: MIGRATION_014_LABS_FOUNDATION,
+    },
+    Migration {
+        version: 15,
+        name: "015_container_images",
+        sql: MIGRATION_015_CONTAINER_IMAGES,
     },
 ];
 

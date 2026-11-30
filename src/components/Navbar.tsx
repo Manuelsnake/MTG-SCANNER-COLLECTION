@@ -1,12 +1,6 @@
-import React from "react";
 import {
-  Boxes,
-  Database,
-  Layers,
-  LayoutDashboard,
-  Library,
-  Settings,
-  Sparkles,
+  Bookmark, Bot, Boxes, Camera, Compass, Database, FlaskConical, GalleryVerticalEnd,
+  Layers, LayoutDashboard, Library, Settings, Swords,
 } from "lucide-react";
 import type { ActiveTab, DatabaseInfo } from "../types";
 import { useI18n } from "../i18n";
@@ -18,123 +12,61 @@ interface NavbarProps {
   onRefresh: () => void;
 }
 
-export const Navbar: React.FC<NavbarProps> = ({
-  activeTab,
-  setActiveTab,
-  dbInfo,
-  onRefresh,
-}) => {
+export function Navbar({ activeTab, setActiveTab, dbInfo, onRefresh }: NavbarProps) {
   const { language, setLanguage, t } = useI18n();
+  const italian = language === "it";
+  const groups = [
+    { name: italian ? "Spazio di lavoro" : "Workspace", pages: [
+      { id: "dashboard", label: t("nav.dashboard"), icon: LayoutDashboard },
+      { id: "scanner", label: t("nav.scanner"), icon: Camera },
+      { id: "inventory", label: t("nav.inventory"), icon: Layers },
+      { id: "decks", label: italian ? "Mazzi" : "Decks", icon: GalleryVerticalEnd },
+      { id: "duels", label: italian ? "Duelli" : "Duels", icon: Swords },
+    ] },
+    { name: italian ? "Archivio e ricerca" : "Archive & discovery", pages: [
+      { id: "collections", label: t("nav.collections"), icon: Library },
+      { id: "storage", label: t("nav.storage"), icon: Boxes },
+      { id: "sets", label: t("nav.sets"), icon: Compass },
+      { id: "wishlist", label: t("nav.wishlist"), icon: Bookmark },
+    ] },
+    { name: italian ? "Strumenti" : "Tools", pages: [
+      { id: "labs", label: italian ? "Laboratori" : "Labs", icon: FlaskConical },
+      { id: "assistant", label: italian ? "Assistente" : "Assistant", icon: Bot },
+      { id: "settings", label: t("nav.settings"), icon: Settings },
+    ] },
+  ] as const;
 
-  const navItems: { id: ActiveTab; label: string; icon: React.ReactNode }[] = [
-    { id: "dashboard", label: t("nav.dashboard"), icon: <LayoutDashboard className="w-4 h-4" /> },
-    { id: "inventory", label: t("nav.inventory"), icon: <Layers className="w-4 h-4" /> },
-    { id: "collections", label: t("nav.collections"), icon: <Library className="w-4 h-4" /> },
-    { id: "locations", label: t("nav.locations"), icon: <Boxes className="w-4 h-4" /> },
-    { id: "settings", label: t("nav.settings"), icon: <Settings className="w-4 h-4" /> },
-  ];
-
-  return (
-    <header className="border-b border-slate-800 bg-slate-900/90 backdrop-blur-md sticky top-0 z-40">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="flex items-center justify-between h-16 gap-2">
-          {/* Logo & Title */}
-          <div className="flex items-center gap-3 shrink-0">
-            <div className="w-9 h-9 rounded-xl bg-gradient-to-tr from-amber-500 via-indigo-600 to-violet-500 flex items-center justify-center shadow-lg shadow-indigo-500/20">
-              <Sparkles className="w-5 h-5 text-white" />
-            </div>
-            <div>
-              <div className="flex items-center gap-2">
-                <span className="font-bold text-slate-100 tracking-tight text-base sm:text-lg">
-                  {t("common.appName")}
-                </span>
-                <span className="px-2 py-0.5 text-[10px] font-semibold tracking-wider uppercase rounded-full bg-indigo-500/10 text-indigo-400 border border-indigo-500/20">
-                  {t("nav.m1Badge")}
-                </span>
-              </div>
-              <p className="text-xs text-slate-400 hidden sm:block">
-                {t("common.appSubtitle")}
-              </p>
-            </div>
-          </div>
-
-          {/* Navigation Links */}
-          <nav className="flex items-center gap-1">
-            {navItems.map((item) => {
-              const isActive = activeTab === item.id;
-              return (
-                <button
-                  key={item.id}
-                  onClick={() => setActiveTab(item.id)}
-                  className={`flex items-center gap-2 px-3 py-2 rounded-lg text-sm font-medium transition-all duration-150 ${
-                    isActive
-                      ? "bg-indigo-600 text-white shadow-sm shadow-indigo-600/30"
-                      : "text-slate-400 hover:text-slate-100 hover:bg-slate-800/60"
-                  }`}
-                >
-                  {item.icon}
-                  <span className="hidden md:inline">{item.label}</span>
-                </button>
-              );
-            })}
-          </nav>
-
-          {/* Right Controls: Visible Language Switcher & Database Status */}
-          <div className="flex items-center gap-2 sm:gap-3 shrink-0">
-            {/* Always-Visible Compact Language Switcher: [ IT ] [ EN ] */}
-            <div
-              className="flex items-center p-0.5 rounded-lg bg-slate-950 border border-slate-800 shadow-inner"
-              role="group"
-              aria-label="Language selector"
-            >
-              <button
-                type="button"
-                onClick={() => setLanguage("it")}
-                aria-pressed={language === "it"}
-                className={`px-2 py-1 rounded text-xs font-bold transition-all cursor-pointer ${
-                  language === "it"
-                    ? "bg-indigo-600 text-white shadow-xs font-bold"
-                    : "text-slate-400 hover:text-slate-200 hover:bg-slate-800/60"
-                }`}
-                title="Italiano (Italian)"
-              >
-                IT
-              </button>
-              <button
-                type="button"
-                onClick={() => setLanguage("en")}
-                aria-pressed={language === "en"}
-                className={`px-2 py-1 rounded text-xs font-bold transition-all cursor-pointer ${
-                  language === "en"
-                    ? "bg-indigo-600 text-white shadow-xs font-bold"
-                    : "text-slate-400 hover:text-slate-200 hover:bg-slate-800/60"
-                }`}
-                title="English (US)"
-              >
-                EN
-              </button>
-            </div>
-
-            {/* Database Status Indicator */}
-            <button
-              onClick={onRefresh}
-              title={`Database: ${dbInfo ? dbInfo.path : t("common.loading")}`}
-              className="flex items-center gap-2 px-3 py-1.5 rounded-full bg-slate-800/80 border border-slate-700/60 text-xs text-slate-300 hover:bg-slate-700/50 transition-colors"
-            >
-              <span className="relative flex h-2 w-2">
-                <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
-                <span className="relative inline-flex rounded-full h-2 w-2 bg-emerald-500"></span>
-              </span>
-              <Database className="w-3.5 h-3.5 text-slate-400" />
-              <span className="hidden lg:inline">
-                {dbInfo
-                  ? t("nav.databaseConnected", { version: dbInfo.schema_version })
-                  : t("nav.databaseConnecting")}
-              </span>
-            </button>
-          </div>
-        </div>
+  return <header className="manateca-navbar">
+    <button type="button" className="workspace-brand" aria-label={t("common.appName")} onClick={() => setActiveTab("dashboard")}>
+      <img src="/manateca-icon.png" alt="" width={42} height={42} />
+      <span className="workspace-nav-text">
+        <b>ManaTeca</b>
+        <small>Scry &amp; Tell</small>
+      </span>
+    </button>
+    <nav className="workspace-navigation" aria-label={italian ? "Navigazione principale" : "Main navigation"}>
+      {groups.map(({ name, pages }) => <div className="workspace-nav-group" key={name}>
+        <p className="workspace-nav-text">{name}</p>
+        {pages.map(({ id, label, icon: Icon }) => {
+          const current = activeTab === id || (id === "storage" && activeTab === "locations");
+          return <button type="button" key={id} aria-label={label} title={label} aria-current={current ? "page" : undefined}
+            onClick={() => setActiveTab(id)} className="workspace-nav-link">
+            <Icon size={18} aria-hidden="true" /><span className="workspace-nav-text">{label}</span>
+          </button>;
+        })}
+      </div>)}
+    </nav>
+    <div className="workspace-sidebar-footer">
+      <button type="button" onClick={onRefresh} aria-label={dbInfo ? t("nav.databaseConnected", { version: dbInfo.schema_version }) : t("nav.databaseConnecting")}
+        title={dbInfo?.path || t("common.loading")} className="workspace-database">
+        <Database size={15} aria-hidden="true" />
+        <span className="workspace-nav-text">{dbInfo ? t("nav.databaseConnected", { version: dbInfo.schema_version }) : t("nav.databaseConnecting")}</span>
+        <span className={dbInfo ? "workspace-status is-ready" : "workspace-status"} />
+      </button>
+      <div className="workspace-language" role="group" aria-label={italian ? "Lingua" : "Language"}>
+        <button type="button" onClick={() => setLanguage("it")} aria-pressed={italian} title="Italiano">IT</button>
+        <button type="button" onClick={() => setLanguage("en")} aria-pressed={!italian} title="English">EN</button>
       </div>
-    </header>
-  );
-};
+    </div>
+  </header>;
+}

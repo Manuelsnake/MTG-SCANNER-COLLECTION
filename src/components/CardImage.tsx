@@ -11,6 +11,9 @@ interface CardImageProps {
   className?: string;
   onClick?: () => void;
   showZoomCursor?: boolean;
+  cacheOnly?: boolean;
+  onUnavailable?: () => void;
+  placeholder?: React.ReactNode;
 }
 
 export const CardImage: React.FC<CardImageProps> = ({
@@ -22,6 +25,9 @@ export const CardImage: React.FC<CardImageProps> = ({
   className = "",
   onClick,
   showZoomCursor = false,
+  cacheOnly = false,
+  onUnavailable,
+  placeholder,
 }) => {
   const [imageSrc, setImageSrc] = useState<string | null>(null);
   const [isLoading, setIsLoading] = useState<boolean>(Boolean(scryfallId || remoteUrl));
@@ -45,13 +51,19 @@ export const CardImage: React.FC<CardImageProps> = ({
           const cachedOrDownloaded = await api.getCardImage(
             scryfallId,
             remoteUrl || null,
-            size
+            size,
+            cacheOnly,
           );
           if (isMounted && cachedOrDownloaded) {
             setImageSrc(cachedOrDownloaded);
             setIsLoading(false);
             return;
           }
+        }
+
+        if (cacheOnly) {
+          if (isMounted) { setImageSrc(null); setIsLoading(false); }
+          return;
         }
 
         // Fallback to direct remote URL if backend image cache didn't return data
@@ -90,7 +102,9 @@ export const CardImage: React.FC<CardImageProps> = ({
         }
       } catch {
         if (isMounted) {
-          if (remoteUrl) {
+          if (cacheOnly) {
+            setHasError(true);
+          } else if (remoteUrl) {
             setImageSrc(remoteUrl);
           } else if (scryfallId && scryfallId.trim().length === 36) {
             const cleanId = scryfallId.trim();
@@ -116,11 +130,16 @@ export const CardImage: React.FC<CardImageProps> = ({
     return () => {
       isMounted = false;
     };
-  }, [scryfallId, remoteUrl, size]);
+  }, [scryfallId, remoteUrl, size, cacheOnly]);
+
+  useEffect(() => {
+    if (!isLoading && (hasError || !imageSrc)) onUnavailable?.();
+  }, [isLoading, hasError, imageSrc, onUnavailable]);
 
   const cursorClass = onClick || showZoomCursor ? "cursor-pointer hover:opacity-95" : "";
 
   if (hasError || (!imageSrc && !isLoading)) {
+    if (placeholder) return <>{placeholder}</>;
     return (
       <div
         className={`bg-slate-900 border border-slate-800 rounded flex flex-col items-center justify-center text-slate-500 select-none p-2 ${className} ${cursorClass}`}
@@ -151,7 +170,9 @@ export const CardImage: React.FC<CardImageProps> = ({
           alt={alt}
           className={`w-full h-full ${fit === "cover" ? "object-cover" : "object-contain"} transition-transform duration-200`}
           onError={() => {
-            if (imageSrc !== remoteUrl && remoteUrl) {
+            if (cacheOnly) {
+              setHasError(true);
+            } else if (imageSrc !== remoteUrl && remoteUrl) {
               setImageSrc(remoteUrl);
             } else if (
               scryfallId &&

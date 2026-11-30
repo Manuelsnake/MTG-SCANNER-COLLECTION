@@ -58,6 +58,97 @@ impl ScryfallTransport for MockTransport {
     }
 }
 
+#[tokio::test]
+async fn partial_cached_name_does_not_hide_exact_localized_printing() {
+    let db = Database::init_memory().unwrap();
+    let template: ScryfallCard = serde_json::from_str(include_str!("fixtures/scryfall-colossus-it.json")).unwrap();
+    let mut partial = template.clone();
+    partial.id = "mass-mutiny-it".into();
+    partial.oracle_id = Some("mass-mutiny".into());
+    partial.name = "Mass Mutiny".into();
+    partial.printed_name = Some("Ammutinamento di Massa".into());
+    partial.set = "c13".into();
+    partial.collector_number = "116".into();
+    ScryfallCache::save_card(&db.get_conn().lock().unwrap(), &partial, 7).unwrap();
+
+    let mut exact = template;
+    exact.id = "mutiny-it".into();
+    exact.oracle_id = Some("mutiny".into());
+    exact.name = "Mutiny".into();
+    exact.printed_name = Some("Ammutinamento".into());
+    exact.set = "rix".into();
+    exact.collector_number = "106".into();
+    let online = MockTransport::new();
+    online.register("q=Ammutinamento&", &serde_json::json!({
+        "object": "list", "has_more": false, "data": [partial, exact]
+    }).to_string());
+    let service = CardIdentificationService::with_transport(ScryfallClient::with_transport(online.clone()), db.get_conn());
+    let results = service.search_cards("Ammutinamento", 1, Some("any")).await.unwrap();
+    assert_eq!(online.calls(), 1);
+    assert_eq!(results.len(), 2);
+    assert_eq!(results[0].name, "Mutiny");
+    assert_eq!(results[0].collector_number, "106");
+    let cached = service.search_cards("Ammutinamento", 1, Some("any")).await.unwrap();
+    assert_eq!(online.calls(), 1);
+    assert_eq!(cached[0].name, "Mutiny");
+}
+
+#[tokio::test]
+async fn test_localized_rules_refresh_older_cache_and_remain_available_offline() {
+    let db = Database::init_memory().unwrap();
+    let live = include_str!("fixtures/scryfall-colossus-it.json");
+    let card: ScryfallCard = serde_json::from_str(live).unwrap();
+    let result = card.to_search_result();
+    assert!(result.printed_text.as_deref().unwrap().starts_with("Difensore, indistruttibile"));
+    assert_eq!(result.printed_type_line.as_deref(), Some("Creatura Artefatto — Golem"));
+    assert!(result.oracle_text.as_deref().unwrap().starts_with("Defender, indestructible"));
+    assert!(!card.needs_printed_rules());
+
+    let mut old: serde_json::Value = serde_json::from_str(live).unwrap();
+    old.as_object_mut().unwrap().remove("printed_text");
+    old.as_object_mut().unwrap().remove("printed_type_line");
+    let old: ScryfallCard = serde_json::from_value(old).unwrap();
+    assert!(old.needs_printed_rules());
+    ScryfallCache::save_card(&db.get_conn().lock().unwrap(), &old, 7).unwrap();
+
+    let transport = MockTransport::new();
+    transport.register(&card.id, live);
+    let service = CardIdentificationService::with_transport(ScryfallClient::with_transport(transport.clone()), db.get_conn());
+    let refreshed = service.card_by_id(&card.id, true).await.unwrap();
+    assert_eq!(transport.calls(), 1);
+    assert_eq!(refreshed.printed_text, card.printed_text);
+    service.card_by_id(&card.id, true).await.unwrap();
+    assert_eq!(transport.calls(), 1, "complete cached details do not refetch");
+
+    let offline = MockTransport::new();
+    let service = CardIdentificationService::with_transport(ScryfallClient::with_transport(offline.clone()), db.get_conn());
+    assert_eq!(service.card_by_id(&card.id, true).await.unwrap().printed_text, card.printed_text);
+    assert_eq!(offline.calls(), 0);
+
+    ScryfallCache::save_card(&db.get_conn().lock().unwrap(), &old, 7).unwrap();
+    assert!(service.card_by_id(&card.id, true).await.unwrap().printed_text.is_none());
+    assert_eq!(offline.calls(), 1, "offline fallback keeps the older card instead of failing");
+}
+
+#[test]
+fn test_localized_faces_survive_search_result_and_cache_serialization() {
+    let mut json: serde_json::Value = serde_json::from_str(include_str!("fixtures/scryfall-colossus-it.json")).unwrap();
+    json["oracle_text"] = serde_json::Value::Null;
+    json["printed_text"] = serde_json::Value::Null;
+    json["card_faces"] = serde_json::json!([
+        {"name":"Front","printed_name":"Fronte","oracle_text":"Draw a card.","printed_text":"Pesca una carta.","type_line":"Sorcery","printed_type_line":"Stregoneria"},
+        {"name":"Back","printed_name":"Retro","oracle_text":"Add {G}.","printed_text":"Aggiungi {G}.","type_line":"Land","printed_type_line":"Terra"}
+    ]);
+    let card: ScryfallCard = serde_json::from_value(json).unwrap();
+    assert!(!card.needs_printed_rules());
+    let result = card.to_search_result();
+    let faces = result.card_faces.unwrap();
+    assert_eq!(faces[1].printed_text.as_deref(), Some("Aggiungi {G}."));
+    assert_eq!(faces[0].printed_type_line.as_deref(), Some("Stregoneria"));
+    let roundtrip: ScryfallCard = serde_json::from_str(&serde_json::to_string(&card).unwrap()).unwrap();
+    assert_eq!(roundtrip.card_faces, card.card_faces);
+}
+
 fn sample_lotus_json() -> &'static str {
     r#"{
         "id": "bd8fa327-dd41-4737-8f19-2cf5eb1f7cdd",
