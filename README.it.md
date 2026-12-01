@@ -81,6 +81,7 @@ ManaTeca è e resterà sempre **gratuito al 100%**, senza paywall né accesso an
 - **Supporto volontario (Patreon — 3 €/mese, zero paywall):** [patreon.com/cw/ManaTecaScryTell](https://www.patreon.com/cw/ManaTecaScryTell)
 - **X (Twitter):** [@ManaTeca2026](https://x.com/ManaTeca2026)
 - **Instagram:** [@manatecascytell](https://www.instagram.com/manatecascytell/)
+- **YouTube:** [@ManaTeca](https://www.youtube.com/channel/UCGOK2uEp0M35QvYW6EuJlOg)
 
 ## Crediti e disclaimer
 
